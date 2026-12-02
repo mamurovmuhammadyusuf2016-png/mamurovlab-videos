@@ -1,3 +1,4 @@
+#vwrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
 #vid { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 50%; }
 #vshade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.2) 20%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 62%, rgba(0,0,0,.8) 100%); pointer-events: none; }
 #vdark { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; }
@@ -14,3 +15,10 @@
 .card.r { color: #ff3b4e; }
 .vsb { padding: 0 54px; height: 190px; border-radius: 95px; text-align: center; font: 900 96px/190px "Inter Display", Inter; color: #fff; box-shadow: 0 26px 50px rgba(0,0,0,.5); white-space: nowrap; }
 .big { font-size: 150px !important; letter-spacing: -6px !important; }
+#sign { position: absolute; left: 0; top: 0; width: 280px; padding: 22px 14px 20px; border-radius: 18px; text-align: center; transform-origin: 50% 50%;
+  background: linear-gradient(160deg, rgba(28,18,10,.92), rgba(12,8,5,.94)); border: 4px solid #ffd23f;
+  box-shadow: 0 0 18px rgba(255,210,63,.55), 0 0 46px rgba(255,170,40,.28), inset 0 0 16px rgba(255,210,63,.25), 0 22px 40px rgba(0,0,0,.55);
+  font-family: "Inter Display", Inter, sans-serif; color: #fff; filter: blur(.5px) saturate(.92); }
+#sign .s1 { font: 900 33px/1 "Inter Display", Inter; letter-spacing: -1px; color: #ffe27a; text-shadow: 0 0 10px rgba(255,210,63,.9), 0 0 24px rgba(255,170,40,.6); }
+#sign .s2 { font: 800 25px/1 "Inter Display", Inter; letter-spacing: 6px; margin-top: 6px; color: #fff; opacity: .9; }
+#sign .s3 { font: 900 27px/1.1 "Inter Display", Inter; letter-spacing: 0; margin-top: 14px; padding-top: 12px; border-top: 2px solid rgba(255,210,63,.5); color: #fff; text-shadow: 0 0 8px rgba(255,255,255,.35); }

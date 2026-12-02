@@ -26,6 +26,7 @@ function hold(i, u) {
 css = open(os.path.join(here, 'scene.css')).read()
 body = open(os.path.join(here, 'scene.body.html')).read()
 objs = open(os.path.join(here, 'scene.objects.js')).read()
+head = head.replace('<script src="cues.js"></script>', '<script src="cues.js"></script>\n<script src="signtrack.js"></script>')
 out = head + css + '\n</style></head>\n<body>\n' + body + '\n' + engine + objs + '\n' + tail + '\n' + render
 out = out.replace('</body>', '<script>const __r = window.render; window.render = async (t, s, tot) => { __r(t, s, tot); await window.vidSet(t); };</script>\n</body>')
 open(os.path.join(here, 'scene.html'), 'w').write(out)

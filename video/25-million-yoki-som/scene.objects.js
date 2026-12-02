@@ -11,14 +11,15 @@ function vidPick(t) {
 }
 window.vidSet = async (t) => {
   const p = vidPick(t), on = !!p;
-  VID.style.display = on ? '' : 'none'; $('vshade').style.display = on ? '' : 'none'; $('far').style.opacity = on ? 0 : 1; $('bg').style.opacity = on ? 0 : 1;
+  VID.style.display = on ? '' : 'none'; const SG = $('sign'), sOn = on && p[0] === 'fa'; SG.style.display = sOn ? '' : 'none';
+  if (sOn) { const k = window.SIGNTR[p[1] - 1]; SG.style.transform = `translate(${k[0]}px,${k[1]}px) translate(-50%,-50%) scale(${k[2]})`; } $('vshade').style.display = on ? '' : 'none'; $('far').style.opacity = on ? 0 : 1; $('bg').style.opacity = on ? 0 : 1;
   $('vdark').style.opacity = sceneAt(t) === 5 ? cl(seg(t, ST[5], .4)) : 0;
   let f = 0; ST.forEach((s) => { if (s > 0) f = Math.max(f, 1 - Math.abs(t - s) / 0.12); });
   f = Math.max(f, cl((t - (TOTAL - 0.12)) / 0.12));   // loop flash back into the first frame
   FL.style.opacity = Math.max(0, f) * .5;
   if (!on) return;
   const i = sceneAt(t), u = t - ST[i];
-  VID.style.transform = `scale(${1.03 + 0.05 * cl(u / sDur(i)) + 0.06 * Math.max(0, 1 - u / 0.25)})`;
+  $('vwrap').style.transform = `scale(${1.03 + 0.05 * cl(u / sDur(i)) + 0.06 * Math.max(0, 1 - u / 0.25)})`;
   const src = `build/${p[0]}/${String(p[1]).padStart(4, '0')}.jpg`;
   if (VID.getAttribute('src') !== src) { VID.setAttribute('src', src); try { await VID.decode(); } catch (e) {} }
 };
