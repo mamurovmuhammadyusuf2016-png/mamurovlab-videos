@@ -1,0 +1,360 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="cues.js"></script>
+<script src="signs.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070a1f; }
+body { font-family: "Inter Display", Inter, "Noto Color Emoji", sans-serif; color: #fff; }
+#bg { position: absolute; inset: 0; }
+#world { position: absolute; inset: 0; transform-origin: 540px 960px; }
+#world .o { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#notes { position: absolute; left: 0; top: 0; }
+#hud { position: absolute; inset: 0; pointer-events: none; }
+.t { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 900; line-height: .95; }
+.t span { display: inline-block; white-space: pre; will-change: transform; }
+.y { color: #ffd23f; } .g { color: #3ddc84; } .r { color: #ff4757; } .b { color: #5fd3ff; }
+.sh { text-shadow: 0 8px 0 rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.55); }
+.pill { display: inline-block; padding: 14px 36px; border-radius: 999px; font-weight: 900; }
+.handle { position: absolute; top: 74px; left: 0; right: 0; text-align: center; font: 800 30px "Inter Display", Inter; letter-spacing: 3px; color: rgba(255,255,255,.55); }
+.prog { position: absolute; top: 46px; left: 90px; right: 90px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+.prog i { display: block; height: 100%; background: #ffd23f; width: 0; }
+.shadow { width: 900px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+.lbl { padding: 14px 32px; border-radius: 20px; font-weight: 900; font-size: 48px; white-space: nowrap; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.emo { font-size: 150px; line-height: 1; }
+#vwrap { position: absolute; inset: 0; transform-origin: 50% 50%; }
+#vid { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 50%; }
+#vshade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.2) 20%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 62%, rgba(0,0,0,.8) 100%); pointer-events: none; }
+#vdark { position: absolute; inset: 0; background: rgba(4,10,24,.66); opacity: 0; pointer-events: none; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.sg { position: absolute; left: 0; top: 0; transform-origin: 50% 50%; text-align: center; font-family: "Inter Display", Inter, sans-serif; display: none; }
+#signA { width: 300px; padding: 18px 10px 16px; background: #f4f1e8; color: #101010; border-radius: 4px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.35); mix-blend-mode: multiply; }
+#signA::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(0,0,0,0) 0 14px, rgba(0,0,0,.18) 14px 16px, rgba(255,255,255,.12) 16px 18px); border-radius: 4px; }
+#signA .s1 { font: 900 38px/1 "Inter Display", Inter; letter-spacing: -1px; }
+#signA .s2 { font: 800 22px/1 "Inter Display", Inter; letter-spacing: 7px; margin-top: 6px; }
+#signA .s3 { display: inline-block; margin-top: 12px; padding: 8px 14px; background: #ffd23f; font: 900 25px/1 "Inter Display", Inter; }
+#signB { width: 300px; padding: 20px 12px 18px; border-radius: 8px; color: #1a1f24;
+  background: linear-gradient(135deg, #c9ced3 0%, #8e959c 45%, #c3c8cd 60%, #7d848b 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.6); }
+#signB .s1 { font: 900 37px/1 "Inter Display", Inter; letter-spacing: -1px; text-shadow: 0 1px 0 rgba(255,255,255,.5), 0 -1px 0 rgba(0,0,0,.4); }
+#signB .s2 { font: 800 21px/1 "Inter Display", Inter; letter-spacing: 7px; margin-top: 6px; }
+#signB .s3 { font: 900 24px/1 "Inter Display", Inter; margin-top: 12px; padding-top: 10px; border-top: 2px solid rgba(0,0,0,.35); }
+#signB i { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #eee, #555); }
+.em { font: 300px/1 "Noto Color Emoji"; filter: drop-shadow(0 24px 30px rgba(0,0,0,.45)); }
+.cn { font: 66px/1 "Noto Color Emoji"; }
+.card { padding: 22px 46px; border-radius: 36px; background: rgba(255,255,255,.96); color: #0c1a2e; text-align: center; box-shadow: 0 28px 56px rgba(0,0,0,.5); white-space: nowrap; font: 900 70px/1 "Inter Display", Inter, "Noto Color Emoji"; letter-spacing: -2px; }
+.card.r { color: #ff3b4e; } .card.g { color: #0f9a52; }
+.vsb { padding: 0 60px; height: 190px; border-radius: 95px; text-align: center; font: 900 100px/190px "Inter Display", Inter; color: #fff; box-shadow: 0 26px 50px rgba(0,0,0,.5); white-space: nowrap; }
+
+</style></head>
+<body>
+<div id="bg"></div>
+<div id="vwrap"><img id="vid" src="build/fa/0001.jpg" alt="">
+  <div class="sg" id="signA"><div class="s1">MAMUROVLAB</div><div class="s2">STUDIYASI</div><div class="s3">REKLAMA UCHUN JOY</div></div>
+  <div class="sg" id="signB"><i style="left:8px;top:8px"></i><i style="right:8px;top:8px"></i><i style="left:8px;bottom:8px"></i><i style="right:8px;bottom:8px"></i><div class="s1">MAMUROVLAB</div><div class="s2">STUDIYASI</div><div class="s3">REKLAMA UCHUN JOY</div></div>
+</div>
+<div id="vshade"></div>
+<div id="vdark"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="mb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="mbk" stdDeviation="0 0"/></filter></svg>
+<div id="world">
+  <canvas id="far" width="1080" height="1920" style="position:absolute;left:0;top:0"></canvas>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o cn coin">🪙</div>
+  <div class="o card g" id="kassa">🏦 KASSADA: 10 SO'M</div>
+  <div class="o card r" id="kredit">💸 90 SO'M — KREDITDA</div>
+  <div class="o em" id="e1" style="font-size:150px">🏠</div>
+  <div class="o em" id="e2" style="font-size:150px">🚗</div>
+  <div class="o em" id="e3" style="font-size:150px">📱</div>
+  <canvas id="notes" width="1080" height="1920"></canvas>
+</div>
+<div id="flash"></div>
+<div id="hud">
+  <div class="prog"><i id="prog"></i></div>
+  <div class="handle">@MAMUROVLAB</div>
+  <div class="t sh" data-s="0" data-in="-1" data-fx="pop" style="top:130px;font-size:64px;letter-spacing:3px">1 KUNDA 😱</div>
+  <div class="t sh" data-s="0" data-in="-1" data-fx="slam" style="top:210px;font-size:112px;letter-spacing:-5px"><span class="g">$42 000 000 000</span></div>
+  <div class="t sh" data-s="0" data-in="run" data-fx="slam" style="top:1430px;font-size:66px;letter-spacing:-1px">BANKDAN PULINI OLISHGA<br><span class="y">YUGURDI! 🏃</span></div>
+  <div class="t sh" data-s="0" data-in="q" data-fx="stamp" style="top:1050px;font-size:64px;letter-spacing:-1px"><span class="pill" style="background:#fff;color:#06101e">AGAR HAMMA PULINI OLSA? 🤔</span></div>
+  <div class="t sh" data-s="1" data-in="0.05" data-fx="slam" style="top:180px;font-size:100px;letter-spacing:-4px">BANKKA<br><span class="y">100 SO'M</span> 💰</div>
+  <div class="t sh" data-s="2" data-in="0.05" data-fx="slam" style="top:160px;font-size:74px;letter-spacing:-3px">HAMMA BIRDAN<br><span class="y">KELSA...</span></div>
+  <div class="t sh" data-s="2" data-in="no" data-fx="stamp" style="top:1180px;font-size:84px;letter-spacing:-2px"><span class="pill" style="background:#ff3b4e">PUL YETMAYDI! 😱</span></div>
+  <div class="t sh" data-s="2" data-in="usa" data-fx="slam" style="top:1380px;font-size:64px;letter-spacing:0">AMERIKA, 2023 🏦</div>
+  <div class="t sh" data-s="2" data-in="usa" data-fx="stamp" style="top:1470px;font-size:96px;letter-spacing:-3px"><span class="r">2 KUNDA YOPILDI</span> ❌</div>
+  <div class="t" data-s="3" data-in="0.05" data-fx="pop" style="top:250px;font:260px/1 'Noto Color Emoji'">🛡️</div>
+  <div class="t sh" data-s="3" data-in="0.3" data-fx="slam" style="top:560px;font-size:94px;letter-spacing:-4px"><span class="y">200 MLN SO'MGACHA</span></div>
+  <div class="t sh" data-s="3" data-in="0.6" data-fx="stamp" style="top:700px;font-size:64px"><span class="pill" style="background:#16b866">DAVLAT KAFOLATIDA ✅</span></div>
+  <div class="t sh" data-s="3" data-in="q" data-fx="slam" style="top:950px;font-size:74px;letter-spacing:-2px">BANKKA ISHONASIZMI? 🤔</div>
+  <div class="t" data-s="3" data-in="q" data-fx="pop" style="top:1110px"><span class="vsb" style="display:inline-block;background:#3ddc84;color:#04230f;margin-right:30px">HA</span><span class="vsb" style="display:inline-block;background:#ff3b4e">YO'Q</span></div>
+  <div class="t" data-s="3" data-in="send" data-fx="pop" style="top:1400px"><span class="pill" style="font-size:46px;background:#fff;color:#06101e">YOZING VA DO'STINGIZGA YUBORING 📩</span></div>
+</div>
+<script>
+const C = window.CUES, ST = C.starts, TOTAL = C.total;
+const W = 1080, H = 1920, F = 1000;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, d) => cl((t - a) / d);
+const E = {
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  out: x => 1 - Math.pow(1 - x, 3),
+  back: x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const sDur = i => (ST[i + 1] ?? TOTAL) - ST[i];
+const cue = (s, k) => { const v = C['s' + s]?.[k]; return v === undefined ? parseFloat(k) : v; };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+const A = [[0, 0], [0, 2600], [0, 0], [0, 0]];
+const SCENE_BG = [['#06101e', '#123a5a'], ['#061a14', '#0f5a3a'], ['#06101e', '#123a5a'], ['#06101e', '#123a5a']];
+
+function shake(k, amp) { if (k <= 0 || k > 1.1) return [0, 0, 0]; const e = Math.exp(-k * 4.5); return [Math.sin(k * 80) * amp * e, Math.cos(k * 70) * amp * e, Math.sin(k * 55) * 1.2 * e]; }
+function hold(i, u) {
+  const d = sDur(i), p = E.io(cl(u / d));
+  let [x, y] = A[i];
+  let z = -1000 + 150 * p;
+  x += Math.sin(u * 0.9 + i * 1.7) * 18; y += Math.cos(u * 0.7 + i * 2.3) * 12;
+  let roll = Math.sin(u * 0.8 + i) * 1.1;
+  let s = [0, 0, 0];
+  if (i === 1) { z = -1050 + 120 * p; const a1 = shake(u - cue(1, 'n10'), 8), a2 = shake(u - cue(1, 'n90'), 10); s = [a1[0] + a2[0], a1[1] + a2[1], a1[2] + a2[2]]; }
+  return { x: x + s[0], y: y + s[1], z, roll: roll + s[2] };
+}
+const lerp = (a, b, p) => a + (b - a) * p;
+const lc = (a, b, p) => ({ x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p), z: lerp(a.z, b.z, p), roll: lerp(a.roll, b.roll, p) });
+const TW = 0.26;
+function sceneAt(t) { let i = 0; ST.forEach((s, k) => { if (t >= s) i = k; }); return i; }
+function cam(t) {
+  const i = sceneAt(t); let c = hold(i, t - ST[i]);
+  if (i + 1 < ST.length && t > ST[i + 1] - TW) c = lc(c, hold(i + 1, t - ST[i + 1]), E.io(seg(t, ST[i + 1] - TW, 2 * TW)));
+  if (i > 0 && t < ST[i] + TW) c = lc(hold(i - 1, t - ST[i - 1]), c, E.io(seg(t, ST[i] - TW, 2 * TW)));
+  return c;
+}
+let CAM, FOCUS = 0;
+function proj(x, y, z) { const s = F / (z - CAM.z); return { sx: W / 2 + (x - CAM.x) * s, sy: H / 2 + (y - CAM.y) * s, s }; }
+const $ = id => document.getElementById(id);
+function put(el, x, y, z = 0, sc = 1, rot = 0, op = 1, sx2 = 1, sy2 = 1) {
+  if (typeof el === 'string') el = $(el);
+  const p = proj(x, y, z);
+  if (op <= 0.001 || p.s <= 0 || p.sx < -1600 || p.sx > 2700 || p.sy < -1800 || p.sy > 3700) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.style.transform = `translate(${p.sx}px,${p.sy}px) scale(${p.s * sc}) rotate(${rot}deg) scale(${sx2},${sy2}) translate(-50%,-50%)`;
+  el.style.opacity = op;
+  const b = Math.min(16, Math.abs(z - FOCUS) * 0.016);
+  el.style.filter = b > 0.4 ? `blur(${b}px)` : '';
+  el.style.zIndex = Math.round(6000 - z);
+}
+
+function drawNotes(t) {}
+const pop = (u, t0, d = .35) => E.back(seg(u, t0, d)), vis = (u, t0) => cl(seg(u, t0, .1));
+const stamp = (u, t0) => 2.1 - 1.1 * E.back(seg(u, t0, .3));
+// ---------- Flow footage: A = crowd at the bank (S0, darkened again in S3 for the loop), B = empty vault (S2) ----------
+const VID = $('vid'), FL = $('flash'), FPSV = 24, NA = 192, NB = 192;
+function vidPick(t) {
+  const i = sceneAt(t);
+  if (i === 0) return ['fa', Math.min(NA, 1 + Math.floor(t * FPSV * 1.06))];
+  if (i === 2) return ['fb', Math.min(NB, 40 + Math.floor((t - ST[2]) * FPSV * 1.2))];
+  if (i === 3) return ['fa', Math.min(NA, 1 + Math.floor((t - ST[3]) * FPSV * 0.85))];
+  return null;
+}
+function placeSign(el, tr, n, extraBlur) {
+  const k = tr[n - 1]; if (!k || k[0] < -400 || k[0] > 1480 || k[1] < -300 || k[1] > 2200) { el.style.display = 'none'; return; }
+  el.style.display = 'block'; el.style.transform = `translate(${k[0]}px,${k[1]}px) translate(-50%,-50%) scale(${k[2]})`;
+  el.style.filter = `blur(${(0.6 + extraBlur).toFixed(2)}px)`;
+}
+window.vidSet = async (t) => {
+  const p = vidPick(t), on = !!p, i = sceneAt(t);
+  VID.style.display = on ? '' : 'none'; $('vshade').style.display = on ? '' : 'none'; $('far').style.opacity = on ? 0 : 1; $('bg').style.opacity = on ? 0 : 1;
+  $('signA').style.display = 'none'; $('signB').style.display = 'none';
+  if (on && p[0] === 'fa') placeSign($('signA'), window.SA, p[1], 0);
+  if (on && p[0] === 'fb') placeSign($('signB'), window.SB, p[1], 2.6 * cl((p[1] - 140) / 50));
+  $('vdark').style.opacity = i === 3 ? cl(seg(t, ST[3], .35)) : 0;
+  VID.style.filter = i === 3 ? `blur(${(5 * cl(seg(t, ST[3], .35))).toFixed(1)}px)` : '';
+  let f = 0; ST.forEach((s) => { if (s > 0) f = Math.max(f, 1 - Math.abs(t - s) / 0.12); });
+  f = Math.max(f, cl((t - (TOTAL - 0.12)) / 0.12)); FL.style.opacity = Math.max(0, f) * .5;
+  if (!on) return;
+  const u = t - ST[i];
+  $('vwrap').style.transform = `scale(${1.03 + 0.05 * cl(u / sDur(i)) + 0.06 * Math.max(0, 1 - u / 0.25)})`;
+  const src = `build/${p[0]}/${String(p[1]).padStart(4, '0')}.jpg`;
+  if (VID.getAttribute('src') !== src) { VID.setAttribute('src', src); try { await VID.decode(); } catch (e) {} }
+};
+// ---------- S1: 100 coins -> 10 stay in the cash desk, 90 fly away as loans ----------
+const COINS = [...document.querySelectorAll('.coin')];
+function objects(t) {
+  const u = t - ST[1], [x0, y0] = A[1], on = t > ST[1] - .6 && t < ST[2] + .4 ? 1 : 0;
+  const k10 = cue(1, 'n10'), k90 = cue(1, 'n90'), kr = cue(1, 'kr');
+  COINS.forEach((el, k) => {
+    const r = Math.floor(k / 10), c = k % 10, top = r === 0;
+    let x = x0 + (c - 4.5) * 80, y = y0 + 170 + (r - 4.5) * 80, sc = pop(u, .1 + k * .012, .3), op = on * vis(u, .1 + k * .012), rot = 0;
+    if (top) { const g = E.out(seg(u, k10 - .1, .5)); y -= 60 * g; sc *= 1 + .25 * g + .05 * Math.sin(u * 6 + c) * g; }
+    else {
+      op *= 1 - .55 * cl(seg(u, k10, .3));
+      const f = E.io(seg(u, k90 - .1 + (k % 7) * .02, .7)); const a = (k * 2.399) % (Math.PI * 2);
+      x += Math.cos(a) * 900 * f; y += 500 * f + Math.sin(a) * 400 * f; rot = 400 * f * (k % 2 ? 1 : -1); op *= 1 - f;
+    }
+    put(el, x, y, 0, sc, rot, op);
+  });
+  put('kassa', x0, y0 - 380, -40, .8 * stamp(u, k10 + .1), -2, on * cl(seg(u, k10 + .1, .08)));
+  put('kredit', x0, y0 + 620, -40, .8 * stamp(u, k90 + .2), 2, on * cl(seg(u, k90 + .2, .08)));
+  [['e1', -260], ['e2', 0], ['e3', 260]].forEach(([id, dx], j) => put(id, x0 + dx, y0 + 200, -60, pop(u, kr - .2 + j * .12) * (1 + .04 * Math.sin(u * 5 + j)), (j - 1) * 8, on * vis(u, kr - .2 + j * .12)));
+}
+
+const far = $('far').getContext('2d');
+const bokeh = []; { const r = rng(11); for (let i = 0; i < 70; i++) bokeh.push({ x: -1600 + r() * 11000, y: -2400 + r() * 6600, z: 900 + r() * 2600, rad: 40 + r() * 120, hue: [48, 140, 200, 330, 270][Math.floor(r() * 5)] }); }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function bgAt(t) {
+  const i = sceneAt(t); const a = SCENE_BG[i];
+  if (i + 1 < ST.length && t > ST[i + 1] - 0.3) { const p = seg(t, ST[i + 1] - 0.3, 0.6); const b = SCENE_BG[i + 1]; return [0, 1].map(k => { const x = hex(a[k]), y = hex(b[k]); return `rgb(${x.map((v, j) => Math.round(lerp(v, y[j], p))).join(',')})`; }); }
+  return a;
+}
+function drawBg(t) {
+  const [c1, c2] = bgAt(t);
+  $('bg').style.background = `radial-gradient(1200px 1400px at 50% 40%, ${c2} 0%, ${c1} 65%, #05060f 100%)`;
+  far.clearRect(0, 0, W, H);
+  for (const b of bokeh) {
+    const p = proj(b.x, b.y, b.z); if (p.sx < -300 || p.sx > W + 300 || p.sy < -300 || p.sy > H + 300) continue;
+    const r = b.rad * p.s * 2.2, g = far.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, r);
+    g.addColorStop(0, `hsla(${b.hue},90%,65%,.28)`); g.addColorStop(1, `hsla(${b.hue},90%,65%,0)`);
+    far.fillStyle = g; far.beginPath(); far.arc(p.sx, p.sy, r, 0, 7); far.fill();
+  }
+}
+
+const hudItems = [...document.querySelectorAll('#hud [data-s]')].map(el => {
+  const fx = el.dataset.fx; const letters = [];
+  if (fx === 'slam') {
+    const walk = n => { [...n.childNodes].forEach(ch => {
+      if (ch.nodeType === 3) { const frag = document.createDocumentFragment(); for (const c of ch.textContent) { const s = document.createElement('span'); s.textContent = c; frag.appendChild(s); letters.push(s); } ch.replaceWith(frag); }
+      else if (ch.nodeName !== 'BR') walk(ch); }); };
+    walk(el);
+  }
+  el.style.opacity = 0;
+  return { el, s: +el.dataset.s, inK: el.dataset.in, fx, letters };
+});
+function hudAt(t, vel) {
+  for (const it of hudItems) {
+    const s0 = ST[it.s], end = (ST[it.s + 1] ?? TOTAL + 1);
+    const tin = s0 + cue(it.s, it.inK), tout = end - 0.12, a = t - tin;
+    if (a < 0 || t > tout + 0.2) { it.el.style.opacity = 0; continue; }
+    const o = 1 - seg(t, tout, 0.2), lag = `translate(${-vel.x * 2}px, ${-vel.y * 2}px)`;
+    if (it.fx === 'slam') {
+      it.el.style.opacity = o; it.el.style.transform = `${lag} scale(${1 + (1 - o) * .25})`; it.el.style.filter = o < 1 ? `blur(${(1 - o) * 10}px)` : '';
+      it.letters.forEach((sp, k) => { const p = seg(a - k * 0.03, 0, 0.34); sp.style.opacity = cl(p * 3);
+        sp.style.transform = `translateY(${(1 - E.out(p)) * -80}px) scale(${1 + (1 - E.back(p)) * 1.6}) rotate(${(1 - E.out(p)) * -14}deg)`; });
+    } else if (it.fx === 'stamp') {
+      const p = seg(a, 0, 0.3), sh = a < 0.5 ? Math.sin(a * 70) * 10 * (1 - a / 0.5) : 0;
+      it.el.style.opacity = cl(p * 4) * o; it.el.style.transform = `${lag} translateX(${sh}px) scale(${2.3 - 1.3 * E.back(p)}) rotate(${-6 + 6 * (1 - E.out(p))}deg)`;
+    } else if (it.fx === 'pop') {
+      const p = seg(a, 0, 0.35); it.el.style.opacity = cl(p * 3) * o; it.el.style.transform = `${lag} scale(${.4 + .6 * E.back(p)})`;
+    }
+  }
+}
+
+
+window.render = (t) => {
+  CAM = cam(t); const pc = cam(Math.max(0, t - 1 / 60));
+  const s = F / (0 - CAM.z), vel = { x: (CAM.x - pc.x) * s, y: (CAM.y - pc.y) * s };
+  $('world').style.transform = `rotate(${CAM.roll}deg) scale(1.07)`;
+  const bx = Math.min(36, Math.abs(vel.x) * 0.45), by = Math.min(36, Math.abs(vel.y) * 0.45);
+  $('mbk').setAttribute('stdDeviation', `${bx.toFixed(1)} ${by.toFixed(1)}`);
+  $('world').style.filter = (bx > 0.5 || by > 0.5) ? 'url(#mb)' : '';
+  drawBg(t); objects(t); drawNotes(t); hudAt(t, vel);
+  $('prog').style.width = (100 * cl(t / TOTAL)) + '%';
+};
+</script>
+<script>const __r = window.render; window.render = async (t, s, tot) => { __r(t, s, tot); await window.vidSet(t); };</script>
+</body></html>
