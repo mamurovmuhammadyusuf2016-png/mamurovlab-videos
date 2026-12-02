@@ -1,0 +1,270 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<script src="cues.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070a1f; }
+body { font-family: "Inter Display", Inter, "Noto Color Emoji", sans-serif; color: #fff; }
+#bg { position: absolute; inset: 0; }
+#world { position: absolute; inset: 0; transform-origin: 540px 960px; }
+#world .o { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+#notes { position: absolute; left: 0; top: 0; }
+#hud { position: absolute; inset: 0; pointer-events: none; }
+.t { position: absolute; left: 60px; right: 60px; text-align: center; font-weight: 900; line-height: .95; }
+.t span { display: inline-block; white-space: pre; will-change: transform; }
+.y { color: #ffd23f; } .g { color: #3ddc84; } .r { color: #ff4757; } .b { color: #5fd3ff; }
+.sh { text-shadow: 0 8px 0 rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.55); }
+.pill { display: inline-block; padding: 14px 36px; border-radius: 999px; font-weight: 900; }
+.handle { position: absolute; top: 74px; left: 0; right: 0; text-align: center; font: 800 30px "Inter Display", Inter; letter-spacing: 3px; color: rgba(255,255,255,.55); }
+.prog { position: absolute; top: 46px; left: 90px; right: 90px; height: 7px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+.prog i { display: block; height: 100%; background: #ffd23f; width: 0; }
+.shadow { width: 900px; height: 90px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+.lbl { padding: 14px 32px; border-radius: 20px; font-weight: 900; font-size: 48px; white-space: nowrap; box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.emo { font-size: 150px; line-height: 1; }
+#vid { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; transform-origin: 50% 50%; }
+#vshade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.2) 20%, rgba(0,0,0,0) 34%, rgba(0,0,0,0) 62%, rgba(0,0,0,.8) 100%); pointer-events: none; }
+#vdark { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; pointer-events: none; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.ic { filter: drop-shadow(0 26px 30px rgba(0,0,0,.5)); }
+.bar { width: 230px; border-radius: 28px 28px 8px 8px; box-shadow: 0 24px 50px rgba(0,0,0,.5), inset 0 6px 0 rgba(255,255,255,.35); transform-origin: 50% 100%; }
+#barS { background: linear-gradient(180deg, #ffe066, #f0a500); }
+#barD { background: linear-gradient(180deg, #4ee38f, #12924f); }
+.blbl { font: 900 64px/1 "Inter Display", Inter; letter-spacing: -2px; white-space: nowrap; text-shadow: 0 6px 0 rgba(0,0,0,.35), 0 14px 30px rgba(0,0,0,.5); text-align: center; }
+.blbl small { display: block; font-size: 36px; letter-spacing: 1px; opacity: .8; margin-bottom: 6px; }
+#base { width: 760px; height: 10px; border-radius: 5px; background: rgba(255,255,255,.35); }
+#line12 { width: 860px; height: 0; border-top: 6px dashed rgba(78,227,143,.8); }
+.card { padding: 22px 46px; border-radius: 36px; background: rgba(255,255,255,.96); color: #2a0c06; text-align: center; box-shadow: 0 28px 56px rgba(0,0,0,.5); white-space: nowrap; font: 900 92px/1 "Inter Display", Inter, "Noto Color Emoji"; letter-spacing: -3px; }
+.card.r { color: #ff3b4e; }
+.vsb { padding: 0 54px; height: 190px; border-radius: 95px; text-align: center; font: 900 96px/190px "Inter Display", Inter; color: #fff; box-shadow: 0 26px 50px rgba(0,0,0,.5); white-space: nowrap; }
+.big { font-size: 150px !important; letter-spacing: -6px !important; }
+
+</style></head>
+<body>
+<div id="bg"></div>
+<img id="vid" src="build/fa/0001.jpg" alt="">
+<div id="vshade"></div>
+<div id="vdark"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="mb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur id="mbk" stdDeviation="0 0"/></filter></svg>
+<div id="world">
+  <canvas id="far" width="1080" height="1920" style="position:absolute;left:0;top:0"></canvas>
+  <div class="o" id="line12"></div>
+  <div class="o bar" id="barD"></div>
+  <div class="o bar" id="barS"></div>
+  <div class="o" id="base"></div>
+  <div class="o blbl" id="lblD" style="color:#4ee38f"><small>$1 000 000</small>12 MLRD</div>
+  <div class="o blbl" id="lblS" style="color:#ffd23f"><small>1 SO'M ×2</small><span id="valS">1</span></div>
+  <img class="o ic" id="icCoin" src="icons/coin.png" style="width:150px">
+  <img class="o ic" id="icCase" src="icons/case.png" style="width:190px">
+  <img class="o ic" id="icNon" src="icons/non.png" style="width:380px">
+  <img class="o ic" id="icX" src="icons/cross.png" style="width:440px">
+  <img class="o ic" id="icSad" src="icons/sad.png" style="width:230px">
+  <div class="o card r" id="x20">20 BAROBAR KO'P 😬</div>
+  <canvas id="notes" width="1080" height="1920"></canvas>
+</div>
+<div id="flash"></div>
+<div id="hud">
+  <div class="prog"><i id="prog"></i></div>
+  <div class="handle">@MAMUROVLAB</div>
+  <div class="t sh" data-s="0" data-in="-1" data-fx="slam" style="top:120px;font-size:150px;letter-spacing:-6px"><span class="g">$1 000 000</span></div>
+  <div class="t sh" data-s="0" data-in="-1" data-fx="pop" style="top:280px;font-size:58px;letter-spacing:2px">HOZIR 💵</div>
+  <div class="t sh" data-s="0" data-in="som" data-fx="slam" style="top:1450px;font-size:62px;letter-spacing:2px">YOKI</div>
+  <div class="t sh" data-s="0" data-in="som" data-fx="slam" style="top:1520px;font-size:130px;letter-spacing:-5px"><span class="y">1 SO'M ×2</span></div>
+  <div class="t sh" data-s="0" data-in="x2" data-fx="pop" style="top:1660px;font-size:52px;letter-spacing:1px">HAR KUNI · <span class="pill" style="background:#ffd23f;color:#1a1000">35 KUN</span></div>
+  <div class="t sh" data-s="0" data-in="q" data-fx="stamp" style="top:1080px;font-size:72px;letter-spacing:-1px"><span class="pill" style="background:#fff;color:#1a0f06">QAYSINI TANLAYSIZ? 🤔</span></div>
+  <div class="t sh" data-s="1" data-in="0.05" data-fx="slam" style="top:170px;font-size:130px;letter-spacing:-5px"><span class="y">10-KUN</span></div>
+  <div class="t sh" data-s="1" data-in="n512" data-fx="stamp" style="top:330px;font-size:84px;letter-spacing:-2px">ATIGI 512 SO'M</div>
+  <div class="t sh" data-s="2" data-in="0.05" data-fx="slam" style="top:170px;font-size:130px;letter-spacing:-5px"><span class="y">30-KUN</span></div>
+  <div class="t sh" data-s="2" data-in="n537" data-fx="stamp" style="top:330px;font-size:84px;letter-spacing:-2px">537 MLN SO'M</div>
+  <div class="t sh" data-s="3" data-in="0.05" data-fx="slam" style="top:170px;font-size:130px;letter-spacing:-5px"><span class="y">34-KUN</span></div>
+  <div class="t sh" data-s="3" data-in="n86" data-fx="stamp" style="top:330px;font-size:84px;letter-spacing:-2px">8,6 MLRD SO'M</div>
+  <div class="t sh" data-s="3" data-in="lose" data-fx="stamp" style="top:470px;font-size:60px"><span class="pill" style="background:#ff3b4e">HALI HAM YUTQAZYAPSIZ 😰</span></div>
+  <div class="t sh" data-s="4" data-in="d35" data-fx="slam" style="top:1350px;font-size:100px;letter-spacing:-3px"><span class="y">35-KUN</span></div>
+  <div class="t sh" data-s="4" data-in="n17" data-fx="stamp" style="top:1480px;font-size:120px;letter-spacing:-5px">17,2 MLRD SO'M</div>
+  <div class="t sh" data-s="4" data-in="win" data-fx="stamp" style="top:1080px;font-size:96px;letter-spacing:-2px"><span class="pill" style="background:#ffd23f;color:#1a1000">SO'M YUTDI! 🤑</span></div>
+  <div class="t sh" data-s="5" data-in="0.05" data-fx="slam" style="top:300px;font-size:118px;letter-spacing:-4px">SIZ NIMANI<br><span class="y">TANLARDINGIZ?</span></div>
+  <div class="t" data-s="5" data-in="mil" data-fx="pop" style="top:880px"><span class="vsb" style="display:inline-block;background:#16b866">💵 MILLION</span></div>
+  <div class="t" data-s="5" data-in="som" data-fx="pop" style="top:1110px"><span class="vsb" style="display:inline-block;background:#f0a500;color:#1a1000">🪙 1 SO'M</span></div>
+  <div class="t" data-s="5" data-in="send" data-fx="pop" style="top:1400px"><span class="pill" style="font-size:44px;background:#fff;color:#1a0f06">YOZING VA DO'STINGIZGA YUBORING 📩</span></div>
+</div>
+
+<script>
+const C = window.CUES, ST = C.starts, TOTAL = C.total;
+const W = 1080, H = 1920, F = 1000;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const seg = (t, a, d) => cl((t - a) / d);
+const E = {
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  out: x => 1 - Math.pow(1 - x, 3),
+  back: x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+};
+const sDur = i => (ST[i + 1] ?? TOTAL) - ST[i];
+const cue = (s, k) => { const v = C['s' + s]?.[k]; return v === undefined ? parseFloat(k) : v; };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+
+const A = [[0, 0], [0, 2600], [0, 2600], [0, 2600], [0, 0], [0, 0]];
+const SCENE_BG = [['#1a0f06', '#4a2a10'], ['#160a04', '#5a3410'], ['#140806', '#5a2410'], ['#1a0606', '#6a1a12'], ['#1a0f06', '#4a2a10'], ['#1a0f06', '#4a2a10']];
+
+function shake(k, amp) { if (k <= 0 || k > 1.1) return [0, 0, 0]; const e = Math.exp(-k * 4.5); return [Math.sin(k * 80) * amp * e, Math.cos(k * 70) * amp * e, Math.sin(k * 55) * 1.2 * e]; }
+function hold(i, u) {
+  const d = sDur(i), p = E.io(cl(u / d));
+  let [x, y] = A[i];
+  let z = -1000 + 150 * p;
+  x += Math.sin(u * 0.9 + i * 1.7) * 18; y += Math.cos(u * 0.7 + i * 2.3) * 12;
+  let roll = Math.sin(u * 0.8 + i) * 1.1;
+  let s = [0, 0, 0];
+  if (i === 1) { s = shake(u - cue(1, 'non'), 10); }
+  if (i === 2) { z = -1000 - 80 * p; s = shake(u - cue(2, 'x20'), 10); }
+  if (i === 3) { z = -1080 + 160 * p; const a1 = shake(u - cue(3, 'n86'), 8), a2 = shake(u - cue(3, 'lose'), 12); s = [a1[0] + a2[0], a1[1] + a2[1], a1[2] + a2[2]]; }
+  return { x: x + s[0], y: y + s[1], z, roll: roll + s[2] };
+}
+const lerp = (a, b, p) => a + (b - a) * p;
+const lc = (a, b, p) => ({ x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p), z: lerp(a.z, b.z, p), roll: lerp(a.roll, b.roll, p) });
+const TW = 0.26;
+function sceneAt(t) { let i = 0; ST.forEach((s, k) => { if (t >= s) i = k; }); return i; }
+function cam(t) {
+  const i = sceneAt(t); let c = hold(i, t - ST[i]);
+  if (i + 1 < ST.length && t > ST[i + 1] - TW) c = lc(c, hold(i + 1, t - ST[i + 1]), E.io(seg(t, ST[i + 1] - TW, 2 * TW)));
+  if (i > 0 && t < ST[i] + TW) c = lc(hold(i - 1, t - ST[i - 1]), c, E.io(seg(t, ST[i] - TW, 2 * TW)));
+  return c;
+}
+let CAM, FOCUS = 0;
+function proj(x, y, z) { const s = F / (z - CAM.z); return { sx: W / 2 + (x - CAM.x) * s, sy: H / 2 + (y - CAM.y) * s, s }; }
+const $ = id => document.getElementById(id);
+function put(el, x, y, z = 0, sc = 1, rot = 0, op = 1, sx2 = 1, sy2 = 1) {
+  if (typeof el === 'string') el = $(el);
+  const p = proj(x, y, z);
+  if (op <= 0.001 || p.s <= 0 || p.sx < -1600 || p.sx > 2700 || p.sy < -1800 || p.sy > 3700) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  el.style.transform = `translate(${p.sx}px,${p.sy}px) scale(${p.s * sc}) rotate(${rot}deg) scale(${sx2},${sy2}) translate(-50%,-50%)`;
+  el.style.opacity = op;
+  const b = Math.min(16, Math.abs(z - FOCUS) * 0.016);
+  el.style.filter = b > 0.4 ? `blur(${b}px)` : '';
+  el.style.zIndex = Math.round(6000 - z);
+}
+
+// ---------- no particles in this reel ----------
+function drawNotes(t) {}
+const pop = (u, t0, d = .35) => E.back(seg(u, t0, d)), vis = (u, t0) => cl(seg(u, t0, .1));
+// ---------- Veo footage: clip A (choice, S0), clip B (coin avalanche, S4-S5) ----------
+const VID = $('vid'), FL = $('flash'), FPSV = 24, NA = 240, NB = 240;
+function vidPick(t) {
+  const i = sceneAt(t);
+  if (i === 0) return ['fa', Math.min(NA, 1 + Math.floor(t * FPSV * 1.38))];
+  if (i >= 4) return ['fb', Math.min(NB, 1 + Math.floor((t - ST[4]) * FPSV * 0.86))];
+  return null;
+}
+window.vidSet = async (t) => {
+  const p = vidPick(t), on = !!p;
+  VID.style.display = on ? '' : 'none'; $('vshade').style.display = on ? '' : 'none'; $('far').style.opacity = on ? 0 : 1; $('bg').style.opacity = on ? 0 : 1;
+  $('vdark').style.opacity = sceneAt(t) === 5 ? cl(seg(t, ST[5], .4)) : 0;
+  let f = 0; ST.forEach((s) => { if (s > 0) f = Math.max(f, 1 - Math.abs(t - s) / 0.12); });
+  f = Math.max(f, cl((t - (TOTAL - 0.12)) / 0.12));   // loop flash back into the first frame
+  FL.style.opacity = Math.max(0, f) * .5;
+  if (!on) return;
+  const i = sceneAt(t), u = t - ST[i];
+  VID.style.transform = `scale(${1.03 + 0.05 * cl(u / sDur(i)) + 0.06 * Math.max(0, 1 - u / 0.25)})`;
+  const src = `build/${p[0]}/${String(p[1]).padStart(4, '0')}.jpg`;
+  if (VID.getAttribute('src') !== src) { VID.setAttribute('src', src); try { await VID.decode(); } catch (e) {} }
+};
+const stamp = (u, t0) => 2.1 - 1.1 * E.back(seg(u, t0, .3));
+// chart: shared by S1-S3; bars grow from baseline (world y0 = 2600 + 600), max height = 12 mlrd
+const BY = 2600 + 600, BH = 760, R12 = 12.0e9;
+const fmtS = v => v < 1e6 ? fmt(v) + " SO'M" : v < 1e9 ? (v / 1e6).toFixed(0) + ' MLN' : (v / 1e9).toFixed(1).replace('.', ',') + ' MLRD';
+function somAt(t) {   // animated value: rolls between day values on each scene's number cue
+  const keys = [[ST[1] + cue(1, 'n512') - .5, 1, 512], [ST[2] + cue(2, 'n537') - .5, 512, 536870912], [ST[3] + cue(3, 'n86') - .5, 536870912, 8589934592]];
+  let v = 1;
+  for (const [t0, a, b] of keys) if (t > t0) { const p = E.out(seg(t, t0, .9)); v = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * p); }
+  return v;
+}
+function objects(t) {
+  const L = i => t - ST[i], on = t > ST[1] - .6 && t < ST[4] + .4 ? 1 : 0, u1 = L(1);
+  const g = on * vis(u1, 0), cx = 0, xs = cx - 180, xd = cx + 180;
+  // chart frame
+  put('base', cx, BY + 5, 0, E.out(seg(u1, 0, .4)), 0, g);
+  const hd = BH * E.out(seg(u1, .1, .6));
+  $('barD').style.height = Math.max(1, hd) + 'px'; put('barD', xd, BY - hd / 2, 0, 1, 0, g);
+  put('line12', cx, BY - BH, 10, 1, 0, g * .9 * cl(seg(u1, .5, .3)));
+  put('lblD', xd, BY - hd - 90, 0, .9, 0, g * cl(seg(u1, .5, .3)));
+  const v = somAt(t), hs = Math.max(14, BH * v / R12);
+  $('barS').style.height = hs + 'px'; put('barS', xs, BY - hs / 2, 0, 1, 0, g);
+  $('valS').textContent = fmtS(v);
+  put('lblS', xs, BY - hs - 90, 0, .9, 0, g * cl(seg(u1, .3, .3)));
+  put('icCoin', xs, BY + 110, 0, pop(u1, .2), Math.sin(t * 3) * 8, g);
+  put('icCase', xd, BY + 115, 0, pop(u1, .3), 0, g);
+  // S1: not even one bread
+  { const u = L(1), o = t > ST[1] - .3 && t < ST[2] + .3 ? 1 : 0, k = cue(1, 'non');
+    put('icNon', cx - 110, 2600 - 120, -60, pop(u, k - .35) * (1 + .03 * Math.sin(u * 4)), -6, o * vis(u, k - .35));
+    put('icX', cx - 110, 2600 - 120, -120, .8 * stamp(u, k + .1), 0, o * cl(seg(u, k + .1, .08))); }
+  // S2: million dollar still ~20x bigger
+  { const u = L(2), o = t > ST[2] - .3 && t < ST[3] + .3 ? 1 : 0, k = cue(2, 'x20');
+    put('x20', cx, 2600 - 120, -100, .8 * stamp(u, k), -4, o * cl(seg(u, k, .08))); }
+  // S3: still losing
+  { const u = L(3), o = t > ST[3] - .3 && t < ST[4] + .3 ? 1 : 0, k = cue(3, 'lose');
+    put('icSad', xs, BY - BH * somAt(t) / R12 - 270, -40, pop(u, k - .1) * (1 + .04 * Math.sin(u * 5)), Math.sin(u * 6) * 5, o * vis(u, k - .1)); }
+}
+
+const far = $('far').getContext('2d');
+const bokeh = []; { const r = rng(11); for (let i = 0; i < 70; i++) bokeh.push({ x: -1600 + r() * 11000, y: -2400 + r() * 6600, z: 900 + r() * 2600, rad: 40 + r() * 120, hue: [48, 140, 200, 330, 270][Math.floor(r() * 5)] }); }
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function bgAt(t) {
+  const i = sceneAt(t); const a = SCENE_BG[i];
+  if (i + 1 < ST.length && t > ST[i + 1] - 0.3) { const p = seg(t, ST[i + 1] - 0.3, 0.6); const b = SCENE_BG[i + 1]; return [0, 1].map(k => { const x = hex(a[k]), y = hex(b[k]); return `rgb(${x.map((v, j) => Math.round(lerp(v, y[j], p))).join(',')})`; }); }
+  return a;
+}
+function drawBg(t) {
+  const [c1, c2] = bgAt(t);
+  $('bg').style.background = `radial-gradient(1200px 1400px at 50% 40%, ${c2} 0%, ${c1} 65%, #05060f 100%)`;
+  far.clearRect(0, 0, W, H);
+  for (const b of bokeh) {
+    const p = proj(b.x, b.y, b.z); if (p.sx < -300 || p.sx > W + 300 || p.sy < -300 || p.sy > H + 300) continue;
+    const r = b.rad * p.s * 2.2, g = far.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, r);
+    g.addColorStop(0, `hsla(${b.hue},90%,65%,.28)`); g.addColorStop(1, `hsla(${b.hue},90%,65%,0)`);
+    far.fillStyle = g; far.beginPath(); far.arc(p.sx, p.sy, r, 0, 7); far.fill();
+  }
+}
+
+const hudItems = [...document.querySelectorAll('#hud [data-s]')].map(el => {
+  const fx = el.dataset.fx; const letters = [];
+  if (fx === 'slam') {
+    const walk = n => { [...n.childNodes].forEach(ch => {
+      if (ch.nodeType === 3) { const frag = document.createDocumentFragment(); for (const c of ch.textContent) { const s = document.createElement('span'); s.textContent = c; frag.appendChild(s); letters.push(s); } ch.replaceWith(frag); }
+      else if (ch.nodeName !== 'BR') walk(ch); }); };
+    walk(el);
+  }
+  el.style.opacity = 0;
+  return { el, s: +el.dataset.s, inK: el.dataset.in, fx, letters };
+});
+function hudAt(t, vel) {
+  for (const it of hudItems) {
+    const s0 = ST[it.s], end = (ST[it.s + 1] ?? TOTAL + 1);
+    const tin = s0 + cue(it.s, it.inK), tout = end - 0.12, a = t - tin;
+    if (a < 0 || t > tout + 0.2) { it.el.style.opacity = 0; continue; }
+    const o = 1 - seg(t, tout, 0.2), lag = `translate(${-vel.x * 2}px, ${-vel.y * 2}px)`;
+    if (it.fx === 'slam') {
+      it.el.style.opacity = o; it.el.style.transform = `${lag} scale(${1 + (1 - o) * .25})`; it.el.style.filter = o < 1 ? `blur(${(1 - o) * 10}px)` : '';
+      it.letters.forEach((sp, k) => { const p = seg(a - k * 0.03, 0, 0.34); sp.style.opacity = cl(p * 3);
+        sp.style.transform = `translateY(${(1 - E.out(p)) * -80}px) scale(${1 + (1 - E.back(p)) * 1.6}) rotate(${(1 - E.out(p)) * -14}deg)`; });
+    } else if (it.fx === 'stamp') {
+      const p = seg(a, 0, 0.3), sh = a < 0.5 ? Math.sin(a * 70) * 10 * (1 - a / 0.5) : 0;
+      it.el.style.opacity = cl(p * 4) * o; it.el.style.transform = `${lag} translateX(${sh}px) scale(${2.3 - 1.3 * E.back(p)}) rotate(${-6 + 6 * (1 - E.out(p))}deg)`;
+    } else if (it.fx === 'pop') {
+      const p = seg(a, 0, 0.35); it.el.style.opacity = cl(p * 3) * o; it.el.style.transform = `${lag} scale(${.4 + .6 * E.back(p)})`;
+    }
+  }
+}
+
+
+window.render = (t) => {
+  CAM = cam(t); const pc = cam(Math.max(0, t - 1 / 60));
+  const s = F / (0 - CAM.z), vel = { x: (CAM.x - pc.x) * s, y: (CAM.y - pc.y) * s };
+  $('world').style.transform = `rotate(${CAM.roll}deg) scale(1.07)`;
+  const bx = Math.min(36, Math.abs(vel.x) * 0.45), by = Math.min(36, Math.abs(vel.y) * 0.45);
+  $('mbk').setAttribute('stdDeviation', `${bx.toFixed(1)} ${by.toFixed(1)}`);
+  $('world').style.filter = (bx > 0.5 || by > 0.5) ? 'url(#mb)' : '';
+  drawBg(t); objects(t); drawNotes(t); hudAt(t, vel);
+  $('prog').style.width = (100 * cl(t / TOTAL)) + '%';
+};
+</script>
+<script>const __r = window.render; window.render = async (t, s, tot) => { __r(t, s, tot); await window.vidSet(t); };</script>
+</body></html>
