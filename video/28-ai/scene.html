@@ -470,7 +470,7 @@ function scene1(g, t) {
 
 function scene2(g, t) {
   // word -> chips
-  const wb = seg(t, T.b + .15, .35), br = seg(t, T.num, .3);
+  const wb = seg(t, T.b - .3, .35), br = seg(t, T.num, .3);
   place($('word'), 0, -560, 5000, .9 * E.back(wb) * (1 + .3 * br), wb * (1 - br));
   const fly = (i) => E.io(seg(t, T.num + .25 + i * .06, .9));
   for (let i = 0; i < 6; i++) {
@@ -517,7 +517,7 @@ function scene2(g, t) {
 }
 
 function scene3(g, t) {
-  const build = t - T.c;
+  const build = t - T.c + .45;
   // books sorted by depth
   const vis = [];
   for (const b of BOOKS) {
