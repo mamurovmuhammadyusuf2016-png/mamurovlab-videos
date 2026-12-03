@@ -13,11 +13,23 @@ canvas{position:absolute;left:0;top:0}
   padding:18px 36px;border-radius:26px;background:rgba(20,16,50,.85);border:5px solid #fff}
 #info .g{color:#4dff9a} #info .r{color:#ff5a7a}
 .q{position:absolute;left:0;top:0;font-size:150px;font-weight:900;color:#ffd84a;-webkit-text-stroke:10px #1b1140;paint-order:stroke fill;opacity:0}
+#big{position:absolute;left:0;right:0;top:230px;text-align:center;opacity:0}
+#bigN{font-size:300px;font-weight:900;letter-spacing:-12px;line-height:1;color:#ffd84a;-webkit-text-stroke:18px #1b1140;paint-order:stroke fill;text-shadow:0 16px 0 rgba(0,0,0,.35)}
+#bigL{display:inline-block;margin-top:10px;font-size:72px;font-weight:900;padding:12px 36px;border-radius:24px;background:#1b1140;color:#fff;letter-spacing:-1px}
+#nega{position:absolute;left:50%;top:300px;transform:translateX(-50%);opacity:0;font-size:230px;font-weight:900;letter-spacing:-8px;color:#ffd84a;-webkit-text-stroke:18px #1b1140;paint-order:stroke fill;text-shadow:0 18px 0 rgba(0,0,0,.35);white-space:nowrap}
+#dream{opacity:0;background:radial-gradient(ellipse 72% 58% at 50% 48%,rgba(255,255,255,0) 70%,rgba(255,246,252,.6) 90%,rgba(255,248,253,.92) 100%)}
+#tag{position:absolute;left:50%;top:250px;transform:translateX(-50%);opacity:0;white-space:nowrap;font-size:72px;font-weight:900;letter-spacing:-2px;padding:18px 40px;border-radius:30px;background:#7b5cff;color:#fff;box-shadow:0 14px 0 #4b2fc4,0 20px 50px rgba(0,0,0,.3)}
+#ok{position:absolute;left:50%;top:420px;transform:translateX(-50%);opacity:0;white-space:nowrap;font-size:66px;font-weight:900;padding:14px 34px;border-radius:26px;background:#20c46b;color:#fff;border:6px solid #fff}
 #flash{background:#fff;opacity:0}
 #vig{background:radial-gradient(ellipse 90% 75% at 50% 50%,rgba(0,0,0,0) 60%,rgba(0,0,0,.35) 100%)}
 </style></head><body>
 <div class="L" id="vig"></div>
+<div class="L" id="dream"></div>
 <div class="L" id="hud">
+  <div id="big"><div id="bigN">1000</div><div id="bigL">XIL ICHIMLIK</div></div>
+  <div id="nega">NEGA?</div>
+  <div id="tag">💭 AGAR 3 TA BO'LSA…</div>
+  <div id="ok">✅ 1 SONIYADA TANLADI</div>
   <div class="q" id="q0">?</div><div class="q" id="q1">?</div><div class="q" id="q2">?</div>
   <div id="plate"><span class="a">🤯 TANLOV PARADOKSI</span></div>
   <div id="info">🥤🥤🥤🥤🥤 <span class="g">ko'p</span> → <span class="r">tanlash qiyin</span> 😵</div>
@@ -28,6 +40,7 @@ canvas{position:absolute;left:0;top:0}
 <script src="cues.js"></script>
 <script>
 const W = 1080, H = 1920;
+const PART = (location.search.match(/part=(\w+)/) || [0, 'main'])[1];
 const CU = window.CUES || { vo: [8.7, 11.9, 15.7], lens: [2.15, 2.46, 4.36], total: 20.6 };
 const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const seg = (t, a, d) => cl((t - a) / d);
@@ -134,7 +147,7 @@ function makeChar(o) {
   // held bottle
   const bot = new THREE.Group(); P.handR.add(bot); bot.position.set(0, -.02, .06);
   P.botBody = mesh(new THREE.CylinderGeometry(.06, .06, .26, 16), M('#e63946', .3), 0, .08, 0, bot);
-  mesh(new THREE.CylinderGeometry(.028, .045, .09, 12), M('#e63946', .3), 0, .25, 0, bot);
+  P.botNeck = mesh(new THREE.CylinderGeometry(.028, .045, .09, 12), M('#e63946', .3), 0, .25, 0, bot);
   mesh(new THREE.CylinderGeometry(.03, .03, .03, 12), M('#ffffff', .4), 0, .31, 0, bot);
   bot.visible = false; P.bot = bot;
   // sweat
@@ -162,7 +175,7 @@ function pose(C, p) {
   P.eyes.forEach((e, i) => { if (i % 2 === 0) e.scale.set(1 + wide * .5, (1.35 + wide * .6) * bl, .6); });
   const bA = p.brow || 0; // + worried
   P.browL.rotation.z = -bA * .5; P.browR.rotation.z = bA * .5; P.browL.position.y = P.browR.position.y = .17 + wide * .05;
-  P.bot.visible = !!p.bottle; if (p.bottle) P.botBody.material = M(p.bottle, .3);
+  P.bot.visible = !!p.bottle; if (p.bottle) P.botBody.material = P.botNeck.material = M(p.bottle, .3); P.bot.scale.setScalar(p.botScale || 1); P.bot.rotation.x = p.botTilt || 0;
   P.sweat.visible = !!p.sweat; if (p.sweat) P.sweat.position.y = .25 - ((p.tt || 0) * .6 % .35);
 }
 const HERO = makeChar({ shirt: '#3b82f6', jacket: '#26408b', pants: '#2a2f45', hair: '#7a4a2a', curly: true, glasses: true, seed: 11 });
@@ -438,7 +451,143 @@ function hud(t, sh) {
   document.getElementById('flash').style.opacity = fl;
 }
 
+
+// =====================================================================
+// HOOK and OUTRO parts (rendered separately: scene.html?part=hook / ?part=outro)
+// =====================================================================
+// ---------- set D: dream kiosk with only three drinks (x offset 300) ----------
+const D = new THREE.Group(); D.position.x = 300; S.add(D); D.visible = false;
+mesh(new THREE.BoxGeometry(10, .2, 10), M('#ffe3f0', .7), 0, -.1, 0, D);
+mesh(new THREE.BoxGeometry(.2, 4.4, 10), M('#ffd0e4', .9), 3.6, 2.1, 0, D);
+mesh(new THREE.BoxGeometry(10, 4.4, .2), M('#fff0d9', .9), 0, 2.1, -3.0, D);
+mesh(roundBox(.8, 1.0, 2.6, .06), M('#ffffff', .5), 1.0, .5, -.3, D);
+mesh(new THREE.BoxGeometry(.9, .06, 2.7), M('#ff7a59', .5), 1.0, 1.02, -.3, D);
+sign(2.4, .9, 900, 340, (g, w, h) => { g.fillStyle = '#ff4f6d'; g.fillRect(0, 0, w, h); g.textAlign = 'center'; font(g, 120); g.fillStyle = '#fff'; g.fillText('FAQAT 3 TA', w / 2, 140);
+  font(g, 70); g.fillStyle = '#ffd84a'; g.fillText('ICHIMLIK', w / 2, 260); }, D, .3, 2.75, -2.88, 0, .25);
+const BIG = []; ['#e63946', '#3a86ff', '#ffb703'].forEach((c, i) => {
+  const g = new THREE.Group(); g.position.set(.75, 1.05, -.95 + i * .65); g.scale.setScalar(1.5); D.add(g);
+  mesh(bodyG, M(c, .25), 0, 0, 0, g); mesh(neckG, M(c, .25), 0, 0, 0, g); mesh(new THREE.CylinderGeometry(.03, .03, .03, 12), M('#ffffff', .4), 0, .41, 0, g);
+  mesh(new THREE.CylinderGeometry(.062, .062, .1, 16), M('#ffffff', .5), 0, .15, 0, g); BIG.push(g); });
+const DREAML = new THREE.PointLight('#fff1e0', 16, 20, 1.5); DREAML.position.set(300, 3.4, 1.8); S.add(DREAML);
+
+function useSet(k) {
+  A.visible = k === 'A'; B.visible = k === 'B'; Cn.visible = k === 'C'; D.visible = k === 'D';
+  SHOPL.intensity = 0; TRAINL.intensity = 0; DREAML.intensity = 0; S.fog = null;
+  if (k === 'A') { SUN.intensity = 2.4; SUN.position.set(8, 14, 10); SUN.target.position.set(0, 0, 0); HEMI.intensity = 1.1; }
+  if (k === 'B') { SUN.intensity = 1.0; SUN.position.set(103, 12, 6); SUN.target.position.set(100, 0, 0); HEMI.intensity = .9; SHOPL.intensity = 25; S.fog = new THREE.Fog('#fff1e6', 22, 48); }
+  if (k === 'C') { SUN.intensity = 1.4; SUN.position.set(202, 6, -8); SUN.target.position.set(200, 0, 0); HEMI.intensity = 1.0; TRAINL.intensity = 14; }
+  if (k === 'D') { SUN.intensity = 1.3; SUN.position.set(296, 10, 8); SUN.target.position.set(300, 0, 0); HEMI.intensity = 1.1; DREAML.intensity = 16; }
+}
+function camFrom(L, sh, t, total, shake = 0) {
+  const s = L[sh], u = cl((t - s[0]) / Math.max(.01, Math.min(s[1], total) - s[0])), c = s[2](u, t);
+  CAM.position.copy(c.p).add(V(Math.sin(t * 37) * shake, Math.cos(t * 31) * shake, 0));
+  CAM.fov = c.fov; CAM.updateProjectionMatrix(); CAM.lookAt(c.g); CAM.rotateZ(Math.sin(t * .8) * .006 + (c.roll || 0));
+}
+const shotIn = (L, t) => { for (let i = L.length - 1; i >= 0; i--) if (t >= L[i][0]) return i; return 0; };
+
+// ---------- HOOK (4.45 s): "Mingta ichimlik bor edi... lekin u quruq qoldi. Nega?" ----------
+const HK = { vo: .05, total: 4.45, ph: [[0, 1.51, 'Mingta ichimlik bor edi,'], [1.81, 3.32, 'lekin u quruq qoldi.'], [3.64, 4.2, 'Nega?']] };
+const SHK = [
+  // vertigo dolly-zoom: camera pushes in while the lens widens -> the aisle of drinks swells around him
+  [0, 1.86, (u, t) => { const e = E.io(u), d = lerp(6.2, 1.85, e), ext = 3.7; return { p: V(100, 1.72, d), g: V(100, 1.5, 0), fov: 2 * Math.atan(ext / 2 / d) * 180 / Math.PI }; }],
+  [1.86, 3.6, (u, t) => ({ p: V(100 + lerp(.45, .3, u), lerp(1.15, 1.25, u), lerp(3.7, 3.4, u)), g: V(100, 2.05, 0), fov: 50, roll: .03 })],
+  [3.6, 99, (u, t) => { const e = E.out(seg(u, 0, .45)); return { p: V(100, 1.93, lerp(2.2, 1.15, e)), g: V(100, 1.92, 0), fov: 40 }; }],
+];
+function stageHook(t) {
+  const sh = shotIn(SHK, t); useSet('B'); STEW.root.visible = false;
+  hand1.rotation.z = -t * 2.4; hand1.position.set(Math.sin(t * 2.4) * .12, Math.cos(t * 2.4) * .12, .06);
+  const H = HERO.root; H.visible = true; H.position.set(100, 0, 0); H.rotation.y = 0; const Hp = { tt: t };
+  if (sh === 0) Object.assign(Hp, { wide: .9, mood: 'o', brow: .8, sweat: true, headYaw: Math.sin(t * 5.5) * .55, headPitch: -.08,
+    armR: [-.35 + Math.sin(t * 30) * .04, .45], armL: [-.35 + Math.cos(t * 30) * .04, -.45] });
+  else if (sh === 1) { const k = E.back(seg(t, 1.95, .35)); Object.assign(Hp, { mood: 'sad', brow: .9, headRoll: .18 * k, headPitch: .05,
+    armR: [-.5 * k, 1.15 * k], armL: [-.5 * k, -1.15 * k], blink: t > 2.9 && t < 3.0 }); HERO.P.body.position.y += 0; }
+  else Object.assign(Hp, { wide: 1.1, mood: 'o', brow: .6, sweat: true, headYaw: Math.sin(t * 9) * .08 });
+  pose(HERO, Hp);
+  if (sh === 1) HERO.P.body.position.y = .62 + .05 * Math.max(0, Math.sin(seg(t, 1.95, .5) * Math.PI));
+  camFrom(SHK, sh, t, HK.total, sh === 2 ? .008 : 0);
+  return sh;
+}
+function hudHook(t, sh) {
+  subFrom(HK.ph.map(([a, b, x]) => [HK.vo + a, HK.vo + b, x]), t);
+  const big = document.getElementById('big'), n = document.getElementById('bigN'), l = document.getElementById('bigL');
+  const down = E.io(seg(t, 2.0, .55)), pop = E.back(seg(t, 0, .25));
+  big.style.opacity = t < 3.6 ? 1 : 1 - seg(t, 3.6, .1);
+  big.style.transform = `scale(${t < 2 ? .7 + .3 * pop : 1 + .08 * Math.sin(seg(t, 2.55, .25) * Math.PI)})`;
+  n.textContent = Math.round(1000 * (1 - down)); n.style.color = down > .98 ? '#ff4f5e' : '#ffd84a';
+  l.textContent = t < 2.0 ? 'XIL ICHIMLIK' : 'TASINI OLDI'; l.style.background = t < 2.0 ? '#1b1140' : '#ff4f5e';
+  const ng = document.getElementById('nega'), k = seg(t, 3.66, .22);
+  ng.style.opacity = k; ng.style.transform = `translateX(-50%) scale(${.3 + .7 * E.back(k)}) rotate(${(1 - k) * -10 + Math.sin(t * 20) * 1.5 * k}deg)`;
+  for (let i = 0; i < 3; i++) { const el = document.getElementById('q' + i), a = seg(t, 3.75 + i * .1, .2);
+    const x = 540 + (i - 1) * 330 + Math.sin(t * 6 + i) * 18, y = 650 + (i % 2) * 120;
+    el.style.opacity = a; el.style.transform = `translate(${x - 40}px,${y - 90}px) scale(${.5 + .5 * E.back(a)}) rotate(${(i - 1) * 18}deg)`; }
+  flashFrom(SHK, t);
+}
+
+// ---------- OUTRO (7.1 s): "Agar faqat uchta ichimlik bo'lganida, sen allaqachon poyezdda o'tirib, ichimligingni ichib ketayotgan bo'larding." ----------
+const OT = { vo: .3, total: 7.1, ph: [[0, 1.64, "Agar faqat uchta ichimlik bo'lganida,"], [1.64, 3.15, "sen allaqachon poyezdda o'tirib,"], [3.15, 5.2, "ichimligingni ichib ketayotgan bo'larding."]] };
+const SHO = [
+  [0, 1.95, (u, t) => ({ p: V(300 + lerp(2.7, 2.5, u), lerp(2.45, 2.35, u), lerp(3.9, 3.6, u)), g: V(300 + .35, 1.3, -.4), fov: 44 })],
+  [1.95, 5.75, (u, t) => { const e = E.io(u); return { p: V(200 + lerp(-2.3, -1.9, e), 1.75, 1.45), g: V(200 - .05, 1.55, -.8), fov: 50 }; }],
+  [5.75, 99, (u, t) => ({ p: V(200 + lerp(-2.7, -2.5, u), 1.85, 1.45), g: V(200 + .3, 1.25, -.45), fov: 56 })],
+];
+const BLUE = '#3a86ff';
+function stageOutro(t) {
+  const sh = shotIn(SHO, t); LAND.offset.x = (t * .35) % 1;
+  const H = HERO.root, Hp = { tt: t }; H.visible = true; const St = STEW.root, Sp = { tt: t };
+  if (sh === 0) {
+    useSet('D'); St.visible = false;
+    const grab = seg(t, .75, .35), back = seg(t, 1.15, .35), took = t > 1.0;
+    H.position.set(300.3, 0, 0); H.rotation.y = Math.PI / 2;
+    BIG[1].visible = !took;
+    Object.assign(Hp, { mood: 'smile', armR: [-1.45 * E.out(grab) + .9 * E.io(back), .1], bottle: took ? BLUE : null, botScale: 1.5, headPitch: .1 - .1 * back, brow: -.2,
+      headYaw: took ? -.5 * E.io(back) : 0, blink: t > 1.6 && t < 1.7 });
+  } else if (sh === 1) {
+    useSet('C'); BIG[1].visible = true;
+    H.position.set(200 - .25, .05, -1.0); H.rotation.y = 0;
+    const sip = .5 + .5 * Math.sin((t - 2.2) * 2.2), up = E.io(seg(t, 2.1, .4));
+    Object.assign(Hp, { sit: true, mood: 'smile', armL: [-.6, .1], armR: [-.6 - up * (1.5 + .25 * sip), -.55 * up], bottle: BLUE, botScale: 1.3, botTilt: up * (-(0.9 + .7 * sip) + .6 + up * (1.5 + .25 * sip)),
+      headPitch: -.22 * up * sip, headYaw: -.15, blink: up > .9 && sip > .55, brow: -.3 });
+    St.visible = true; St.position.set(200 + .85, 0, .1); St.rotation.y = -1.1;
+    Object.assign(Sp, { mood: 'smile', armR: [-1.4, -.2 + Math.sin(t * 2) * .05], armL: [-.2, .1], headYaw: .15, brow: -.3, blink: Math.floor(t * 2) % 7 === 0 });
+  } else {
+    useSet('C');
+    H.position.set(200 - .25, .05, -1.0); H.rotation.y = 0;
+    const sigh = Math.sin(seg(t, 5.95, .9) * Math.PI);
+    Object.assign(Hp, { sit: true, armL: [-.6, .1], armR: [-.6, -.1], mood: 'sad', brow: .8, headPitch: .12 + .2 * sigh, headYaw: .3, blink: t > 6.5 && t < 6.62 });
+    St.visible = true; St.position.set(200 + .85, 0, .1); St.rotation.y = -1.1;
+    const shr = E.back(seg(t, 6.0, .35));
+    Object.assign(Sp, { mood: 'smile', armR: [-.4 * shr, .9 * shr], armL: [-.4 * shr, -.9 * shr], headYaw: .2, headRoll: .15 * shr, brow: .3 });
+  }
+  pose(HERO, Hp); pose(STEW, Sp);
+  if (sh === 2) HERO.P.body.position.y -= .04 * Math.sin(seg(t, 5.95, .9) * Math.PI);
+  camFrom(SHO, sh, t, OT.total);
+  return sh;
+}
+function hudOutro(t, sh) {
+  subFrom(OT.ph.map(([a, b, x]) => [OT.vo + a, OT.vo + b, x]), t);
+  const dreamOn = sh < 2;
+  document.getElementById('dream').style.opacity = dreamOn ? cl(t / .3) : 0;
+  R.domElement.style.filter = dreamOn ? 'saturate(1.25) brightness(1.06) sepia(.12)' : 'none';
+  const tg = document.getElementById('tag'), k = seg(t, .1, .3) * (dreamOn ? 1 : 0);
+  tg.style.opacity = k; tg.style.transform = `translateX(-50%) scale(${.4 + .6 * E.back(k)})`;
+  const ok = document.getElementById('ok'), o = seg(t, 1.05, .25) * (dreamOn ? 1 : 0);
+  ok.style.opacity = o; ok.style.transform = `translateX(-50%) translateY(${(1 - E.out(o)) * 50}px) scale(${.6 + .4 * E.back(o)})`;
+  ok.textContent = sh === 0 ? '✅ 1 SONIYADA TANLADI' : '🚆 POYEZDDA, ICHIMLIK BILAN';
+  let fl = t < .14 ? .9 * (1 - t / .14) : 0;  // dream "poof" in
+  { const d = t - SHO[1][0]; if (d >= 0 && d < .12) fl = Math.max(fl, .18 * (1 - d / .12)); }
+  { const d = t - SHO[2][0]; if (d >= 0 && d < .2) fl = Math.max(fl, .85 * (1 - d / .2)); }  // back to reality
+  document.getElementById('flash').style.opacity = fl;
+}
+function subFrom(list, t) {
+  let txt = '';
+  list.forEach(([a, b, s]) => { if (t >= a && t < b + .15) { const w = s.split(' '); const n = Math.min(w.length, 1 + Math.floor((t - a) / Math.max(.15, (b - a) / w.length))); txt = w.slice(Math.max(0, n - 3), n).join(' '); } });
+  document.getElementById('sub').textContent = txt;
+}
+function flashFrom(L, t) { let fl = 0; for (const s of L) { const d = t - s[0]; if (s[0] > 0 && d >= 0 && d < .12) fl = Math.max(fl, .22 * (1 - d / .12)); } document.getElementById('flash').style.opacity = fl; }
+
 window.render = function (t) {
+  if (PART === 'hook') { const sh = stageHook(t); R.render(S, CAM); hudHook(t, sh); return; }
+  if (PART === 'outro') { const sh = stageOutro(t); R.render(S, CAM); hudOutro(t, sh); return; }
   const sh = stage(t);
   R.render(S, CAM);
   hud(t, sh);
