@@ -1,0 +1,30 @@
+window.CUES = {
+  total: 90.2,
+  ss: [0.10, 4.35, 8.17, 13.82, 18.14, 25.23, 29.78, 33.50, 36.30, 38.76, 40.46, 44.49, 48.76, 53.44, 57.48, 61.27, 65.87, 70.38, 74.79, 78.55, 82.24, 85.92, 87.26],
+  sub: { osiyo: 8.17, afrika: 9.80, amerika: 11.86, sms: 21.07, tvit: 22.71, amazon: 78.55 },
+  caps: [
+    "Yer yuzida atigi *1 soniya* ichida nimalar sodir bo'ladi?",
+    "Har soniyada dunyoda taxminan *4 ta chaqaloq* tug'iladi:",
+    "ikkitasi *Osiyoda,* bittasi *Afrikada* va yana bittasi *Janubiy Amerikada.*",
+    "Shu bir soniyaning o'zida taxminan *2 kishi* hayotdan ko'z yumadi.",
+    "Har soniyada *4 million* elektron xat, *3 million* SMS va taxminan *10 ming* tvit yuboriladi.",
+    "*Google* esa *150 mingdan* ortiq qidiruvga javob beradi.",
+    "Shu vaqt ichida odamlar *23 ming* piyola qahva ichadi,",
+    "*25 ming* banka Koka-Kola ochadi,",
+    "*12 ming* krujka pivo ichadi",
+    "va taxminan *400 bo'lak* pitsa yeydi.",
+    "Har soniyada Yerga taxminan *100 marta* chaqmoq tushadi.",
+    "Bu orada *yorug'lik* Yer sharini qariyb *7 marta* aylanib chiqadi.",
+    "Sayyoramiz esa Quyosh atrofida deyarli *30 kilometr* yo'l bosadi.",
+    "Har *daqiqada* esa dunyoda kamida *bitta zilzila* qayd etiladi.",
+    "Har soniyada taxminan *2 ta avtohalokat* sodir bo'ladi.",
+    "Insoniyat har soniyada *1200 barreldan* ortiq neft yoqadi",
+    "va havoga taxminan *1100 tonna* karbonat angidrid chiqaradi.",
+    "*Costco* supermarketlari har soniyada taxminan *6 ta xot-dog* sotadi.",
+    "Ilon Maskning boyligi har soniyada taxminan *3000 dollarga,*",
+    "*Amazon va Walmart* daromadi esa *15 000 dollarga* oshadi.",
+    "Ijtimoiy tarmoqlarda har soniyada *5 million layk* bosiladi.",
+    "Statistikani buzmaylik: siz ham *layk bosing*",
+    "va *do'stingizga yuboring!*"
+  ]
+};
