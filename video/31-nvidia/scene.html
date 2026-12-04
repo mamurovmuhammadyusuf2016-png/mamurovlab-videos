@@ -1,0 +1,301 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0b0d12}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff}
+canvas{position:absolute;left:0;top:0}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;pointer-events:none}
+#top{position:absolute;left:44px;right:44px;top:64px;display:flex;justify-content:space-between;font:700 30px "DejaVu Sans Mono",monospace;letter-spacing:2px;color:#9fb2c8;opacity:.9}
+#top b{color:#ffd84a}
+#tag{position:absolute;left:50%;top:300px;transform:translateX(-50%);white-space:nowrap;font:700 34px "DejaVu Sans Mono",monospace;padding:10px 22px;border-radius:10px;background:rgba(10,14,22,.82);border:2px solid rgba(160,190,220,.35);color:#dce6f2;opacity:0}
+#tag .g{color:#4dff9a} #tag .r{color:#ff5a6a} #tag .y{color:#ffd84a}
+#cap{position:absolute;left:30px;right:30px;top:1330px;text-align:center;font-size:78px;font-weight:900;text-transform:uppercase;-webkit-text-stroke:12px #05070c;paint-order:stroke fill;line-height:1.1}
+#cap b{color:#3fe0ff}
+#big{position:absolute;left:0;right:0;top:470px;text-align:center;font-size:150px;font-weight:900;letter-spacing:-4px;color:#fff;-webkit-text-stroke:14px #05070c;paint-order:stroke fill;opacity:0;white-space:nowrap}
+#ad{position:absolute;left:60px;right:60px;top:1560px;height:112px;border-radius:24px;background:linear-gradient(90deg,#17112e,#3a1660,#17112e);border:4px solid #ff4fd8;
+  box-shadow:0 0 36px rgba(255,79,216,.45);text-align:center;overflow:hidden}
+#ad .t1{font-size:44px;font-weight:900;letter-spacing:1px;margin-top:9px}
+#ad .t2{font-size:34px;font-weight:900;color:#ffd84a;letter-spacing:4px}
+#ad .sh{position:absolute;top:0;bottom:0;width:150px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:skewX(-20deg)}
+#flash{background:#fff;opacity:0}
+#vig{background:radial-gradient(ellipse 85% 70% at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
+</style></head><body>
+<div class="L" id="vig"></div>
+<div class="L" id="hud">
+  <div id="top"><span>MAMUROVLAB STUDIYASI</span><span><b>REKLAMA UCHUN JOY</b></span></div>
+  <div id="tag"></div><div id="big"></div><div id="cap"></div>
+  <div id="ad"><div class="sh" id="adsh"></div><div class="t1">MAMUROVLAB STUDIYASI</div><div class="t2">★ REKLAMA UCHUN JOY ★</div></div>
+</div>
+<div class="L" id="flash"></div>
+<script src="lib/three.js"></script>
+<script src="cues.js"></script>
+<script>
+const W = 1080, H = 1920;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seg = (t, a, d) => cl((t - a) / d), lerp = (a, b, p) => a + (b - a) * p;
+const E = { io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out: x => 1 - Math.pow(1 - x, 3), in: x => x * x * x,
+  back: x => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); } };
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function rng(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+// ---------- renderer ----------
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.1; R.outputColorSpace = THREE.SRGBColorSpace;
+document.body.insertBefore(R.domElement, document.body.firstChild);
+const S = new THREE.Scene(); S.background = new THREE.Color('#0b0d12'); S.fog = new THREE.Fog('#0b0d12', 26, 60);
+const CAM = new THREE.PerspectiveCamera(40, W / H, .02, 200);
+// env map for metals
+{ const es = new THREE.Scene(); const bx = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: '#1a1e28', side: THREE.BackSide })); es.add(bx);
+  for (const [x, y, z, c] of [[0, 9, 0, '#ffffff'], [9, 3, 2, '#9fd0ff'], [-9, 2, -3, '#ffe6c0']]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); p.position.set(x, y, z); p.lookAt(0, 0, 0); es.add(p); }
+  S.environment = new THREE.PMREMGenerator(R).fromScene(es, .04).texture; }
+S.add(new THREE.HemisphereLight('#cfe0ff', '#202530', .6));
+const KEY = new THREE.DirectionalLight('#ffffff', 2.2); KEY.position.set(4, 9, 6); S.add(KEY);
+const RIM = new THREE.DirectionalLight('#7fd8ff', 1.4); RIM.position.set(-6, 4, -6); S.add(RIM);
+const MC = {}; const M = (c, r = .5, m = 0, e, ei = 1) => { const k = [c, r, m, e, ei].join(); return MC[k] || (MC[k] = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e || '#000', emissiveIntensity: ei })); };
+function mesh(g, m, x = 0, y = 0, z = 0, p) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); if (p) p.add(o); return o; }
+function rbox(w, h, d, r) { const s = new THREE.Shape(), x = -w / 2 + r, y = -h / 2 + r, ww = w - 2 * r, hh = h - 2 * r;
+  s.moveTo(x, y); s.lineTo(x + ww, y); s.lineTo(x + ww, y + hh); s.lineTo(x, y + hh); s.lineTo(x, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r, bevelSegments: 4, curveSegments: 6 }); g.translate(0, 0, -(d - 2 * r) / 2); g.computeVertexNormals(); return g; }
+function tex(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+const font = (g, s, w = 900, f = 'Inter Display, Inter, sans-serif') => g.font = `${w} ${s}px ${f}`;
+function plane(w, h, t, p, x, y, z, basic = true) { const m = basic ? new THREE.MeshBasicMaterial({ map: t, transparent: true }) : new THREE.MeshStandardMaterial({ map: t, roughness: .6 }); return mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, p); }
+const GLOW = tex(128, 128, (g, w, h) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.25, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, w, h); });
+function glow(c, s, p, x = 0, y = 0, z = 0) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: c, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); sp.scale.set(s, s, 1); sp.position.set(x, y, z); p.add(sp); return sp; }
+// floor
+const floor = mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#101319', roughness: .35, metalness: .2 }), 0, 0, 0, S); floor.rotation.x = -Math.PI / 2;
+function pedestal(p, x = 0, z = 0, r = 1.3) { const g = new THREE.Group(); g.position.set(x, 0, z); p.add(g);
+  mesh(new THREE.CylinderGeometry(r, r * 1.04, .28, 64), M('#15181f', .25, .6), 0, .14, 0, g);
+  const ring = mesh(new THREE.TorusGeometry(r * 1.0, .018, 8, 96), M('#000', .3, 0, '#3fe0ff', 1.6), 0, .285, 0, g); ring.rotation.x = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(r * .97, r * .97, .01, 64), M('#1b1f28', .15, .8), 0, .29, 0, g); return g; }
+function blob(p, s = 2.4, x = 0, z = 0) { const t = GLOW; const m = mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ map: t, color: '#000', transparent: true, opacity: .55, depthWrite: false }), x, .3, z, p); m.rotation.x = -Math.PI / 2; return m; }
+// ---------- models ----------
+function makeGPU(led = '#59ff6a', label = 'NVIDIA') {
+  const g = new THREE.Group(), P = {};
+  P.pcb = new THREE.Group(); g.add(P.pcb);
+  mesh(new THREE.BoxGeometry(2.7, .05, 1.1), M('#11502e', .5), 0, 0, 0, P.pcb);
+  const pr = rng(3); for (let i = 0; i < 70; i++) mesh(new THREE.BoxGeometry(.04 + pr() * .1, .03 + pr() * .04, .04 + pr() * .08), M(pr() > .6 ? '#c8a060' : '#20242c', .4, .5), -1.25 + pr() * 2.5, .045, -.5 + pr() * 1, P.pcb);
+  P.chip = new THREE.Group(); P.chip.position.set(-.15, .03, 0); P.pcb.add(P.chip);
+  mesh(new THREE.BoxGeometry(.5, .03, .5), M('#c9a24a', .3, .9), 0, .01, 0, P.chip);
+  mesh(new THREE.BoxGeometry(.36, .04, .36), M('#2a2c33', .25, .6), 0, .035, 0, P.chip);
+  for (let i = 0; i < 8; i++) { mesh(new THREE.BoxGeometry(.12, .02, .1), M('#1a1a1e', .5), -.45 + (i % 4) * .3 + .3, .02, i < 4 ? .38 : -.38, P.pcb); }
+  mesh(new THREE.BoxGeometry(.06, .06, 1.05), M('#c7a24a', .3, .9), 0, -.04, 0, P.pcb).position.set(-1.0, -.06, 0);
+  // heatsink
+  P.sink = new THREE.Group(); P.sink.position.y = .2; g.add(P.sink);
+  for (let i = 0; i < 44; i++) mesh(new THREE.BoxGeometry(.012, .26, 1.02), M('#b8bec8', .3, .9), -1.25 + i * .058, 0, 0, P.sink);
+  for (let i = 0; i < 4; i++) { const hp = mesh(new THREE.CylinderGeometry(.025, .025, 2.6, 10), M('#c87a3a', .3, .9), 0, -.1, -.3 + i * .2, P.sink); hp.rotation.z = Math.PI / 2; }
+  // shroud + fans
+  P.shroud = new THREE.Group(); P.shroud.position.y = .42; g.add(P.shroud);
+  mesh(rbox(2.8, 1.16, .16, .05), M('#1c1f26', .35, .7), 0, 0, 0, P.shroud).rotation.x = Math.PI / 2;
+  mesh(new THREE.BoxGeometry(2.6, .02, .05), M('#000', .3, 0, led, 2.2), 0, -.02, .585, P.shroud);
+  P.fans = [];
+  for (let i = 0; i < 3; i++) { const f = new THREE.Group(); f.position.set(-.85 + i * .85, .085, 0); P.shroud.add(f);
+    const rim = mesh(new THREE.TorusGeometry(.36, .03, 8, 48), M('#2c3038', .3, .8), 0, 0, 0, f); rim.rotation.x = Math.PI / 2;
+    mesh(new THREE.CylinderGeometry(.35, .35, .01, 40), M('#07080a', .8), 0, -.02, 0, f);
+    const rot = new THREE.Group(); f.add(rot); mesh(new THREE.CylinderGeometry(.1, .1, .04, 24), M('#30343c', .3, .7), 0, .01, 0, rot);
+    for (let b = 0; b < 9; b++) { const bl = mesh(new THREE.BoxGeometry(.25, .012, .08), M('#3a3e47', .35, .6), .17, 0, 0, new THREE.Group()); const h = bl.parent; h.rotation.y = b / 9 * Math.PI * 2; bl.rotation.x = .5; rot.add(h); }
+    P.fans.push(rot); }
+  // logo plate
+  const lt = tex(512, 96, (c, w, h) => { c.fillStyle = '#0c0e12'; c.fillRect(0, 0, w, h); font(c, 64); c.fillStyle = led; c.textAlign = 'center'; c.fillText(label, w / 2, 70); });
+  P.logo = plane(.9, .17, lt, P.shroud, .9, 0, .586);
+  // backplate + bracket
+  P.back = mesh(new THREE.BoxGeometry(2.7, .03, 1.1), M('#2a2e36', .35, .8), 0, -.08, 0, g);
+  P.bracket = mesh(new THREE.BoxGeometry(.04, .7, 1.2), M('#c0c6d0', .3, .9), -1.42, .2, 0, g);
+  P.led = led; g.userData.P = P; return g;
+}
+function makePhone() { const g = new THREE.Group(); mesh(rbox(.78, 1.6, .09, .1), M('#c9ced6', .2, .9), 0, 0, 0, g);
+  mesh(rbox(.32, .32, .04, .06), M('#9aa0aa', .2, .9), -.15, .5, -.06, g); for (const [x, y] of [[-.22, .58], [-.08, .58], [-.15, .44]]) mesh(new THREE.CylinderGeometry(.05, .05, .03, 20), M('#0a0a0c', .1, .5), x, y, -.08, g).rotation.x = Math.PI / 2;
+  mesh(rbox(.72, 1.52, .01, .08), M('#0a0b0e', .1, .3), 0, 0, .05, g); return g; }
+function makeCar() { const g = new THREE.Group(); mesh(rbox(2.0, .45, .95, .12), M('#c9ced6', .25, .8), 0, .42, 0, g); mesh(rbox(1.1, .4, .85, .12), M('#c9ced6', .25, .8), -.1, .8, 0, g);
+  mesh(rbox(1.0, .3, .87, .08), M('#1b2430', .1, .5), -.1, .82, 0, g);
+  for (const x of [-.65, .65]) for (const z of [-.45, .45]) { const w = mesh(new THREE.CylinderGeometry(.22, .22, .16, 24), M('#15171b', .7), x, .22, z, g); w.rotation.x = Math.PI / 2; } return g; }
+function makePlane(sc = 1) { const g = new THREE.Group(), P = []; const metal = M('#c4cad3', .3, .9);
+  const add = (o, x, y, z) => { o.position.set(x, y, z); g.add(o); P.push([o, o.position.clone(), o.rotation.clone()]); return o; };
+  const fus = new THREE.Mesh(new THREE.CylinderGeometry(.22, .18, 3.2, 24), metal); fus.rotation.z = Math.PI / 2; add(fus, 0, 0, 0);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(.22, 24, 16), M('#8fc8e8', .1, .3)); add(nose, 1.6, 0, 0);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(.6, .04, 4.0), metal); add(wing, .2, -.02, 0);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(.35, .03, 1.3), metal); add(tail, -1.45, .05, 0);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(.45, .7, .03), metal); add(fin, -1.45, .38, 0);
+  for (const z of [-1.4, -.75, .75, 1.4]) { const en = new THREE.Mesh(new THREE.CylinderGeometry(.09, .08, .45, 16), metal); en.rotation.z = Math.PI / 2; add(en, .45, -.05, z);
+    const pr = new THREE.Group(); for (let b = 0; b < 3; b++) { const bl = mesh(new THREE.BoxGeometry(.02, .42, .05), M('#2a2d33', .4, .6), 0, .2, 0, new THREE.Group()); bl.parent.rotation.x = b / 3 * Math.PI * 2; pr.add(bl.parent); } add(pr, .7, -.05, z); }
+  g.scale.setScalar(sc); g.userData.P = P; return g; }
+// ---------- sets (each at its own x) ----------
+const SETS = {};
+function set(name, x) { const g = new THREE.Group(); g.position.x = x; S.add(g); SETS[name] = g; return g; }
+// A: phone, car, plane on pedestals
+const A = set('A', 0); const pa = pedestal(A, -3.2), pb = pedestal(A, 0), pc = pedestal(A, 3.2);
+const phone = makePhone(); phone.position.set(0, 1.15, 0); pa.add(phone); const car = makeCar(); car.position.y = .3; car.scale.setScalar(.95); pb.add(car);
+const planeA = makePlane(.55); planeA.position.set(0, .9, 0); pc.add(planeA);
+// B: GPU vs ghost copy
+const B = set('B', 20); pedestal(B, -1.5, 0, 1.6); pedestal(B, 1.6, -1.2, 1.6);
+const gpuB = makeGPU(); gpuB.position.set(-1.5, .95, 0); gpuB.rotation.set(-.35, .5, 0); B.add(gpuB);
+const ghost = makeGPU('#ff4f5e', 'NUSXA'); ghost.position.set(1.6, 1.0, -1.2); ghost.rotation.set(-.35, .5, 0); B.add(ghost);
+ghost.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .35; } });
+const halo = mesh(new THREE.TorusGeometry(1.0, .02, 8, 80), M('#000', .3, 0, '#ffb43f', 2), 1.6, 2.1, -1.2, B); halo.rotation.x = Math.PI / 2;
+// C: row of 10 GPUs (vertical)
+const C = set('C', 40); const ROW = [];
+for (let i = 0; i < 10; i++) { const gg = makeGPU(i < 9 ? '#59ff6a' : '#ff4f5e', i < 9 ? 'NVIDIA' : 'BOSHQA'); gg.scale.setScalar(.5); gg.rotation.set(Math.PI / 2 - .15, 0, 0); gg.position.set(0, 6.4 - i * .62, 0); C.add(gg); ROW.push(gg); }
+// D: exploded GPU (shared for D, E, G, H)
+const D = set('D', 60); pedestal(D, 0, 0, 2.0); const gpuD = makeGPU(); gpuD.position.set(0, 1.0, 0); D.add(gpuD);
+const ledD = glow('#59ff6a', 0, gpuD, 0, .45, .6);
+// F: B-29
+const F = set('F', 80); pedestal(F, 0, 0, 2.4); const b29 = makePlane(1.1); b29.position.set(0, 1.6, 0); F.add(b29);
+// I: transistor city
+const I = set('I', 100); const NT = 2400; const tg = new THREE.BoxGeometry(.18, .5, .18); const TI = new THREE.InstancedMesh(tg, M('#9aa6b8', .35, .7), NT); { const m4 = new THREE.Matrix4(), q = rng(8);
+  for (let i = 0; i < NT; i++) { const x = (i % 60) - 30, z = Math.floor(i / 60) - 20; m4.makeScale(1, .5 + q() * 1.6, 1).setPosition(x * .42, .25, z * .42); TI.setMatrixAt(i, m4); } } I.add(TI);
+for (let i = 0; i < 26; i++) { const w = mesh(new THREE.BoxGeometry(26, .05, .08), M('#c87a3a', .3, .9, '#5a2a00', .3), 0, .9 + (i % 3) * .25, -8 + i * .7, I); }
+// J: fingertip with nail
+const J = set('J', 120); const finger = new THREE.Group(); finger.position.set(0, 1.2, 0); J.add(finger);
+{ const fm = new THREE.MeshStandardMaterial({ color: '#1d6f86', roughness: .3, metalness: .1, emissive: '#0d3a48', transparent: true, opacity: .85 });
+  const f = mesh(new THREE.CapsuleGeometry(.55, 2.6, 12, 32), fm, 0, 0, 0, finger); f.rotation.x = Math.PI / 2;
+  const nail = mesh(rbox(.8, .9, .06, .2), new THREE.MeshStandardMaterial({ color: '#6fe8ff', roughness: .15, metalness: .2, transparent: true, opacity: .7 }), 0, .5, 1.0, finger); nail.rotation.x = -Math.PI / 2 + .1; }
+const nailGrid = plane(.78, .78, tex(256, 256, (g, w, h) => { g.strokeStyle = '#ffcf5a'; g.lineWidth = 10; g.strokeRect(5, 5, w - 10, h - 10); g.lineWidth = 2; for (let i = 1; i < 12; i++) { g.beginPath(); g.moveTo(i * w / 12, 0); g.lineTo(i * w / 12, h); g.moveTo(0, i * h / 12); g.lineTo(w, i * h / 12); g.stroke(); } }), finger, 0, .56, 1.0);
+nailGrid.rotation.x = -Math.PI / 2 + .1;
+// K: chip layers + game/code screens
+const K = set('K', 140); pedestal(K, 0, 0, 1.6); const LAY = [];
+const LC = ['#c9a24a', '#2d6a4f', '#3a86ff', '#8338ec', '#e63946', '#ffb703', '#06d6a0', '#9aa6b8'];
+for (let i = 0; i < 8; i++) { const l = mesh(new THREE.BoxGeometry(1.4, .06, 1.4), M(LC[i], .4, .5), 0, .4 + i * .07, 0, K); LAY.push(l); }
+const GAME = tex(640, 400, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5cc8ff'); gr.addColorStop(.6, '#c8f0ff'); gr.addColorStop(.61, '#4fb34e'); gr.addColorStop(1, '#2f7d33'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#ffd84a'; g.beginPath(); g.arc(520, 80, 40, 0, 7); g.fill(); g.fillStyle = '#6b4a2a'; g.fillRect(180, 200, 30, 90); g.fillStyle = '#2e9d4c'; g.beginPath(); g.arc(195, 180, 70, 0, 7); g.fill();
+  g.fillStyle = '#e63946'; g.fillRect(360, 230, 60, 60); font(g, 34); g.fillStyle = '#fff'; g.fillText('O\'YIN', 20, 40); });
+const CODE = tex(640, 400, (g, w, h) => { g.fillStyle = '#0d1117'; g.fillRect(0, 0, w, h); const q = rng(5); g.filter = 'blur(5px)';
+  for (let i = 0; i < 16; i++) { g.fillStyle = ['#ff7b72', '#79c0ff', '#d2a8ff', '#a5d6ff'][i % 4]; g.fillRect(30 + (i % 3) * 20, 24 + i * 23, 120 + q() * 380, 12); } g.filter = 'none';
+  font(g, 130); g.fillStyle = '#ffd84a'; g.textAlign = 'center'; g.fillText('? ? ?', w / 2, 250); });
+const scrGame = plane(2.2, 1.375, GAME, K, -1.3, 1.9, -1.2); const scrCode = plane(2.2, 1.375, CODE, K, 1.3, 1.9, -1.2);
+for (const s of [scrGame, scrCode]) mesh(new THREE.BoxGeometry(2.3, 1.475, .05), M('#1a1d24', .4, .6), s.position.x, s.position.y, s.position.z - .04, K);
+// L: blueprint
+const L = set('L', 160); pedestal(L, 0, 0, 1.8);
+const BP = tex(800, 800, (g, w, h) => { g.fillStyle = '#0e3a73'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(160,210,255,.25)'; g.lineWidth = 1; for (let i = 0; i < w; i += 25) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+  g.strokeStyle = '#cfe8ff'; g.lineWidth = 4; g.strokeRect(200, 200, 400, 400); g.strokeRect(260, 260, 280, 280); const q = rng(2); g.lineWidth = 2;
+  for (let i = 0; i < 40; i++) { g.beginPath(); const x = 270 + q() * 260, y = 270 + q() * 260; g.moveTo(x, y); g.lineTo(x + (q() - .5) * 120, y); g.lineTo(x + (q() - .5) * 120, y + (q() - .5) * 120); g.stroke(); }
+  font(g, 44); g.fillStyle = '#cfe8ff'; g.fillText('CHIP · CHIZMA', 210, 160); font(g, 26, 700); g.fillText('REV. 2026 / MAXFIY', 210, 680); });
+const bp = plane(2.4, 2.4, BP, L, 0, 1.7, 0, false); bp.rotation.x = -.5;
+// M: EUV machine vs bus
+const Mset = set('M', 180);
+const euv = new THREE.Group(); euv.position.set(-.2, 0, 0); Mset.add(euv);
+mesh(rbox(6.5, 2.6, 2.6, .12), M('#e8ebf0', .35, .2), 0, 1.3, 0, euv); for (let i = 0; i < 6; i++) mesh(new THREE.BoxGeometry(.9, 2.2, .02), M('#c9ced6', .4, .3), -2.6 + i * 1.05, 1.3, 1.31, euv);
+mesh(new THREE.BoxGeometry(6.6, .12, 2.7), M('#3fe0ff', .3, 0, '#3fe0ff', .6), 0, 2.62, 0, euv);
+const EUVL = tex(900, 160, (g, w, h) => { g.fillStyle = '#e8ebf0'; g.fillRect(0, 0, w, h); font(g, 96); g.fillStyle = '#16202e'; g.fillText('EUV STANOK', 30, 115); }); plane(2.6, .46, EUVL, euv, -1.6, 2.1, 1.32);
+const bus = new THREE.Group(); bus.position.set(0, 0, 3.4); Mset.add(bus);
+mesh(rbox(6.2, 2.3, 2.3, .2), M('#ffcf3f', .45, .1), 0, 1.45, 0, bus); for (let i = 0; i < 6; i++) mesh(new THREE.BoxGeometry(.8, .7, .02), M('#1b2430', .1, .4), -2.4 + i * .95, 1.85, 1.16, bus);
+for (const x of [-2, 2]) for (const z of [-1.1, 1.1]) mesh(new THREE.CylinderGeometry(.45, .45, .3, 24), M('#15171b', .7), x, .45, z, bus).rotation.x = Math.PI / 2;
+// N: tin droplets + plasma flashes
+const N = set('N', 200); const DROPS = []; for (let i = 0; i < 14; i++) DROPS.push(mesh(new THREE.SphereGeometry(.06, 16, 12), M('#d8dde6', .15, 1), 0, 0, 0, N));
+const mirror = mesh(new THREE.SphereGeometry(2.4, 48, 24, 0, Math.PI * 2, 0, .55), new THREE.MeshStandardMaterial({ color: '#c9d4e2', roughness: .05, metalness: 1, side: THREE.DoubleSide }), 0, -1.0, -1.5, N); mirror.rotation.x = Math.PI / 2 + .2;
+const PL = glow('#c9a2ff', 0, N, 0, 1.6, 0), PL2 = glow('#ffffff', 0, N, 0, 1.6, 0);
+const plasmaL = new THREE.PointLight('#d0b0ff', 0, 8, 2); plasmaL.position.set(0, 1.6, 0.5); N.add(plasmaL);
+// O: price tag
+const O = set('O', 220); pedestal(O, 0, 0, 1.6);
+const TAGT = tex(900, 420, (g, w, h) => { g.fillStyle = '#ffd84a'; g.beginPath(); g.moveTo(90, 0); g.lineTo(w, 0); g.lineTo(w, h); g.lineTo(90, h); g.lineTo(0, h / 2); g.closePath(); g.fill(); g.fillStyle = '#0b0d12'; g.beginPath(); g.arc(80, h / 2, 26, 0, 7); g.fill();
+  font(g, 120); g.textAlign = 'center'; g.fillText('150 000 000 $', w / 2 + 40, 200); font(g, 60); g.fillText('VA UNDAN QIMMAT', w / 2 + 40, 310); });
+const ptag = plane(2.6, 1.21, TAGT, O, 0, 2.1, 0); const mini = euv.clone(); mini.scale.setScalar(.22); mini.position.set(0, .3, 0); O.add(mini);
+// Q: game -> driver -> chip
+const Q = set('Q', 240); const scrQ = plane(2.4, 1.5, GAME, Q, -2.0, 2.2, 0); mesh(new THREE.BoxGeometry(2.5, 1.6, .06), M('#1a1d24', .4, .6), -2.0, 2.2, -.05, Q);
+const drv = mesh(rbox(1.2, 1.2, 1.2, .12), M('#3fe0ff', .3, .4, '#0b5a6a', .6), 0, 1.1, 0, Q);
+plane(1.1, .3, tex(512, 140, (g, w, h) => { font(g, 92); g.fillStyle = '#05222a'; g.textAlign = 'center'; g.fillText('DRAYVER', w / 2, 105); }), drv, 0, 0, .61);
+pedestal(Q, 2.2, 0, 1.1); const chipQ = makeGPU(); chipQ.scale.setScalar(.75); chipQ.position.set(2.2, .7, 0); chipQ.rotation.y = -.4; Q.add(chipQ);
+const BITS = []; const BT = tex(256, 64, (g, w, h) => { font(g, 52, 700, 'DejaVu Sans Mono, monospace'); g.fillStyle = '#4dff9a'; g.fillText('0110 1011', 4, 50); });
+for (let i = 0; i < 8; i++) { const b = plane(.7, .18, BT, Q, 0, 0, 0); BITS.push(b); }
+const STK = []; for (let i = 0; i < 20; i++) STK.push(mesh(new THREE.BoxGeometry(1.0, .07, 1.3), M(i % 2 ? '#e8ecf2' : '#d0d6e0', .6), -1.5, .35 + i * .085, 3.5, Q));
+pedestal(Q, -1.5, 3.5, 1.0); pedestal(Q, 1.5, 3.5, 1.0);
+// R: China 2022 GPU
+const Rset = set('R', 260); pedestal(Rset, 0, 0, 1.8); const gpuR = makeGPU('#ff4f5e', '2022'); gpuR.position.set(0, 1.0, 0); gpuR.rotation.set(-.3, .6, 0); Rset.add(gpuR);
+// T: three pillars
+const T3 = set('T', 280); const p1 = pedestal(T3, -1.6, 0, .7), p2 = pedestal(T3, 0, -.6, .7), p3 = pedestal(T3, 1.6, 0, .7);
+const bp2 = plane(1.0, 1.0, BP, p1, 0, .95, 0, false); bp2.rotation.x = -.4;
+const euv2 = euv.clone(); euv2.scale.setScalar(.15); euv2.position.set(0, .3, 0); p2.add(euv2);
+for (let i = 0; i < 20; i++) mesh(new THREE.BoxGeometry(.6, .05, .75), M(i % 2 ? '#e8ecf2' : '#d0d6e0', .6), 0, .33 + i * .06, 0, p3);
+// U: Nvidia vs AMD
+const U = set('U', 300); pedestal(U, 0, 0, 1.4);
+const gN = makeGPU('#59ff6a', 'NVIDIA'); gN.scale.setScalar(.85); gN.position.set(0, 3.0, 0); U.add(gN);
+const gA = makeGPU('#ff4f5e', 'AMD'); gA.scale.setScalar(.85); gA.position.set(0, 1.45, 0); U.add(gA);
+// ---------- timeline (sentence starts) ----------
+const SS = window.CUES.ss, TOT = window.CUES.total; const st = i => SS[i];
+const CAPS = window.CUES.caps;
+// shots: [startSentence, set, fn(u, lt, t) -> {p, g, fov}]
+const SH = [
+  [0, 'A', (u, lt, t) => { const x = lerp(lerp(-3.2, 0, E.io(seg(t, 1.1, .5))), 3.2, E.io(seg(t, 2.2, .5))); return { p: V(x + .5 - lt * .05, 2.1, 5.0 - lt * .2), g: V(x, 1.05, 0), fov: 42 }; }],
+  [1, 'B', (u, lt, t) => ({ p: V(20 + lerp(-.2, .3, u), 2.6, lerp(7.4, 6.6, u)), g: V(20 + .05, 1.2, -.6), fov: 44 })],
+  [2, 'C', (u, lt, t) => ({ p: V(40 + lerp(.6, -.6, u), 3.6, lerp(9.6, 8.8, u)), g: V(40, 3.5, 0), fov: 46 })],
+  [3, 'D', (u, lt, t) => ({ p: V(60 + lerp(3.0, 2.0, u), lerp(3.4, 3.8, u), lerp(4.6, 4.0, u)), g: V(60, 1.5, 0), fov: 44 })],
+  [4, 'D', (u, lt, t) => ({ p: V(60 + lerp(1.2, .6, u), lerp(2.4, 2.0, u), lerp(3.6, 3.0, u)), g: V(60, 1.15, 0), fov: 42 })],
+  [6, 'F', (u, lt, t) => ({ p: V(80 + lerp(4.5, 3.0, u), lerp(3.6, 3.0, u), lerp(7.0, 7.6, u)), g: V(80, 1.7, 0), fov: 46 })],
+  [8, 'D', (u, lt, t) => ({ p: V(60 + lerp(2.8, 2.2, u), 3.8, 4.4), g: V(60, 1.7, 0), fov: 46 })],
+  [11, 'D', (u, lt, t) => { const e = E.io(u); return { p: V(60 + lerp(1.4, -.15, e), lerp(2.8, 1.75, e), lerp(2.2, .05, e)), g: V(60 - .15, 1.0, 0), fov: lerp(44, 40, e) }; }],
+  [12, 'I', (u, lt, t) => ({ p: V(100 + lerp(-3, 3, u), lerp(2.2, 1.2, u), lerp(4, -2, u)), g: V(100 + lerp(0, 5, u), .4, lerp(-3, -8, u)), fov: 55 })],
+  [13, 'J', (u, lt, t) => ({ p: V(120 + lerp(2.4, 1.6, u), lerp(3.4, 3.0, u), lerp(4.2, 3.6, u)), g: V(120, 1.4, .6), fov: 42 })],
+  [14, 'K', (u, lt, t) => ({ p: V(140 + lerp(1.8, 1.2, u), lerp(1.9, 1.7, u), lerp(2.6, 2.1, u)), g: V(140, .8, 0), fov: 42 })],
+  [16, 'K', (u, lt, t) => ({ p: V(140 + lerp(-.2, .2, u), 2.1, lerp(3.4, 3.0, u)), g: V(140, 1.75, -1.2), fov: 50 })],
+  [17, 'L', (u, lt, t) => ({ p: V(160 + lerp(.8, .2, u), lerp(3.6, 3.2, u), lerp(3.0, 2.6, u)), g: V(160, 1.6, 0), fov: 44 })],
+  [19, 'M', (u, lt, t) => ({ p: V(180 + lerp(9, 7.5, u), lerp(5.5, 4.5, u), lerp(15, 16, u)), g: V(180 - .2, 1.4, 1.6), fov: 40 })],
+  [20, 'N', (u, lt, t) => ({ p: V(200 + lerp(.6, -.4, u), 1.8, lerp(2.6, 2.2, u)), g: V(200, 1.5, 0), fov: 50 })],
+  [21, 'O', (u, lt, t) => ({ p: V(220 + lerp(-.6, .4, u), 2.0, lerp(7.2, 6.6, u)), g: V(220, 1.5, 0), fov: 44 })],
+  [22, 'D', (u, lt, t) => ({ p: V(60 + lerp(-2.0, -1.2, u), 2.6, 2.8), g: V(60, 1.2, 0), fov: 44 })],
+  [24, 'Q', (u, lt, t) => ({ p: V(240 + lerp(-.6, .4, u), 2.4, lerp(6.4, 6.0, u)), g: V(240, 1.6, 0), fov: 48 })],
+  [27, 'Q', (u, lt, t) => ({ p: V(240 + lerp(-.2, -.6, u), 2.4, lerp(8.4, 7.8, u)), g: V(240 - 1.5, 1.1, 3.5), fov: 44 })],
+  [29, 'R', (u, lt, t) => ({ p: V(260 + lerp(2.4, 1.2, u), 2.8, lerp(5.4, 4.8, u)), g: V(260, 1.1, 0), fov: 42 })],
+  [30, 'T', (u, lt, t) => ({ p: V(280 + lerp(-.4, .4, u), 2.6, lerp(8.0, 7.2, u)), g: V(280, .9, 0), fov: 44 })],
+  [31, 'U', (u, lt, t) => ({ p: V(300 + lerp(-.3, .3, u), 2.1, lerp(7.2, 6.6, u)), g: V(300, 2.0, 0), fov: 44 })],
+];
+const START = SH.map(s => st(s[0]) - (s[0] ? .05 : 0));
+function shotAt(t) { let i = 0; for (let k = 0; k < SH.length; k++) if (t >= START[k]) i = k; return i; }
+// ---------- per-shot staging ----------
+function tagSet(html) { const el = document.getElementById('tag'); el.innerHTML = html ? '● ' + html : ''; return el; }
+function stage(t) {
+  const sh = shotAt(t), [si, setName, fn] = SH[sh], t0 = START[sh], t1 = sh + 1 < SH.length ? START[sh + 1] : TOT, lt = t - t0, u = cl(lt / (t1 - t0));
+  for (const k in SETS) SETS[k].visible = k === setName;
+  let tg = '', big = '', bigC = '#fff';
+  // fans spin everywhere
+  for (const g of [gpuB, ghost, gpuD, gpuR, gN, gA, chipQ, ...ROW]) g.userData.P.fans.forEach((f, i) => f.rotation.y = t * (8 + i));
+  if (setName === 'A') { const k = lt; phone.rotation.y = t * .6; car.rotation.y = .5 + t * .4; planeA.rotation.y = -.6 + t * .3;
+    tg = k < 1.2 ? 'IPHONE · NUSXA <span class="g">✓</span>' : k < 2.3 ? 'MASHINA · NUSXA <span class="g">✓</span>' : 'SAMOLYOT · NUSXA <span class="g">✓</span>'; }
+  if (setName === 'B') { gpuB.rotation.y = .5 + Math.sin(t * .8) * .15; ghost.rotation.y = .5 + Math.sin(t * .8) * .15; halo.rotation.z = t; tg = 'VIDEOKARTA · NUSXA <span class="r">✗</span>'; }
+  if (setName === 'C') { ROW.forEach((g, i) => { const on = seg(t, st(2) + .2 + i * .12, .2); g.position.x = (1 - E.out(on)) * (i % 2 ? 4 : -4); g.visible = on > 0; });
+    tg = '<span class="g">' + Math.min(9, Math.max(0, Math.floor((t - st(2) - .2) / .12))) + '</span> / 10 · O\'YINCHILARDA'; big = '9 / 10'; bigC = '#59ff6a'; }
+  if (setName === 'D') { const P = gpuD.userData.P; let ex = 0, flick = 0;
+    if (sh === 3) { ex = E.io(seg(lt, .4, 1.6)); tg = 'VIDEOKARTA · <span class="y">AJRATISH</span>'; }
+    if (sh === 4) { ex = 1 - E.io(seg(lt, 0, .6)); flick = lt > .9 ? 1 : 0; tg = lt < .9 ? 'NUSXA · <span class="g">YIG\'ILDI ✓</span>' : 'NUSXA · <span class="r">YONMAYDI ✗</span>'; if (t > st(5)) big = 'NEGA?'; }
+    if (sh === 6) { ex = 1; const l = t - st(8); tg = l < (st(10) - st(8)) ? (l < 1.6 ? 'SOVUTGICH' : l < 2.6 ? 'VENTILYATORLAR' : l < 3.4 ? 'RADIATOR' : 'PLATA') + ' <span class="g">✓</span>' : 'HAMMASINI ZAVOD YASAYDI <span class="g">✓</span>'; }
+    if (sh === 7) { ex = 1; tg = 'CHIP · <span class="y">BUTUN SIR</span>'; }
+    if (sh === 16) { ex = 0; tg = t < st(23) ? '<span class="y">3-SABAB</span> · DRAYVER' : 'CHIP · <span class="g">BOSILDI ✓</span>'; big = t < st(23) ? '3-SABAB' : ''; bigC = '#ffd84a'; }
+    P.shroud.position.y = .42 + ex * 1.5; P.sink.position.y = .2 + ex * .75; P.back.position.y = -.08 - ex * .5; P.bracket.position.x = -1.42 - ex * .6;
+    P.shroud.rotation.z = ex * .1; gpuD.rotation.y = (sh === 3 ? lt * .25 : .3); gpuD.rotation.x = 0;
+    const on = flick ? (Math.sin(t * 40) > .3 && (t * 3 % 1) < .3 ? 1 : 0) : 0; ledD.scale.setScalar(on * 1.2); ledD.material.color.set(flick ? '#ff4f5e' : '#59ff6a');
+    P.chip.scale.setScalar(sh === 7 ? 1 + .15 * Math.sin(t * 5) : 1); }
+  if (setName === 'F') { const l = t - st(7), ex = Math.sin(cl(seg(l, 1.6, 3.2)) * Math.PI);
+    b29.rotation.y = -.5 + Math.sin(t * .4) * .2; b29.userData.P.forEach(([o, p0, r0], i) => { const d = V(Math.sin(i * 7.1), Math.cos(i * 3.3) * .6 + .3, Math.sin(i * 2.7)).multiplyScalar(ex * 1.6); o.position.copy(p0).add(d); o.rotation.set(r0.x + ex * i * .3, r0.y + ex * i * .2, r0.z); });
+    tg = t < st(7) + 1.4 ? 'SAMOLYOT · NUSXA <span class="g">✓</span>' : l < 3.2 ? 'B-29 · AQSH → SSSR · <span class="y">1947</span>' : 'AJRATILDI · <span class="y">2 YIL</span> · TU-4 <span class="g">✓</span>'; }
+  if (setName === 'I') { const n = Math.round(92e9 * E.out(seg(lt, .2, 1.8))); tg = n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' TRANZISTOR'; big = '92 MLRD'; bigC = '#3fe0ff'; }
+  if (setName === 'J') { finger.rotation.y = Math.sin(t * .5) * .15; nailGrid.material.opacity = seg(lt, .6, .4); tg = 'TIRNOQDA · <span class="y">10 MLRD</span>'; }
+  if (setName === 'K') { if (sh === 10) { const l = t - st(15); LAY.forEach((ly, i) => { const k = E.io(seg(l, .2 + (7 - i) * .22, .35)); ly.position.y = .4 + i * .07 + k * (1.2 + (7 - i) * .02); ly.position.x = k * (i - 3.5) * .35; ly.rotation.x = k * .5; });
+      tg = t < st(15) ? '<span class="y">1-SABAB</span> · CHIZMALAR' : 'QATLAM ' + Math.min(40, Math.max(1, Math.floor(l * 9))) + '/40 · SURAT <span class="g">✓</span>'; big = t < st(15) ? '1-SABAB' : ''; bigC = '#ffd84a';
+      if (t > st(15)) { const fl = (l * 2.2) % 1; document.getElementById('flash').style.opacity = fl < .06 ? .5 : 0; } }
+    else { LAY.forEach((ly, i) => { ly.position.y = .4 + i * .07; ly.position.x = 0; ly.rotation.x = 0; }); tg = 'EKRAN <span class="g">✓</span> · KOD <span class="r">✗</span>'; } }
+  if (setName === 'L') { bp.rotation.x = -.5 + Math.sin(t * .6) * .05; bp.rotation.z = Math.sin(t * .4) * .05; tg = t < st(18) ? '<span class="y">2-SABAB</span> · STANOK' : 'CHIZMA <span class="g">✓</span>'; big = t < st(18) ? '2-SABAB' : ''; bigC = '#ffd84a'; }
+  if (setName === 'M') { tg = 'STANOK ≈ <span class="y">AVTOBUS</span>'; }
+  if (setName === 'N') { const cyc = (t * 3) % 1; DROPS.forEach((d, i) => { const y = 3.4 - (((t * 1.4 + i / DROPS.length) % 1) * 3.2); d.position.set(Math.sin(i) * .05, y, 0); d.visible = y > 1.6; });
+    const f = cyc < .18 ? 1 - cyc / .18 : 0; PL.scale.setScalar(3.5 * f + .2); PL2.scale.setScalar(1.6 * f); plasmaL.intensity = 30 * f;
+    tg = '<span class="y">50 000</span> MARTA / SEKUND'; if (t > st(20) + 2.6) { tg = 'QUYOSHDAN <span class="r">O\'NLAB BAROBAR</span> ISSIQ'; } }
+  if (setName === 'O') { ptag.rotation.y = Math.sin(t * 1.2) * .25; ptag.position.y = 2.1 + Math.sin(t * 2) * .05; mini.rotation.y = t * .3; tg = 'DUNYODA · <span class="y">1 TA KOMPANIYA</span>'; }
+  if (setName === 'Q') { if (sh === 17) { const l = t - st(24); BITS.forEach((b, i) => { const k = ((l * .7 + i / BITS.length) % 1); const x = k < .5 ? lerp(-.8, 0, k * 2) : lerp(0, 1.6, (k - .5) * 2); b.position.set(x, 1.7 + Math.sin(k * 6 + i) * .2, .9); b.visible = t > st(26); });
+      tg = t < st(25) ? 'O\'YIN → CHIP <span class="r">✗</span>' : t < st(26) ? '«DARAXT CHIZ»' : 'TARJIMON · <span class="g">DRAYVER</span>'; drv.rotation.y = Math.sin(t) * .2; }
+    else { STK.forEach((s, i) => s.visible = t > st(27) + i * .06); BITS.forEach(b => b.visible = false); tg = t < st(28) ? 'NVIDIA DRAYVERI · <span class="y">20 YIL</span>' : 'SIZNING CHIP · TARJIMON <span class="r">✗</span>'; } }
+  if (setName === 'R') { gpuR.rotation.y = .6 + Math.sin(t * .6) * .2; tg = '<span class="y">2022</span> · FAQAT ESKI O\'YINLAR'; }
+  if (setName === 'T') { tg = 'CHIZMA · STANOK · <span class="y">20 YIL KOD</span>'; }
+  if (setName === 'U') { gN.rotation.set(Math.PI / 2 - .2, Math.sin(t) * .15, 0); gA.rotation.set(Math.PI / 2 - .2, -Math.sin(t) * .15, 0); tg = '<span class="g">NVIDIA</span> yoki <span class="r">AMD</span>?'; big = t > st(32) ? 'IZOHDA YOZING' : ''; bigC = '#ffd84a'; }
+  // camera
+  const c = fn(u, lt, t); CAM.position.copy(c.p); CAM.fov = c.fov; CAM.updateProjectionMatrix(); CAM.lookAt(c.g); CAM.rotateZ(Math.sin(t * .7) * .008);
+  // hud
+  const el = tagSet(tg); el.style.opacity = seg(lt, .1, .25);
+  const b = document.getElementById('big'); b.textContent = big; b.style.color = bigC; const bk = big ? seg(t, Math.max(t0, big === 'NEGA?' ? st(5) : big === 'IZOHDA YOZING' ? st(32) : t0), .25) : 0;
+  b.style.opacity = bk; b.style.fontSize = big.length > 8 ? '112px' : '150px'; b.style.transform = `scale(${.5 + .5 * E.back(bk)})`;
+  if (setName !== 'K' || sh !== 10 || t < st(15)) { const cut = lt < .1 && sh > 0 ? .25 * (1 - lt / .1) : 0; document.getElementById('flash').style.opacity = cut; }
+}
+// captions: 2-3 words, keywords highlighted
+function caption(t) { let h = '';
+  for (let i = 0; i < CAPS.length; i++) { const a = SS[i], b = i + 1 < SS.length ? SS[i + 1] : TOT; if (t >= a && t < b) { const w = CAPS[i].split(' '), d = (b - a - .25) / w.length, n = Math.min(w.length, 1 + Math.floor((t - a) / d)), s = Math.floor((n - 1) / 3) * 3;
+    let on = false; const hl = w.map(x => { if (x.startsWith('*')) on = true; const r = on ? `<b>${x.replace(/\*/g, '')}</b>` : x; if (x.endsWith('*') || x.endsWith('*,') || x.endsWith('*:')) on = false; return r.replace(/\*/g, ''); });
+    h = hl.slice(s, Math.min(n, s + 3)).join(' '); } }
+  document.getElementById('cap').innerHTML = h; }
+const OFF = +((location.search.match(/off=([\d.]+)/) || [0, 0])[1]);
+window.render = function (t0) { const t = t0 + OFF; stage(t); R.render(S, CAM); caption(t);
+  document.getElementById('adsh').style.left = (((t * 480) % 1400) - 300) + 'px'; };
+window.render(0);
+</script></body></html>
