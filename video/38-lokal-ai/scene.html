@@ -192,7 +192,7 @@ const GRP = { hook: 'hook', local: 'hook', hook2: 'hook', cloud: 'cloud', sizes:
 function screen(dev, t, p, mode) { const u = dev.userData; drawChat(u.sc, p, mode); u.scr.material.map.needsUpdate = true; }
 function anim(t, i) { const e = EV[i], name = e[1], t0 = e[0]; for (const k in G) G[k].visible = false; if (!GRP[name]) return; const g = G[GRP[name]]; g.visible = true;
   const first = name === 'stairs' && EV[i - 1] && EV[i - 1][1] === 'stairs'; const pop = t0 < .2 || first ? 1 : back(seg(t, t0, .5)); g.scale.setScalar(lerp(.55, 1, pop));
-  if (GRP[name] === 'hook') { const loc = name === 'local'; g.rotation.y = Math.sin(t * .4) * .12; LT.userData.hinge.rotation.x = name === 'hook' && t0 < .2 ? lerp(-.2, -1.82, out(seg(t, .05, .6))) : -1.82;
+  if (GRP[name] === 'hook') { const loc = name === 'local'; g.rotation.y = Math.sin(t * .4) * .12; LT.userData.hinge.rotation.x = -1.82;
     screen(LT, t, seg(t, t0 + .3, 2.2)); HB.visible = loc; DOME.visible = DRING.visible = LOCK.visible = loc && t >= SUB.hech - .1;
     if (loc) { const a = seg(t, t0 + .1, .8); HB.position.set(0, lerp(2.6, 1.25, out(a)), -.2); HB.scale.setScalar(lerp(.3, 1, out(a))); brainAnim(HB, t, 1); const d = seg(t, SUB.hech - .1, .6); DOME.scale.set(1, back(d), 1); DRING.scale.setScalar(Math.max(.01, back(d))); LOCK.scale.setScalar(.5 * back(seg(t, SUB.hech + .3, .4)) + .001); } }
   if (name === 'cloud') { g.rotation.y = Math.sin(t * .3) * .06; screen(LT2, t, 1); const a = LT2.position.clone().add(new THREE.Vector3(0, 1, 0)), b = CLOUD.position.clone(); CLOUD.position.y = 2.0 + Math.sin(t * 1.5) * .05;
@@ -279,7 +279,7 @@ const CH = window.CH38(SS, SUB);
 const CHEL = CH.map(c => { if (c[4] === 'btns') return null; const d = document.createElement('div');
   if (c[4].startsWith('big')) { d.className = 'big'; d.style.top = c[3] + 'px'; d.innerHTML = c[5]; } else { d.className = 'chip ' + c[4]; d.style.left = c[2] + 'px'; d.style.top = c[3] + 'px'; d.innerHTML = c[5]; }
   $('chips').appendChild(d); return d; });
-function chips(t) { CH.forEach((c, j) => { const on = t >= c[0] && t < c[1]; const k = on ? seg(t, c[0], .3) * (1 - seg(t, c[1] - .2, .2)) : 0;
+function chips(t) { CH.forEach((c0, j) => { const c = c0[0] < .2 ? [-1, ...c0.slice(1)] : c0; const on = t >= c[0] && t < c[1]; const k = on ? seg(t, c[0], .3) * (1 - seg(t, c[1] - .2, .2)) : 0;
     if (c[4] === 'btns') { $('btns').style.opacity = k; $('btns').style.transform = `translateY(${(1 - out(seg(t, c[0], .4))) * 60}px) scale(${1 + Math.sin(t * 5) * .02})`; return; }
     const d = CHEL[j]; d.style.opacity = k; d.style.transform = `translateY(${(1 - out(seg(t, c[0], .35))) * 24}px) scale(${lerp(.85, 1, back(seg(t, c[0], .4)))})`; });
   const s = $('strk'); if (s) s.style.width = (io(seg(t, SS[0] + 1.4, .4)) * 100) + '%'; }
