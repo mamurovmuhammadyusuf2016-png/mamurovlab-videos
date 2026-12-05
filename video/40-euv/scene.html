@@ -152,7 +152,7 @@ function ship(t) { PLANES.forEach((p, j) => { const [x, y, z, pitch] = planeAt(j
     c.position.set(x, .2 + Math.sin(kk * Math.PI) * .12, lerp(z + 2.8, z + 1.3, kk)); c.scale.setScalar(lerp(1, .5, kk)); }); }
 // ---------- STAGE: plasma ----------
 const PL = grp('plasma');
-const COLL = new THREE.Mesh(new THREE.SphereGeometry(1.25, 48, 24, 0, Math.PI * 2, 0, .95), MS('#dbe3ec', { metalness: .55, roughness: .12, side: THREE.DoubleSide })); COLL.rotation.x = Math.PI / 2; COLL.position.set(0, 1.5, -1.2); PL.add(COLL);
+const COLL = new THREE.Mesh(new THREE.SphereGeometry(1.25, 48, 24, 0, Math.PI * 2, 0, .95), MS('#eef2f8', { metalness: .15, roughness: .22, emissive: '#c7d2fe', emissiveIntensity: .45, side: THREE.DoubleSide })); COLL.rotation.x = -Math.PI / 2; COLL.position.set(0, 1.5, 0); PL.add(COLL);
 at(rbox(.9, .5, .9, .08, STEEL), 0, 3.15, 0, PL); const NOZ = at(cyl(.06, .03, .45, STEEL), 0, 2.75, 0, PL);
 const TIN = MS('#b9c0c8', { metalness: .8, roughness: .15 }); const DROPS = Array.from({ length: 8 }, () => { const d = ball(.055, TIN); PL.add(d); return d; });
 const BEAM = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 4, 12), new THREE.MeshBasicMaterial({ color: '#ff2d55', transparent: true, opacity: 0 })); BEAM.rotation.z = Math.PI / 2; BEAM.position.set(-2, 1.5, 0); PL.add(BEAM);
@@ -247,7 +247,7 @@ const EV = [[SS[0], 'mach', 'hook'], [SS[3], 'ship'], [SS[4], 'mach', 'explode']
 function evAt(t) { let i = 0; for (let k = 0; k < EV.length; k++) if (t >= EV[k][0]) i = k; return i; }
 const camOf = (e, t) => e[1] === 'ship' ? shipCam(t === undefined ? SS[3] : t) : e[1] === 'mirror' ? mirCam(t === undefined ? SS[7] : t) : PRE[e[1] + ':' + e[2]] || PRE[e[1]] || PRE.none;
 const cp = new THREE.Vector3(), ct = new THREE.Vector3();
-function camera(t, i) { const e = EV[i], pe = EV[Math.max(0, i - 1)]; const A = camOf(pe, e[0]), B = camOf(e, t), k = e[0] < .2 || e[0] === LOOP ? 1 : io(seg(t, e[0], .6));
+function camera(t, i) { const e = EV[i], pe = EV[Math.max(0, i - 1)]; const A = camOf(pe, e[0]), B = camOf(e, t), k = e[0] < .2 || e[0] === LOOP || pe[1] === 'ship' ? 1 : io(seg(t, e[0], .6));
   cp.copy(V(A[0])).lerp(V(B[0]), k); ct.copy(V(A[1])).lerp(V(B[1]), k);
   const nx = i + 1 < EV.length ? EV[i + 1][0] : TOT, u = seg(t, e[0], nx - e[0]); const dyn = e[1] === 'ship' || e[1] === 'mirror';
   if (!dyn) { const d = cp.clone().sub(ct).multiplyScalar(1.04 - .08 * u); cp.copy(ct).add(d); }
