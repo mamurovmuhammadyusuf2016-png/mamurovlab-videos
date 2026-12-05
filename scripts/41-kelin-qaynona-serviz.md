@@ -1,7 +1,7 @@
 # 41 — Kelin vs qaynona: serviz (мультик для маминого канала @eski_idishlar_olaman)
 
 Канал: @eski_idishlar_olaman (мама скупает старую посуду: хрусталь, фарфор, сервизы, Ташкент). Аккаунт НЕ подключён к Zernio — публикация вручную или после подключения.
-Формат: 3D-мультик в стиле Pixar, клипы делает пользователь во Flow (4 клипа × 8 с, 9:16), я собираю: озвучка (3 голоса), музыка, SFX, надписи, финальная карточка с контактами.
+Формат: 3D-мультик. Сделан БЕЗ Flow (пользователь попросил 05.12): персонажи-«игрушки», комната и сервант собраны кодом в three.js (`video/41-kelin-qaynona/scene.html`), губы двигаются по громкости голоса. Озвучка: Q и O — gemini-3.8-flash-tts, все реплики K — gemini-3.8-flash-lite-tts (лимит). Генерация картинок Gemini на бесплатном ключе недоступна (лимит 0).
 Длина: **~33 с** (4 × 8 с + ~1 с финальной карточки; озвучка ~63 слова).
 Механика канала: спор в первом кадре, вопрос с ответом одной цифрой («1» или «2»), повод переслать («qaynonangizga / kelinigizga yuboring»), петля: последняя фраза «Bu mening sepim!» повторяет фразу из первого клипа, только теперь её говорит невестка.
 Продающая часть: скупщица («Opa») — герой, который мирит семью; телефон и Telegram висят плашкой весь ролик и крупно в финале.
@@ -9,7 +9,7 @@
 ## Озвучка (voice.txt; Q — qaynona, K — kelin, O — opa)
 1. K: Oyi, shu servizni o'ttiz yilda bir marta ham ishlatmadingiz-ku!
 2. Q: Tegma! Bu mening sepim!
-3. K: Har hafta changini artaman, uyda joy yo'q!
+3. K: Har hafta changini artaman! Uyda joy yo'q!
 4. Q: Mehmon kelsa-chi? Uyat bo'ladi!
 5. K: Mehmonlar bir martalik stakandan ichyapti-ku!
 6. O: Xrustal, chinni, serviz — hammasini olamiz. Toshkent bo'ylab, uyingizdan olib ketamiz.
