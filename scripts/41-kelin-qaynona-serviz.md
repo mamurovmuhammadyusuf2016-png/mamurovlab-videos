@@ -57,15 +57,15 @@
 4. [QAYNONA + KELIN + ROOM] — Grandmother happily holds a stack of banknotes, then eagerly pulls more crystal out of the cabinet and points at a sealed gift box with a new tea set; the young woman hugs that box to her chest, arms wrapped around it, shaking her head — mirroring the grandmother's pose from the beginning. Ends on a freeze-worthy wide shot of both.
 
 ## Надписи и звук
-- Первый кадр: «30 YIL» + «1 marta ham ishlatilmagan». Метки «1 — KELIN» / «2 — QAYNONA» во 2-м клипе. Плашка внизу весь ролик: «Eski idish olamiz · +998 90 316 53 69 · Telegram».
-- Финал: «KIM HAQ? 1 — KELIN · 2 — QAYNONA», «📞 +998 90 316 53 69», «Telegram: @gulfina2505», «Toshkent bo'ylab eski idish olamiz», «QAYNONANGIZGA YUBORING 😄».
+- Первый кадр: «30 YIL» + «1 marta ham ishlatilmagan». Метки «1 — KELIN» / «2 — QAYNONA» во 2-м клипе. Плашка внизу весь ролик: «Eski idish olamiz · +998903165369 · Telegram».
+- Финал: «KIM HAQ? 1 — KELIN · 2 — QAYNONA», «📞 +998903165369», «Telegram: @gulfina2505», «Toshkent bo'ylab eski idish olamiz», «QAYNONANGIZGA YUBORING 😄».
 - Музыка: озорная комедийная (пиццикато + дойра), стоп на «Tegma!», скрэтч пластинки на повороте. SFX: звон хрусталя, чих, звонок в дверь, «дзынь» кассы на деньгах, удар-«бум» на финальной карточке.
 
 ## Подпись
 Qaynona: "Bu mening sepim!" 😤 Kelin: "30 yilda bir marta ham ishlatilmadi!" 🙄 Kim haq? Kelin bo'lsa — 1, qaynona bo'lsa — 2 deb yozing 👇 Qaynonangizga yuboring 😄
 
 Uyingizda ishlatilmay yotgan xrustal, chinni, serviz bormi? Toshkent bo'ylab uyingizdan olib ketamiz 🍽️
-📞 +998 90 316 53 69
+📞 +998903165369
 📲 Telegram: rasmini yuboring — narxini aytamiz
 
 #xrustal #serviz #chinni #eskiidish #toshkent
