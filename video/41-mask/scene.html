@@ -183,7 +183,7 @@ const BSUN = spr(glowTex([[0, 'rgba(255,236,150,1)'], [.3, 'rgba(255,190,60,.95)
 { const hut = new THREE.Group(); at(cyl(.42, .45, .5, '#d9a066', 16), 0, .25, 0, hut); const rf = new THREE.Mesh(new THREE.ConeGeometry(.6, .5, 16), MSF('#a8742f')); rf.castShadow = true; at(rf, 0, .75, 0, hut); at(hut, 1.5, 0, -.3, BIR); }
 at(cyl(.025, .025, 1.5, '#555'), -1.25, .75, .45, BIR); const FLG = signPlane('PRETORIA', 1.0, .32, '#fff', '#18a24c', 92); at(FLG, -.74, 1.32, .45, BIR);
 { const r = rng(71); for (let i = 0; i < 30; i++) { const a = r() * 6.28, d = 1.4 + r() * 1.7; const g = new THREE.Mesh(new THREE.ConeGeometry(.05, .2, 5), MSF('#8bb547')); at(g, Math.cos(a) * d, .1, Math.sin(a) * d, BIR); } }
-function birthSt(t) { const k = seg(t, SS[2] + .05, .8); Y71.position.y = lerp(4.5, 0, bOut(k)); Y71.rotation.y = Math.sin(t * .6) * .08; BSUN.material.rotation = t * .1; FLG.rotation.y = Math.sin(t * 3) * .15; }
+function birthSt(t) { const k = seg(t, SS[2] + .05, .8); Y71.position.y = lerp(3.0, 0, bOut(k)); Y71.rotation.y = Math.sin(t * .6) * .08; BSUN.material.rotation = t * .1; FLG.rotation.y = Math.sin(t * 3) * .15; }
 
 // ---------- STAGE: pc (12 y.o., $500) ----------
 const PCG = grp('pc'); island(3.0, '#dde6f2', PCG);
@@ -252,7 +252,7 @@ const MON = grp('money'); island(3.2, '#e9eef5', MON);
 function cbox(label, col) { const g = new THREE.Group(); at(rbox(1.15, 1.0, 1.0, .05, MS('#c8955c', { roughness: .8 })), 0, .5, 0, g); at(rbox(1.16, .1, .3, .01, MS('#e6c48f')), 0, 1.0, 0, g); at(signPlane(label, .95, .42, col, '#fff', 120), 0, .55, .505, g); return g; }
 const ZB = cbox('ZIP2', '#2f7cf6'), PB = cbox('PayPal', '#1d4ed8'); at(ZB, -1.05, 0, -.55, MON); at(PB, 1.05, 0, -.55, MON);
 const STK = []; for (let s = 0; s < 12; s++) { const col = []; const x = -1.55 + (s % 6) * .62, z = .5 + Math.floor(s / 6) * .42; for (let k = 0; k < 6; k++) { const b = brick(); at(b, x, .075 + k * .152, z, MON); b.rotation.y = Math.sin(s * 3 + k) * .05; col.push(b); } STK.push(col); }
-function moneySt(t) { const zk = seg(t, SS[7] + .05, .7), pk = seg(t, SS[8] + .05, .7); ZB.position.y = lerp(4, 0, bOut(zk)); PB.visible = t >= SS[8]; PB.position.y = lerp(4, 0, bOut(pk));
+function moneySt(t) { const zk = seg(t, SS[7] + .05, .7), pk = seg(t, SS[8] + .05, .7); ZB.position.y = lerp(2.6, 0, bOut(zk)); PB.visible = t >= SS[8]; PB.position.y = lerp(2.6, 0, bOut(pk));
   STK.forEach((c, s) => { const n = t < SS[8] ? Math.round(out(seg(t, SS[7] + .9 + s * .08, 1.6)) * 2) : 2 + Math.round(out(seg(t, SS[8] + .8 + s * .07, 1.8)) * 4); c.forEach((b, k) => b.visible = k < n); }); }
 
 // ---------- STAGE: bet (all in: rocket + EV) ----------
@@ -296,10 +296,10 @@ const ETX = cvs(1024, 512); { const g = ETX.getContext('2d'); g.fillStyle = '#1d
   g.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 60; i++) { g.beginPath(); g.ellipse(r() * 1024, r() * 512, 20 + r() * 70, 6 + r() * 14, r() * .5, 0, 7); g.fill(); } }
 const EARTH = new THREE.Mesh(new THREE.SphereGeometry(16, 64, 48), new THREE.MeshStandardMaterial({ map: tex(ETX), roughness: .9 })); const YMAX = 60; EARTH.position.set(0, YMAX - 19.5, -7); ORB.add(EARTH);
 const ATM = spr(glowTex([[0, 'rgba(120,180,255,0)'], [.86, 'rgba(120,180,255,0)'], [.93, 'rgba(140,200,255,.55)'], [1, 'rgba(140,200,255,0)']]), 37); ATM.position.copy(EARTH.position); ORB.add(ATM);
-function yR(t) { const u = t - SS[12]; if (u < 0) return 0; if (u < 1.15) return .12 * u * u; const v = u - 1.15; return Math.min(YMAX, .16 + v * .3 + 3.6 * v * v); }
-function orbitSt(t) { const u = t - SS[12], y = yR(t); R4.position.y = .18 + y; R4.rotation.z = -cl((y - 20) / 40) * .5; R4.userData.fl.visible = u > 0; R4.userData.fl.scale.setScalar((u > 1.15 ? 1.6 : 1.0) + Math.sin(t * 40) * .15);
+function yR(t) { const u = t - SS[12]; if (u < 0) return 0; if (u < 1.8) return .08 * u * u; const v = u - 1.8; return Math.min(YMAX, .26 + v * .3 + 3.6 * v * v); }
+function orbitSt(t) { const u = t - SS[12], y = yR(t); R4.position.y = .18 + y; R4.rotation.z = -cl((y - 20) / 40) * .5; R4.userData.fl.visible = u > 0; R4.userData.fl.scale.setScalar((u > 1.8 ? 1.6 : 1.0) + Math.sin(t * 40) * .15);
   OSM.forEach((s, i) => { const a = i / 12 * 6.28, d = out(cl(u / 2.5)) * (.6 + (i % 4) * .3); s.visible = u > 0 && y < 25; s.position.set(Math.cos(a) * d, .25 + (i % 3) * .15 + d * .2, Math.sin(a) * d * .6 + .2); s.scale.setScalar(.5 + out(cl(u / 2)) * .9); s.material.opacity = .7; });
-  EARTH.rotation.y = t * .05; SHAKE = u > 0 && u < 2.2 ? .05 + (u > 1.1 && u < 1.5 ? .12 : 0) : 0; }
+  EARTH.rotation.y = t * .05; SHAKE = u > 0 && u < 2.8 ? .05 + (u > 1.75 && u < 2.15 ? .12 : 0) : 0; }
 // ---------- camera ----------
 const PRE = { 'school:hook': [[3.8, 2.5, 9.6], [-.4, 1.0, 0]], 'school:tower': [[-1.6, 2.3, 13.2], [1.55, 2.0, 1.15]], birth: [[0, 2.4, 10.5], [0, 1.0, 0]], pc: [[0, 2.3, 8.8], [0, 1.75, 0]],
   canada: [[3.0, 2.6, 10.8], [-.2, 1.2, 0]], uni: [[2.4, 2.3, 10.8], [0, 1.1, 0]], office: [[2.9, 3.0, 8.8], [0, .95, -.2]], money: [[0, 3.1, 10.2], [0, .85, 0]], bet: [[0, 2.6, 10.8], [0, 1.15, 0]],
@@ -414,7 +414,7 @@ const CH = [...HOOK(-1, SS[1]).map((c, j) => [-1, j ? SS[1] + 2.15 : SS[2], ...c
   [SS[9] + .15, SS[10], 0, 480, 'big s', R_('HAMMASINI TIKDI')], [SS[9] + 1.1, SS[10], 60, 620, 'dark', b('RAKETA', 'SpaceX')], [SS[9] + 1.5, SS[10], 640, 620, 'dark', b('ELEKTROMOBIL', 'Tesla')],
   [SS[10] + .1, SS[11], 0, 470, 'big m', `<span style="color:#7c3aed">2008</span>`], ...TE.map((te, j) => [te, SS[11], 360 + j * 130, 620, 'red xx', b('✗')]),
   [SS[11] + .1, SS[12], -1, 620, 'dark', b('KVARTIRA PULI', "do'stlardan qarz")], [SS[11] + .35, SS[12], 0, 0, 'stamp', ''],
-  [SS[12] + .1, SS[13], 0, 470, 'big m', `<span style="color:#18a24c">4-URINISH</span>`], [SS[12] + 1.2, SS[13], -1, 640, 'green', b('✓ ORBITA', '28.09.2008')],
+  [SS[12] + .1, SS[13], 0, 470, 'big m', `<span style="color:#18a24c">4-URINISH</span>`], [SS[12] + 1.85, SS[13] + .6, -1, 640, 'green', b('✓ ORBITA', '28.09.2008')],
   [SS[13] + .1, SS[15], 0, 470, 'big q', `SIZ <span style="color:#ffcf3a">NECHCHI YOSHDA</span> BIRINCHI PULINGIZNI TOPGANSIZ?`], [SS[13] + .8, SS[15], 0, 0, 'btns', ''], [SS[14] + .1, SS[15], -1, 1000, 'red', b("DO'STINGIZGA YUBORING")],
   [SS[15] + .05, LOOP, 0, 470, 'big m', `<span style="color:#ff6b00">12 YOSHIDA</span>`], [SS[15] + .4, LOOP, -1, 620, 'dark', b('$500', "birinchi puli · o'yin")],
   ...HOOK(LOOP, TOT + 1)];
@@ -433,12 +433,12 @@ function chips(t) { CH.forEach((c, j) => { const on = t >= c[0] && t < c[1]; con
   const r = rng(77); for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(255,255,255,${.3 + r() * .7})`; const s = r() < .1 ? 2.2 : 1.2; g.beginPath(); g.arc(r() * 540, r() * 900, s, 0, 7); g.fill(); }
   $('sky').style.background = `url(${c.toDataURL()}) center/cover`; }
 // ---------- render ----------
-const FL = EV.filter((e, i) => i > 0 && EV[i - 1][1] !== e[1]).map(e => e[0]).concat(TE, [SS[12] + 1.15]);
+const FL = EV.filter((e, i) => i > 0 && EV[i - 1][1] !== e[1]).map(e => e[0]).concat(TE, [SS[12] + 1.8]);
 const OFF = +((location.search.match(/off=([\d.]+)/) || [0, 0])[1]);
 window.render = function (t0) { const t = t0 + OFF; const ei = evAt(t);
   anim(t, ei); camera(t, ei); R.render(S, CAM); robot(t); R2.render(S2, RC);
   chips(t); caption(t);
-  const e = EV[ei], nk = e[1] === 'office' && e[2] === 'night' ? io(seg(t, e[0], .5)) : 0, sk = e[1] === 'orbit' ? io(seg(t, SS[12] + 1.4, 2.0)) : 0;
+  const e = EV[ei], nk = e[1] === 'office' && e[2] === 'night' ? io(seg(t, e[0], .5)) : 0, sk = e[1] === 'orbit' ? io(seg(t, SS[12] + 2.0, 1.8)) : 0;
   $('sky').style.opacity = sk; document.body.classList.toggle('dk', sk > .5);
   let bl = 0; for (const e of EV) { const d = Math.abs(t - e[0]); if (e[0] > .2 && d < .16) bl = Math.max(bl, 8 * (1 - d / .16)); }
   $('c3').style.filter = (bl > .3 ? `blur(${bl.toFixed(1)}px) ` : '') + (nk > 0 ? `brightness(${(1 - .3 * nk).toFixed(2)}) saturate(${(1 - .2 * nk).toFixed(2)})` : '') || '';

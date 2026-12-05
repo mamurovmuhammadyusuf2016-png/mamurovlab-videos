@@ -10,7 +10,7 @@ cues = open(os.path.join(here, 'cues.js')).read(); ss = [float(x) for x in re.se
 sub = {k: float(v) for k, v in re.findall(r'(\w+): ([\d.]+)', re.search(r'sub: \{([^}]+)\}', cues).group(1))}
 BPM = 110; E8 = 60 / BPM / 2; BAR = E8 * 8
 step_, slide_, clink_, rumble_, hiss_ = [g(k) for k in 'step slide clink rumble hiss'.split()]
-UKA = 25.9; TE = [ss[10] + .35 + j * 1.15 for j in range(3)]; LIFT = ss[12] + 1.15; LOOP = TOT - .7
+UKA = 25.9; TE = [ss[10] + .35 + j * 1.15 for j in range(3)]; LIFT = ss[12] + 1.8; LOOP = TOT - .7
 def beep(f, d=.09): n = int(d * SR); t = np.arange(n) / SR; return np.sign(np.sin(2 * np.pi * f * t)) * np.exp(-t * 14) * .18
 M = np.zeros((N, 2)); CH = [(48, [60, 64, 67]), (43, [55, 59, 62]), (45, [57, 60, 64]), (41, [53, 57, 60])]
 for b in range(int(T / E8) + 1):
