@@ -1,70 +1,82 @@
-# 38 — ChatGPT kompyuteringizda: 0 so'm, internetsiz (локальные ИИ-модели)
+# 38 — ChatGPT kompyuteringizda: qaysi kompyuterga qaysi model (локальные ИИ-модели) — v2
 
-Длина ~45 с, голос Fenrir в обычном темпе. Стиль: яркий 3D, как в 31 «Nvidia» и 37 «iPhone», — светлый фон, наш робот ML, крупная карточка рекламы под роботом. Ответ звучит в последние 3 с, конец замыкается на первый кадр.
-Связка с хитом 31 (Nvidia): там речь про видеокарты, тут — что на них запускают дома. Тема при этом не повторяется.
+Длина ~85 с (обычный темп, Fenrir). Ориентир — хит 31 «Nvidia»: 116 с, досмотр 66 с, длинный разбор держит.
+Стиль: яркий 3D как в 31/37, робот ML, реклама крупной карточкой под роботом. Главная сцена — «лестница» из 4 устройств: старый ноутбук → новый ноутбук → игровой ПК → сервер. На каждой ступени чип RAM и карточки подходящих моделей.
+Конец: вопрос с ответом-числом (сколько у вас RAM), петля на первый кадр «0 SO'M».
 
-## Озвучка (voice.txt, числа словами)
-1. ChatGPT'ni bepul va internetsiz ishlatish mumkin — to'g'ridan-to'g'ri kompyuteringizda.
-2. Odatda savolingiz internet orqali uzoqdagi serverga ketadi, javob ham o'sha yerdan qaytadi.
-3. Lokal model esa sun'iy intellektning butun "miyasini" kompyuteringizga yuklab oladi.
-4. Bu fayl atigi besh gigabaytcha — bitta kino hajmida.
-5. Meta'ning Llama'si, Xitoyning DeepSeek va Qwen'i, Google'ning Gemma'si — hammasi bepul.
-6. Ollama yoki LM Studio dasturini o'rnatasiz, modelni tanlaysiz — tamom.
-7. Internet kerak emas. Yozganlaringiz hech qayerga ketmaydi. Oylik obuna ham yo'q.
-8. Lekin kamida sakkiz gigabayt operativ xotira kerak, eng kuchli modellar uchun esa qimmat videokarta.
-9. Ya'ni sun'iy intellekt endi faqat korporatsiyalarniki emas — u sizning stolingizda.
-10. Siz AI'ni o'z kompyuteringizga o'rnatarmidingiz? HA yoki YO'Q — izohda yozing va dasturchi do'stingizga yuboring!
+## Озвучка (voice.txt)
+1. Oyiga yigirma dollar to'lamasdan, internetsiz ishlaydigan ChatGPT — o'z kompyuteringizda. Qanday qilib? Hozir tushuntiraman.
+2. Oddiy ChatGPT'da har bir savolingiz uzoqdagi serverga ketadi: hujjatlaringiz ham, rasmlaringiz ham begona kompyuterda qoladi.
+3. Lokal modelda esa sun'iy intellekt to'g'ridan-to'g'ri sizning kompyuteringizda ishlaydi. Hech narsa tashqariga chiqmaydi.
+4. Lekin har qanday modelni har qanday kompyuterga o'rnatib bo'lmaydi. Model nomidagi "B" — uning hajmi. Qancha katta bo'lsa, shuncha aqlli va shuncha kuchli kompyuter kerak.
+5. Eski noutbuk, sakkiz gigabayt xotira — kichik modellar: Gemma uch yoki Qwen'ning kichik versiyasi. Tarjima, xat yozish, oddiy savollar uchun yetadi.
+6. Oddiy yangi noutbuk, o'n olti gigabayt — Llama, Qwen yoki DeepSeek'ning sakkiz B versiyasi. Bu allaqachon kundalik yordamchi.
+7. Kuchli videokartali o'yin kompyuteri — Gemma uch, yigirma yetti B yoki Qwen, o'ttiz ikki B. Bu bepul ChatGPT darajasiga yaqin.
+8. Yetmish B va undan kattasi esa bir nechta qimmat videokarta talab qiladi. To'liq DeepSeek esa faqat katta serverda ishlaydi.
+9. Gemini uch Pro yoki ChatGPT'ning o'zini esa umuman yuklab bo'lmaydi — ular faqat bulutda yashaydi. Ularning o'rniga ochiq modellar bor.
+10. Xo'sh, nega o'tish kerak? Birinchi — bepul: yiliga ikki yuz qirq dollar tejaysiz. Ikkinchi — internet o'chsa ham ishlaydi. Uchinchi — "limit tugadi" degan xabar yo'q. To'rtinchi — sirlaringiz faqat sizda qoladi.
+11. Ha, eng kuchli bulutli modellardan biroz zaifroq. Lekin kundalik ishlarning ko'pchiligiga bemalol yetadi.
+12. Boshlash oson: LM Studio dasturini o'rnating — u kompyuteringizga qaysi model mos kelishini o'zi ko'rsatadi.
+13. Kompyuteringizda necha gigabayt xotira bor? Faqat raqam yozing — sizga mos modelni aytaman! Va do'stingizga yuboring.
 
-## Раскадровка (выбранный вариант — ✅)
-1. Хук «0 SO'M» (0–3 с):
-   - ✅ Ноутбук в 3D, над ним огромное «0 SO'M» и перечёркнутый значок Wi-Fi.
-   - Чат-пузырь печатает ответ при выключенном роутере.
-   - Ценник «$20/oy» сгорает → «0».
+## Таблица на экране (сцены 5–8)
+| Ступень | Железо | Модели (на экране) | Для чего |
+|---|---|---|---|
+| 1. Eski noutbuk | 8 GB RAM, видеокарты нет | Gemma 3 4B · Qwen 3 4B · Llama 3.2 3B | tarjima, xat, oddiy savollar |
+| 2. Yangi noutbuk / MacBook M | 16 GB RAM | Llama 3.1 8B · Qwen 3 8B · DeepSeek R1 8B | kundalik yordamchi |
+| 3. O'yin PK | видеокарта 16–24 GB, 32 GB RAM | Gemma 3 27B · Qwen 3 32B · Mistral Small 24B | bepul ChatGPT'ga yaqin |
+| 4. Server | несколько видеокарт / 128+ GB | Llama 3.3 70B · DeepSeek R1 671B | kompaniyalar uchun |
+Отдельная карточка с замком: «Gemini 3 Pro · ChatGPT — yuklab bo'lmaydi, faqat bulut».
+
+## Раскадровка (✅ — выбранный вариант)
+1. Хук:
+   - ✅ Ноутбук, огромное «0 SO'M», перечёркнутый Wi-Fi, ценник «$20/oy» рвётся.
+   - Чат печатает при выключенном роутере.
+   - Робот выдёргивает кабель интернета.
 2. Облако:
-   - ✅ Сообщение-пузырь улетает по пунктиру через карту в дата-центр и возвращается (камера летит следом, motion blur).
-   - Схема «телефон → облако → телефон».
-   - Почтовый голубь несёт письмо.
-3. «Мозг» качается в ноутбук:
-   - ✅ Светящийся 3D-мозг из частиц втягивается в экран, полоса загрузки.
-   - Флешка с надписью AI вставляется в ноутбук.
-   - Кубики-нейроны собираются в ноутбуке.
-4. 5 GB = фильм:
-   - ✅ Две карточки-файла на весах: «AI · 5 GB» и «Kino · 5 GB», весы в равновесии.
-   - Плёнка разматывается в файл.
-   - Счётчик гигабайт.
-5. Модели:
-   - ✅ Четыре 3D-коробки с надписями Llama / DeepSeek / Qwen / Gemma и флажками стран, падают с отскоком, сверху штамп «BEPUL».
-   - Полка в магазине с ценником 0.
-   - Карусель карточек.
-6. Три шага:
-   - ✅ Карточки 1-2-3: «O'rnatish → Model tanlash → Savol berish», галочки по очереди.
-   - Курсор кликает по окну программы.
-   - Робот нажимает кнопки.
-7. Плюсы:
-   - ✅ Три зелёные плашки с иконками: Wi-Fi off / замок / «0 so'm/oy».
-   - Сейф с данными.
-   - Таблица «облако vs локально».
-8. Минус:
-   - ✅ Полоса RAM «8 GB» заполняется, затем выезжает видеокарта (отсылка к 31) с красным ценником.
-   - Ноутбук перегревается, дым.
-   - Термометр.
-9. Вывод:
-   - ✅ Камера отъезжает от огромного дата-центра к маленькому столу с ноутбуком, робот ML садится за него.
-   - Небоскрёб корпорации уменьшается.
-   - Корона переходит к ноутбуку.
-10. Вопрос + петля:
-    - ✅ Кнопки «HA» / «YO'Q», затем кадр возвращается к «0 SO'M» над ноутбуком.
-    - Голосование-полоски.
+   - ✅ Пузырь с документом и фото летит в дата-центр, у входа чужие «глаза»-камеры.
+   - Схема со стрелками.
+   - Почтовый голубь.
+3. Локально:
+   - ✅ Пузырь разворачивается и остаётся в ноутбуке, вокруг замок-купол.
+   - Сейф.
+   - Мозг в ноутбуке.
+4. «B» = размер:
+   - ✅ Три мозга 4B / 8B / 70B растут; рядом весы и ноутбук, который «прогибается» под 70B.
+   - Кубики-нейроны.
+   - Шкала.
+5–8. Лестница:
+   - ✅ 4 ступени с 3D-устройствами, камера поднимается по ступеням; у каждой чип «8 / 16 / 32+ / 128+ GB» и выпадающие карточки моделей; галочка или крестик на старом ноутбуке при попытке «70B» (дым).
+   - Таблица.
+   - Карусель.
+9. Облачные:
+   - ✅ Карточки Gemini 3 Pro и ChatGPT за стеклом с замком «faqat bulut», стрелка к открытым Gemma/Llama.
+   - Облако с цепью.
+   - Перечёркнутая кнопка «Download».
+10. Почему перейти:
+    - ✅ 4 плашки по очереди: «$240/yil tejash», «Wi-Fi off — ishlaydi», «Limit yo'q», «Sirlar sizda».
+    - Счётчик денег.
+    - Весы плюсов.
+11. Честно:
+    - ✅ Две шкалы «Bulut 100%» vs «Lokal ~85%» + «kundalik ishlarga yetadi».
+    - Робот пожимает плечами.
+    - Звёзды рейтинга.
+12. Старт:
+    - ✅ Окно LM Studio-стиля (своё, без логотипа): список моделей с метками «mos keladi ✓ / juda katta ✗».
+    - 3 шага.
+    - Курсор.
+13. Вопрос + петля:
+    - ✅ Кнопки «8 / 16 / 32 GB», «raqam yozing», возврат к «0 SO'M».
+    - Опрос.
     - Робот показывает на зрителя.
 
 ## Подпись
-ChatGPT kompyuteringizda — 0 so'm va internetsiz 🤯💻 Llama, DeepSeek, Qwen, Gemma — hammasi bepul, Ollama yoki LM Studio orqali 3 qadamda. Siz AI'ni o'z kompyuteringizga o'rnatarmidingiz? HA yoki YO'Q — izohda yozing 👇 va dasturchi do'stingizga yuboring!
+ChatGPT kompyuteringizda — 0 so'm va internetsiz 🤯💻 Eski noutbukka — Gemma 3 4B, oddiy noutbukka — Llama 8B, o'yin kompyuteriga — Gemma 3 27B. Gemini 3 Pro'ni esa yuklab bo'lmaydi! Kompyuteringizda necha GB xotira bor? Raqam yozing 👇 — sizga mos modelni aytaman. Do'stingizga yuboring!
 
 #suniyintellekt #ai #chatgpt #texnologiya #mamurovlab
 
 ## Первый комментарий
-O'rnatarmidingiz? Faqat HA yoki YO'Q deb yozing 👇
+Necha GB xotirangiz bor? Faqat raqam yozing — mos modelni javobda aytaman 👇
 
 ## Обложка
-Сам: кадр из ролика (ноутбук + робот ML) и заголовок через HTML. Текст в зоне y 240–1680:
-«CHATGPT» (чёрный) / «0 SO'M» (красный, самый крупный) / «INTERNETSIZ» (синий) + плашка «Kompyuteringizda — 3 qadamda». Реклама — карточкой внизу, как в 37.
+Кадр «лестницы» с 4 устройствами + заголовок: «CHATGPT» / «0 SO'M» (красный, крупно) / «SIZNING KOMPYUTERINGIZDA» + плашка «8 GB · 16 GB · 32 GB — qaysi model?». Реклама — карточкой внизу.
