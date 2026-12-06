@@ -1,0 +1,14 @@
+Mana berilgan iboralarning boshlanish vaqtlari:
+
+1: 0.00
+2: 3.80
+3: 6.80
+4: 11.90
+5: 17.00
+6: 21.00
+7: 25.00
+8: 28.60
+9: 32.50
+10: 34.20
+
+Noto'g'ri talaffuz qilingan so'zlar: Yo'q

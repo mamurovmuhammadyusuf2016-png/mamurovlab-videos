@@ -1,0 +1,324 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff;background:radial-gradient(ellipse 90% 60% at 50% 48%,#0d1b3d 0%,#060b1c 55%,#02040b 100%)}
+canvas{position:absolute;left:0;top:0}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;pointer-events:none}
+#hdr{position:absolute;left:44px;right:44px;top:236px;height:60px;display:flex;align-items:center;justify-content:space-between}
+#pill{display:flex;align-items:center;gap:12px}
+#pill b{background:#fff;color:#0a1022;font:900 26px "Inter Display";letter-spacing:2px;padding:9px 20px;border-radius:30px}
+#pill span{font:900 24px "Inter Display";color:#f5c451;letter-spacing:1px}
+#brand{font:900 24px "Inter Display";letter-spacing:1px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);padding:8px 18px;border-radius:30px}
+#brand i{font-style:normal;color:#f5c451}
+#clock{position:absolute;left:0;right:0;top:318px;text-align:center}
+#clock small{display:block;font:800 22px "Inter Display";letter-spacing:6px;color:#f5c451}
+#clock small u{text-decoration:none;color:#ff5a5f}
+#clock b{display:block;font:300 92px/1.05 "Inter Display";letter-spacing:6px;color:#fff;font-variant-numeric:tabular-nums}
+#cap{position:absolute;left:20px;right:20px;top:1318px;text-align:center;font:800 50px/1.2 "Inter Display";white-space:nowrap;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.8)}
+#cap span{display:inline-block;margin:0 6px}
+#cap span.k{padding:0 10px;border-radius:12px;border:3px solid}
+#cap span.nw{color:#7f8aa8}
+.big{position:absolute;left:0;right:0;text-align:center;font:900 132px/1 "Inter Display";opacity:0;white-space:nowrap;color:#fff;text-shadow:0 0 40px rgba(245,196,81,.45),0 10px 30px rgba(0,0,0,.7)}
+.big.g{color:#f5c451}.big.s{font-size:100px}.big.xs{font-size:76px}
+.big small{display:block;font:800 30px "Inter Display";letter-spacing:7px;color:#cfd6ea;margin-top:12px;text-shadow:none}
+.big.q{font-size:80px;line-height:1.08;white-space:normal;padding:0 50px}
+.chip{position:absolute;border-radius:18px;padding:12px 22px;white-space:nowrap;opacity:0;background:rgba(10,18,40,.82);border:2px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.chip b{display:block;font:900 30px "Inter Display";letter-spacing:1.5px}
+.chip small{display:block;font:700 21px "Inter Display";color:#9aa6c4;margin-top:2px}
+.chip.gold{background:#f5c451;color:#111;border-color:#f5c451}.chip.gold small{color:#5a4300}
+.chip.red{background:#e8323c;border-color:#e8323c}.chip.red small{color:#ffe1e3}
+.chip.green{background:#18b04f;border-color:#18b04f}.chip.green small{color:#e0ffe9}
+#leg{position:absolute;left:0;right:0;top:1250px;display:flex;justify-content:center;gap:14px;opacity:0}
+#leg div{font:900 24px "Inter Display";letter-spacing:1px;padding:8px 14px;border-radius:14px;background:rgba(10,18,40,.85);border:2px solid;display:flex;align-items:center;gap:8px}
+#leg div u{width:14px;height:14px;border-radius:50%;display:inline-block}
+#grid{position:absolute;left:60px;top:640px;width:960px;opacity:0;background:rgba(6,12,30,.9);border:2px solid rgba(255,255,255,.14);border-radius:28px;padding:22px 24px 24px;box-sizing:border-box;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+#grid .h{display:flex;justify-content:space-between;font:800 24px "Inter Display";letter-spacing:2px;color:#9aa6c4;margin-bottom:14px}
+#grid .h b{color:#fff}
+#gc{position:static;display:block}
+#ad{position:absolute;left:56px;right:56px;top:1474px;height:128px;border-radius:30px;background:#111;box-shadow:0 18px 40px rgba(0,0,0,.5);overflow:hidden;display:flex;align-items:center;padding:0 26px;box-sizing:border-box;gap:22px;border:2px solid rgba(255,255,255,.12)}
+#adlogo{flex:none;width:84px;height:84px;border-radius:50%;background:#e8323c;color:#fff;font:900 34px "Inter Display";display:flex;align-items:center;justify-content:center}
+#adtx{flex:1;min-width:0}
+#adtx b{display:block;color:#fff;font:900 40px "Inter Display";letter-spacing:.5px;white-space:nowrap}
+#adtx span{display:block;color:#ffcf3a;font:900 27px "Inter Display";letter-spacing:4px;margin-top:4px;white-space:nowrap}
+#adbtn{flex:none;background:#e8323c;color:#fff;font:900 26px "Inter Display";padding:16px 22px;border-radius:18px;letter-spacing:1px}
+#adsh{position:absolute;top:0;bottom:0;width:170px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg)}
+#foot{position:absolute;left:60px;right:60px;top:1410px;text-align:center;font:600 19px/1.35 "Inter Display";color:#8f9ab8;opacity:0}
+#flash{background:#fff;opacity:0}
+#vig{background:radial-gradient(ellipse 75% 60% at 50% 48%,transparent 55%,rgba(0,0,0,.55) 100%)}
+</style></head><body>
+<canvas id="c3"></canvas>
+<div class="L" id="vig"></div>
+<div class="L" id="hud">
+  <div id="clock"><small><u>●</u> TOSHKENT · 6 DEKABR 2026</small><b id="clk">05:40</b></div>
+  <div id="chips"></div>
+  <div id="grid"><div class="h"><span><b>1440</b> DAQIQA · 1 KUN</span><span id="gcnt">JIM DAQIQA: <b>0</b></span></div><canvas id="gc" width="912" height="570"></canvas></div>
+  <div id="leg"></div>
+  <div id="cap"></div>
+  <div id="foot">Hisob: 34 006 shahar · 244 davlat · MWL usuli · azon ≈ 3 daqiqa · 2026 yilning har bir kuni</div>
+  <div id="hdr"><div id="pill"><b>MAMUROVLAB</b><span>#45</span></div><div id="brand">REKLAMA <i>UCHUN JOY</i></div></div>
+</div>
+<div class="L"><div id="ad"><div id="adsh"></div><div id="adlogo">ML</div><div id="adtx"><b>MAMUROVLAB STUDIYASI</b><span>REKLAMA UCHUN JOY</span></div><div id="adbtn">YOZING</div></div></div>
+<div class="L" id="flash"></div>
+<script src="lib/three.js"></script>
+<script src="lib/topojson-client.min.js"></script>
+<script src="lib/geo.js"></script>
+<script src="lib/az.js"></script>
+<script src="cues.js"></script>
+<script>
+const W = 1080, H = 1920, C = window.CUES, SS = C.ss, SUB = C.sub, TOT = C.total, N = SS.length, LOOP = TOT - .7;
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seg = (t, a, d) => cl((t - a) / d), lerp = (a, b, p) => a + (b - a) * p;
+const io = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = x => 1 - Math.pow(1 - x, 3);
+const back = x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const $ = id => document.getElementById(id), D2R = Math.PI / 180;
+const AZ = window.AZ, DEC = AZ.dec, EOT = AZ.eot;
+const P = (lat, lon, r = 1) => new THREE.Vector3(r * Math.cos(lat * D2R) * Math.cos(lon * D2R), r * Math.sin(lat * D2R), -r * Math.cos(lat * D2R) * Math.sin(lon * D2R));
+const sunVec = tau => P(DEC / D2R, (720 - EOT - tau) / 4);
+// ---------- renderer ----------
+const R = new THREE.WebGLRenderer({ canvas: $('c3'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H); R.setClearColor(0, 0);
+const S = new THREE.Scene();
+const CAM = new THREE.PerspectiveCamera(30, W / H, .05, 200); CAM.setViewOffset(W, H, 0, 30, W, H);
+// ---------- land texture ----------
+const TW = 4096, TH = 2048, lc = document.createElement('canvas'); lc.width = TW; lc.height = TH; const g = lc.getContext('2d');
+g.fillStyle = '#000'; g.fillRect(0, 0, TW, TH);
+function drawGeo(geom, fill) {
+  const polys = geom.type === 'Polygon' ? [geom.coordinates] : geom.type === 'MultiPolygon' ? geom.coordinates : geom.type === 'MultiLineString' ? [geom.coordinates] : [];
+  g.beginPath();
+  for (const poly of polys) for (const ring of poly) { let px = null; ring.forEach(([lo, la], i) => { const x = (lo + 180) / 360 * TW, y = (90 - la) / 180 * TH; if (i === 0 || (px !== null && Math.abs(x - px) > TW / 2)) g.moveTo(x, y); else g.lineTo(x, y); px = x; }); }
+  fill ? g.fill() : g.stroke();
+}
+const land = topojson.feature(LAND, LAND.objects.land);
+g.fillStyle = '#ff0000'; (land.features || [land]).forEach(f => drawGeo(f.geometry, true));
+g.globalCompositeOperation = 'lighter';
+g.strokeStyle = '#00ff00'; g.lineWidth = 3; (land.features || [land]).forEach(f => drawGeo(f.geometry, false));
+const bord = topojson.mesh(CTRY, CTRY.objects.countries, (a, b) => a !== b);
+g.strokeStyle = '#0000ff'; g.lineWidth = 2; drawGeo(bord, false);
+const LT = new THREE.CanvasTexture(lc); LT.anisotropy = 8;
+// ---------- globe ----------
+const COLS = ['#5aa9ff', '#fff3d6', '#ffcf3a', '#ff7a3d', '#b46bff'];
+const colV = COLS.map(c => new THREE.Color(c));
+const GU = { uLand: { value: LT }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uDec: { value: DEC }, uOn: { value: [0, 0, 0, 0, 0] }, uCol: { value: colV }, uLine: { value: 1 }, uTerm: { value: 1 }, uLandB: { value: 0 }, uDim: { value: 0 }, uSunLon: { value: 0 }, uArc: { value: 0 } };
+const GM = new THREE.ShaderMaterial({ uniforms: GU, vertexShader: `
+varying vec3 vN; varying vec3 vW;
+void main(){ vN = normalize(position); vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `
+uniform sampler2D uLand; uniform vec3 uSun; uniform float uDec; uniform float uOn[5]; uniform vec3 uCol[5]; uniform float uLine, uTerm, uLandB, uDim, uSunLon, uArc;
+varying vec3 vN; varying vec3 vW;
+const float PI = 3.14159265;
+float lineG(float d, float w){ return exp(-d*d/(w*w)) + .35*exp(-abs(d)/(w*4.)); }
+void main(){
+  vec3 n = normalize(vN);
+  float lat = asin(clamp(n.y,-1.,1.)), lon = atan(-n.z, n.x);
+  vec4 L = texture2D(uLand, vec2((lon+PI)/(2.*PI), (lat+PI*.5)/PI));
+  float land = L.r, coast = L.g, bord = L.b;
+  float sa = dot(n, uSun);
+  float day = smoothstep(-.12, .3, sa);
+  vec3 ocean = mix(vec3(.018,.045,.11), vec3(.05,.13,.27), day);
+  vec3 lnd = mix(vec3(.05,.09,.18), vec3(.16,.27,.42), day);
+  vec3 col = mix(ocean, lnd, land);
+  col += vec3(.25,.45,.8) * coast * .55 + vec3(.3,.45,.75) * bord * .22;
+  // terminator glow
+  float tg = lineG(sa, .035);
+  col += vec3(1.,.72,.32) * tg * .55 * uTerm;
+  // prayer lines
+  float h = lon - uSunLon; h = mod(h + PI, 2.*PI) - PI; // >0 east of subsolar => afternoon
+  float alt = asin(clamp(sa,-1.,1.));
+  float lb = mix(.42, 1., land) * (1. + uLandB * (land*1.6 - .55));
+  float W = .016;
+  float aft = smoothstep(-.04, .04, h), mor = 1. - aft;
+  float asrA = atan(1./(1. + tan(abs(lat - uDec))));
+  float dd[5];
+  dd[0] = abs(alt + 18.*PI/180.) + mor*0. + (1.-mor)*9.;
+  dd[1] = abs(h) * cos(lat) + step(sa, -.2)*9.;
+  dd[2] = abs(alt - asrA) + (1.-aft)*9.;
+  dd[3] = abs(alt + .833*PI/180.) + (1.-aft)*9.;
+  dd[4] = abs(alt + 17.*PI/180.) + (1.-aft)*9.;
+  for (int k=0;k<5;k++){ col += uCol[k] * lineG(dd[k], W) * uOn[k] * uLine * lb * 1.25; }
+  // rim
+  vec3 V = normalize(cameraPosition - vW);
+  float fr = pow(1. - max(dot(normalize(vW), V), 0.), 2.6);
+  col += vec3(.25,.5,1.) * fr * .9;
+  col *= 1. - uDim * .55;
+  gl_FragColor = vec4(col, 1.);
+}` });
+const GLOBE = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 120), GM); S.add(GLOBE);
+// atmosphere
+const ATM = new THREE.Mesh(new THREE.SphereGeometry(1.11, 96, 64), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `varying vec3 vW; void main(){ vec3 V=normalize(cameraPosition - vW); float d = dot(normalize(vW), V); float a = pow(clamp(1. - abs(d)*1.0 , 0., 1.), 0.) ; float e = smoothstep(.0,.42, -d); gl_FragColor = vec4(vec3(.3,.55,1.)*e*.75, 1.); }` }));
+S.add(ATM);
+// ---------- stars ----------
+{ const n = 1600, pos = new Float32Array(n * 3), sz = new Float32Array(n); let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < n; i++) { const u = r() * 2 - 1, th = r() * Math.PI * 2, q = Math.sqrt(1 - u * u); pos.set([60 * q * Math.cos(th), 60 * u, 60 * q * Math.sin(th)], i * 3); sz[i] = .6 + r() * r() * 3.2; }
+  const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.setAttribute('aS', new THREE.BufferAttribute(sz, 1));
+  S.add(new THREE.Points(gg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 } },
+    vertexShader: `attribute float aS; uniform float uT; varying float vA; void main(){ vA = .45 + .55*sin(uT*1.7 + position.x*3.1 + position.y); gl_PointSize = aS*1.6; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `varying float vA; void main(){ float r = length(gl_PointCoord-.5)*2.; gl_FragColor = vec4(vec3(.8,.87,1.)*vA*smoothstep(1.,0.,r), 1.); }` }))); }
+// ---------- cities ----------
+const CT = AZ.city, NC = CT.length;
+const cpos = new Float32Array(NC * 3), cpop = new Float32Array(NC), coic = new Float32Array(NC), cT = new Float32Array(NC * 4), cT5 = new Float32Array(NC);
+CT.forEach((c, i) => { const v = P(c[0], c[1], 1.003); cpos.set([v.x, v.y, v.z], i * 3); cpop[i] = c[2]; coic[i] = c[3]; cT.set([c[4], c[5], c[6], c[7]], i * 4); cT5[i] = c[8]; });
+const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cpos, 3)); cg.setAttribute('aPop', new THREE.BufferAttribute(cpop, 1)); cg.setAttribute('aOic', new THREE.BufferAttribute(coic, 1));
+cg.setAttribute('aT', new THREE.BufferAttribute(cT, 4)); cg.setAttribute('aT5', new THREE.BufferAttribute(cT5, 1));
+const CU = { uTau: { value: 0 }, uDur: { value: 4 }, uRing: { value: 1 }, uOic: { value: 0 }, uSun: { value: new THREE.Vector3() }, uPx: { value: 1 }, uLights: { value: 1 }, uHi: { value: 0 }, uCol: { value: colV }, uOn: { value: [1, 1, 1, 1, 1] }, uGray: { value: 0 } };
+const CM = new THREE.ShaderMaterial({ uniforms: CU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: `
+attribute float aPop, aOic, aT5; attribute vec4 aT; uniform float uTau, uDur, uRing, uOic, uPx, uLights, uHi, uOn[5], uGray; uniform vec3 uSun, uCol[5];
+varying float vP; varying vec3 vC; varying float vA; varying float vR;
+void main(){
+  vec3 n = normalize(position);
+  vec3 V = normalize(cameraPosition - position);
+  float face = dot(n, V);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+  if (face < .05) { gl_PointSize = 0.; vA = 0.; return; }
+  float sa = dot(n, uSun);
+  float night = smoothstep(.08, -.1, sa);
+  float lp = clamp((log(aPop) - 9.6) / 5., 0., 1.);
+  float edge = smoothstep(.05, .3, face);
+  vR = -1.; vC = vec3(1.,.82,.55); vA = (.22 + .9*night) * (.45 + .75*lp) * uLights * edge;
+  float sz = (1.6 + 3.2*lp) * (1. + uHi*1.2);
+  vA += uHi * .6 * edge; if (uHi > 0.) vC = mix(vC, vec3(1.,.9,.6), uHi);
+  float gate = uRing * (1. - uOic * (1. - aOic));
+  float bestP = 2.; vec3 bc = vec3(0.);
+  float T[5]; T[0]=aT.x; T[1]=aT.y; T[2]=aT.z; T[3]=aT.w; T[4]=aT5;
+  for (int k=0;k<5;k++){ if (T[k] < -9000.) continue; float dt = mod(uTau - T[k] + 720., 1440.) - 720.; if (dt >= 0. && dt < uDur && uOn[k] > .01) { float p = dt/uDur; if (p < bestP) { bestP = p; bc = uCol[k]; } } }
+  if (bestP < 1. && gate > .01) { vR = bestP; vC = mix(bc, vec3(.6), uGray); vA = gate * edge * (1. - bestP*bestP) * (.55 + .45*lp); sz = (9. + 24.*lp) * (.35 + .9*sqrt(bestP)); }
+  gl_PointSize = sz * uPx;
+}`, fragmentShader: `
+varying vec3 vC; varying float vA; varying float vR;
+void main(){
+  float r = length(gl_PointCoord - .5) * 2.;
+  float a;
+  if (vR < 0.) a = pow(smoothstep(1., 0., r), 2.2);
+  else a = smoothstep(.2, 0., abs(r - .78)) + .9*smoothstep(.32, 0., r);
+  if (vA * a < .003) discard;
+  gl_FragColor = vec4(vC * vA * a * 1.4, 1.);
+}` });
+const CITIES = new THREE.Points(cg, CM); S.add(CITIES);
+// ---------- arc (Indonesia -> Atlantic) & Tashkent pin ----------
+const ARCN = 200, arcPts = []; for (let i = 0; i <= ARCN; i++) { const p = i / ARCN; arcPts.push(P(lerp(-3, 14, p) + 10 * Math.sin(p * Math.PI), lerp(128, -22, p), 1.012)); }
+const arcG = new THREE.BufferGeometry().setFromPoints(arcPts); const arcM = new THREE.LineBasicMaterial({ color: '#f5c451', transparent: true, opacity: 0, blending: THREE.AdditiveBlending });
+const ARC = new THREE.Line(arcG, arcM); S.add(ARC);
+const glowSpr = (col, s) => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(.25, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.scale.setScalar(s); return m; };
+const ARCH = glowSpr('rgba(255,210,110,1)', .12); S.add(ARCH);
+const TK = P(41.31, 69.28, 1.004), TKS = glowSpr('rgba(80,255,140,1)', .09); TKS.position.copy(TK); S.add(TKS);
+const SUNS = glowSpr('rgba(255,230,150,1)', .16); S.add(SUNS);
+// ---------- timeline ----------
+// camera keys: [t, lat, lon, dist]
+const CK = [[0, 30, 64, 9.6], [SS[1], 31, 66, 8.2], [SS[2], 22, 70, 9.2], [SUB.deg, 24, 62, 8.4], [SS[3], 22, 58, 9.4], [SUB.sharq, 18, 22, 9.6], [SS[4], 22, 38, 10.6], [SUB.xuf, 18, 30, 11.0],
+  [SS[5], 6, 58, 12.6], [SUB.soat, 8, 48, 12.4], [SS[6], 22, 20, 10.4], [SS[7], 20, -10, 13.5], [SS[9], 12, 0, 11.0], [SS[10], 25, -40, 11.4], [SS[11], 18, -60, 9.8], [SS[12], 4, -150, 12.6],
+  [SS[13], 15, 30, 11.0], [SS[14], 40, 68, 7.6], [SS[15], 36, 66, 8.4], [LOOP, 33, 62, 9.0], [TOT, 30, 64, 9.6]];
+// sim UTC minutes keys
+const TK_ = [[0, 40], [SS[2], 62], [SS[2] + .01, 395], [SS[3], 440], [SS[4], 610], [SS[5], 840], [SS[6], 900], [SS[7], 1080], [SS[9], 1290], [SS[10], 1390], [SS[11], 1440 + 60], [SS[12], 1440 + 120], [SS[13], 1440 + 420], [SS[14], 1440 + 560], [SS[15], 1440 + 560 + 50], [LOOP, 1440 + 630], [LOOP + .01, 20], [TOT, 40]];
+function keyAt(K, t) { if (t <= K[0][0]) return { i: 0, p: 0 }; for (let i = 0; i < K.length - 1; i++) if (t < K[i + 1][0]) return { i, p: (t - K[i][0]) / (K[i + 1][0] - K[i][0]) }; return { i: K.length - 2, p: 1 }; }
+function tauAt(t) { const { i, p } = keyAt(TK_, t); return lerp(TK_[i][1], TK_[i + 1][1], p); }
+function camAt(t) { const { i, p } = keyAt(CK, t); const a = CK[i], b = CK[i + 1]; const q = io(p); let dl = b[2] - a[2]; if (dl > 180) dl -= 360; if (dl < -180) dl += 360;
+  return [lerp(a[1], b[1], q), a[2] + dl * q, lerp(a[3], b[3], q)]; }
+const onW = (t, k) => { // prayer line visibility
+  const T5 = [SUB.bom, SUB.pes, SUB.asr, SUB.shom, SUB.xuf];
+  if (t < SS[2]) return 0;
+  if (t < SS[4]) return k === 1 ? seg(t, SS[2] + .4, .6) : 0;
+  if (t < SS[6]) return seg(t, T5[k], .35);
+  if (t < SS[7]) return 1 - seg(t, SS[6], .6);
+  if (t < SS[12]) return 0;
+  if (t < SS[14]) return seg(t, SS[12] + .3 + k * .25, .4);
+  return 1 - seg(t, SS[14], .5); };
+// ---------- HUD ----------
+const KC = w => /^(nol|ha:?|beshala|bittasi|quruqlikda|do'stingizga|yevropa|amerikadagi)$/i.test(w) ? '#2fd36b' : /^(rostmi\?|nega|28|daqiqa|musulmon|okeanga)$/i.test(w) ? '#ff5a5f' : /^(bomdod,)$/i.test(w) ? '#5aa9ff' : /^(asr,)$/i.test(w) ? '#ffcf3a' : /^(shom)$/i.test(w) ? '#ff7a3d' : /^(xufton)$/i.test(w) ? '#b46bff' : '#f5c451';
+const CW = C.caps.map(s => { const o = []; s.replace(/\*([^*]+)\*|(\S+)/g, (m, k, w) => { if (k) k.split(' ').forEach(x => o.push({ w: x, k: 1 })); else o.push({ w, k: 0 }); }); return o; });
+function segAt(t) { let i = 0; for (let k = 0; k < N; k++) if (t >= SS[k] - .1) i = k; return i; }
+function caption(t) { const i = segAt(t + .1); const a = SS[i], b = i + 1 < N ? SS[i + 1] : TOT - .9, ws = CW[i], tot = ws.reduce((s, x) => s + x.w.length + 2, 0);
+  let acc = 0, cur = 0; const tt = (t - a) / Math.max(.3, b - a - .3); ws.forEach((x, j) => { if (acc / tot <= tt) cur = j; acc += x.w.length + 2; });
+  const ch = []; let c = [], len = 0; ws.forEach((x, j) => { if (len + x.w.length > 26 && c.length) { ch.push(c); c = []; len = 0; } c.push(j); len += x.w.length + 1; }); if (c.length) ch.push(c);
+  const chunk = (ch.find(c => c.includes(cur)) || ch[0]).filter(j => j <= cur);
+  const h = chunk.map(j => { const x = ws[j]; if (x.k) { const col = KC(x.w); return `<span class="k" style="color:${col};border-color:${col}66;background:${col}1f">${x.w}</span>`; } return `<span${j === cur ? '' : ''}>${x.w}</span>`; }).join('');
+  if ($('cap').innerHTML !== h) $('cap').innerHTML = h; $('cap').style.opacity = t > LOOP - .1 ? 0 : 1; }
+const b = (x, s = '') => `<b>${x}</b>${s ? `<small>${s}</small>` : ''}`, G = s => `<span style="color:#f5c451">${s}</span>`, Gr = s => `<span style="color:#2fd36b">${s}</span>`, Rd = s => `<span style="color:#ff5a5f">${s}</span>`;
+// [t0, t1, x(-1 centre), y, class, html, cnt?, dur?, suffix?]
+const HOOK = (a, z) => [[a, z, 0, 470, 'big g', `0 <span style="color:#fff">DAQIQA</span><small>AZONSIZ — ROSTMI?</small>`]];
+const CH = [...HOOK(-1, SS[1]),
+  [SS[1], SS[2], 0, 480, 'big', Rd('ROSTMI?') + '<small>TEKSHIRAMIZ</small>'],
+  [SS[2] + .2, SUB.deg, -1, 470, 'gold', b('NAMOZ VAQTI = QUYOSH', 'quyosh qayerda — azon o\'sha yerda')],
+  [SUB.deg, SS[3], 0, 470, 'big g', `1° = 4 <span style="color:#fff">DAQIQA</span><small>QUYOSH SILJISHI</small>`],
+  [SS[3] + .1, SS[4], 0, 480, 'big s', `${G('TO\'LQIN')}<small>SHARQ → G\'ARB</small>`],
+  [SS[4] + .1, SUB.bom, 0, 480, 'big s', `5 ${G('TO\'LQIN')}`],
+  [SS[5] + .1, SUB.soat, -1, 480, 'gold', b('INDONEZIYA → ATLANTIKA', 'bitta to\'lqin yo\'li')],
+  [SUB.soat, SS[6], 0, 470, 'big g', `10,5 <span style="color:#fff">SOAT</span>`],
+  [SS[6] + .1, SS[7], 0, 470, 'big cnt', '', 34006, 1.6, ' SHAHAR'],
+  [SS[7] + .1, SS[8], 0, 470, 'big s cnt', '', 525600, 3.4, ''],
+  [SS[8], SS[9], 0, 460, 'big', `${Gr('0')} <span style="font-size:.6em">JIM DAQIQA</span>`],
+  [SS[9] + .1, SUB.k28, -1, 470, 'red', b('FAQAT MUSULMON DAVLATLARI', '56 davlat · 5 120 shahar')],
+  [SUB.k28, SS[10], 0, 460, 'big', `${Rd('28')} <span style="font-size:.6em">DAQIQA</span><small>KUNIGA JIMLIK</small>`],
+  [SS[10] + .1, SS[11], 0, 470, 'big xs', `${Gr('YEVROPA + AMERIKA')}<small>BO'SHLIQNI YOPADI</small>`],
+  [SS[11], SS[12], 0, 480, 'big', Rd('NEGA?')],
+  [SS[12] + .2, SS[13], -1, 470, 'dark', b('JIMLIK = 5 TO\'LQIN OKEANDA', 'bir vaqtning o\'zida')],
+  [SS[13] + .1, SS[14], -1, 470, 'green', b('BITTASI DOIM QURUQLIKDA', 'shuning uchun jimlik yo\'q')],
+  [SS[14] + .1, SS[15], 0, 450, 'big q', `SIZ QAYSI <span style="color:#f5c451">SHAHARDAN</span> KO'RYAPSIZ?`],
+  [SUB.dost, SS[15], -1, 640, 'red', b("DO'STINGIZGA YUBORING")],
+  [SS[15] + .1, LOOP, 0, 460, 'big', `JAVOB: ${Gr('HA')}<small>HAR DAQIQADA AZON YANGRAYDI</small>`],
+  ...HOOK(LOOP, TOT + 1)];
+const CHEL = CH.map(c => { const d = document.createElement('div');
+  if (c[4].startsWith('big')) { d.className = c[4].replace(' cnt', ''); d.style.top = c[3] + 'px'; d.innerHTML = c[5]; } else { d.className = 'chip ' + c[4]; d.style.left = c[2] < 0 ? '540px' : c[2] + 'px'; d.style.top = c[3] + 'px'; d.innerHTML = c[5]; }
+  $('chips').appendChild(d); return d; });
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+function chips(t) { CH.forEach((c, j) => { const on = t >= c[0] && t < c[1]; const k = on ? (c[0] < .2 ? 1 : seg(t, c[0], .25)) * (c[1] > TOT ? 1 : 1 - seg(t, c[1] - .18, .18)) : 0;
+    const d = CHEL[j]; d.style.opacity = k; if (!k) return;
+    if (c[4].includes('cnt')) d.innerHTML = `${fmt(Math.round(out(seg(t, c[0], c[7])) * c[6]))}<span style="color:#f5c451;font-size:.55em">${c[8]}</span>${c[6] === 525600 ? '<small>DAQIQA · 365 KUN</small>' : '<small>244 DAVLAT</small>'}`;
+    const pp = c[0] < .2 ? 1 : 0; const s = pp ? 1 : lerp(.82, 1, back(seg(t, c[0], .4)));
+    d.style.transform = `${c[2] < 0 ? 'translateX(-50%) ' : ''}translateY(${(1 - Math.max(pp, out(seg(t, c[0], .35)))) * 26}px) scale(${s})`;
+    d.style.filter = pp ? '' : `blur(${((1 - seg(t, c[0], .18)) * 8).toFixed(1)}px)`; }); }
+// legend
+const LN = ['BOMDOD', 'PESHIN', 'ASR', 'SHOM', 'XUFTON'];
+LN.forEach((n, k) => { const d = document.createElement('div'); d.innerHTML = `<u style="background:${COLS[k]};box-shadow:0 0 12px ${COLS[k]}"></u>${n}`; d.style.borderColor = COLS[k] + '88'; d.style.color = COLS[k]; $('leg').appendChild(d); });
+function legend(t) { const T5 = [SUB.bom, SUB.pes, SUB.asr, SUB.shom, SUB.xuf]; const show = t >= SS[4] && t < SS[6] - .2 ? 1 - seg(t, SS[6] - .5, .3) : (t >= SS[12] && t < SS[14] ? seg(t, SS[12], .3) * (1 - seg(t, SS[14] - .3, .3)) : 0);
+  $('leg').style.opacity = show; [...$('leg').children].forEach((d, k) => { const p = t < SS[6] ? seg(t, T5[k], .3) : 1; d.style.opacity = .25 + .75 * p; d.style.transform = `scale(${lerp(.85, 1, back(p))})`; }); }
+// grid
+const gx = $('gc').getContext('2d'), GCOLS = 48, GROWS = 30, CS = 912 / GCOLS, HOLES = new Set(AZ.holes);
+function grid(t) { const on = t >= SS[7] && t < SS[11] + .2 ? seg(t, SS[7], .35) * (1 - seg(t, SS[11], .25)) : 0; const G_ = $('grid'); G_.style.opacity = on; if (!on) return;
+  G_.style.transform = `translateY(${(1 - out(seg(t, SS[7], .5))) * 60}px) scale(${lerp(.94, 1, out(seg(t, SS[7], .5)))})`;
+  const fill = seg(t, SS[7] + .2, (SS[8] - SS[7]) - .4);
+  const holesOn = t >= SS[9] + .3, fix = seg(t, SS[10] + .3, 1.6);
+  gx.clearRect(0, 0, 912, 570);
+  let empty = 0;
+  for (let m = 0; m < 1440; m++) { const r = Math.floor(m / GCOLS), c = m % GCOLS, x = c * CS + 1.5, y = r * 19 + 1.5;
+    const f = m / 1440 < fill; let col = f ? '#22c55e' : 'rgba(255,255,255,.06)';
+    if (holesOn && HOLES.has(m)) { const fixed = (m / 1440) < fix * 1.0 + (fix > 0 ? .0 : -1) && fix > 0 && ((AZ.holes.indexOf(m) / AZ.holes.length) < fix); col = fixed ? '#86efac' : '#ef4444'; if (!fixed) empty++; }
+    gx.fillStyle = col; gx.fillRect(x, y, CS - 3, 16); }
+  const sh = holesOn ? empty : (fill < 1 ? 0 : 0);
+  $('gcnt').innerHTML = `JIM DAQIQA: <b style="color:${sh ? '#ff5a5f' : '#2fd36b'}">${sh}</b>`; }
+function clock(t) { const tau = tauAt(t), lm = ((Math.floor(tau) + 300) % 1440 + 1440) % 1440; const s = String(Math.floor(lm / 60)).padStart(2, '0') + ':' + String(lm % 60).padStart(2, '0'); if ($('clk').textContent !== s) $('clk').textContent = s; }
+// ---------- render ----------
+const EVT = [...SS.slice(1), SUB.deg, SUB.soat, SUB.k28, LOOP];
+const OFF = +((location.search.match(/off=([\d.]+)/) || [0, 0])[1]);
+window.render = function (t0) { const t = t0 + OFF;
+  const tau = tauAt(t), sun = sunVec(tau); GU.uSun.value.copy(sun); CU.uSun.value.copy(sun);
+  GU.uSunLon.value = ((720 - EOT - tau) / 4) * D2R;
+  SUNS.position.copy(sun.clone().multiplyScalar(1.02)); SUNS.material.opacity = t >= SS[2] && t < SS[4] ? seg(t, SS[2], .4) * (1 - seg(t, SS[4] - .3, .3)) : 0;
+  // speed => ring duration
+  const dt = .05, sp = Math.abs(tauAt(t + dt) - tau) / dt; CU.uDur.value = Math.max(3.5, sp * .5); CU.uTau.value = tau;
+  for (let k = 0; k < 5; k++) GU.uOn.value[k] = onW(t, k);
+  CU.uOic.value = t >= SS[9] && t < SS[10] + .4 ? seg(t, SS[9] + .2, .4) * (1 - seg(t, SS[10], .4)) : 0;
+  CU.uHi.value = t >= SUB.km - .1 && t < SS[7] ? Math.sin(seg(t, SUB.km - .1, 1.4) * Math.PI) : 0;
+  GU.uLandB.value = t >= SS[13] && t < SS[14] ? seg(t, SS[13], .4) * (1 - seg(t, SS[14] - .3, .3)) : 0;
+  const gdim = t >= SS[7] && t < SS[11] ? seg(t, SS[7], .4) * (1 - seg(t, SS[11] - .2, .3)) : 0; GU.uDim.value = gdim * .8; CU.uLights.value = 1 - gdim * .6;
+  GU.uTerm.value = 1;
+  // arc
+  const ap = t >= SS[5] && t < SS[6] ? out(seg(t, SS[5] + .3, SUB.soat - SS[5] - .2)) : 0; ARC.geometry.setDrawRange(0, Math.floor(ap * ARCN) + 1); arcM.opacity = ap > 0 ? 1 - seg(t, SS[6] - .3, .3) : 0;
+  ARCH.position.copy(arcPts[Math.min(ARCN, Math.floor(ap * ARCN))]); ARCH.material.opacity = arcM.opacity;
+  TKS.material.opacity = t >= SS[14] && t < LOOP ? seg(t, SS[14] + .3, .4) * (.7 + .3 * Math.sin(t * 6)) : 0; TKS.scale.setScalar(.09 + .05 * Math.sin(t * 6));
+  // camera
+  const [la, lo, di] = camAt(t); let shake = 0; for (const e of EVT) { const d = t - e; if (d >= 0 && d < .4) shake = Math.max(shake, (1 - d / .4)); }
+  const pos = P(la, lo, di); CAM.position.copy(pos); CAM.up.set(0, 1, 0); CAM.lookAt(0, 0, 0); CAM.rotateZ(Math.sin(t * .35) * .02 + shake * .012 * Math.sin(t * 60));
+  CU.uPx.value = 9.6 / di;
+  S.children[2].material.uniforms.uT.value = t;
+  R.render(S, CAM);
+  chips(t); caption(t); legend(t); grid(t); clock(t);
+  $('foot').style.opacity = t >= SS[15] + .3 && t < LOOP ? seg(t, SS[15] + .3, .4) : 0;
+  $('adsh').style.left = (((t * 420) % 1500) - 300) + 'px'; $('adbtn').style.transform = `scale(${1 + Math.max(0, Math.sin(t * 4)) * .06})`;
+  // motion blur on cuts + flash
+  let bl = 0; for (const e of EVT) { const d = Math.abs(t - e); if (d < .14) bl = Math.max(bl, 7 * (1 - d / .14)); }
+  $('c3').style.filter = bl > .3 ? `blur(${bl.toFixed(1)}px)` : '';
+  let fl = 0; for (const c of [SUB.deg, SUB.soat, SUB.nol, SUB.k28, SS[15]]) if (t >= c && t < c + .14) fl = .28 * (1 - (t - c) / .14); $('flash').style.opacity = fl; };
+window.render(0);
+</script></body></html>

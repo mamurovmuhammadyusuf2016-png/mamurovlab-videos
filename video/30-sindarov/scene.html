@@ -1,0 +1,179 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#070b1a}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+#bg{background:radial-gradient(ellipse 80% 60% at 50% 55%,#16204a 0%,#0a1030 55%,#05081a 100%)}
+#spot{background:conic-gradient(from 180deg at 50% -6%,transparent 0deg 164deg,rgba(255,226,160,.30) 172deg,rgba(255,236,190,.42) 180deg,rgba(255,226,160,.30) 188deg,transparent 196deg 360deg);filter:blur(18px);mix-blend-mode:screen}
+#pool{background:radial-gradient(ellipse 34% 7% at 50% 74%,rgba(255,220,150,.45),transparent 70%)}
+.dot{position:absolute;border-radius:50%;background:rgba(255,214,140,.85);filter:blur(2px)}
+#stage{transform-origin:50% 60%}
+.cap{position:absolute;left:40px;right:40px;top:215px;text-align:center;font-size:66px;font-weight:900;letter-spacing:0;text-transform:uppercase;
+  -webkit-text-stroke:12px #05060f;paint-order:stroke fill;line-height:1.1}
+.cap b{color:#ffd84a}
+.big{position:absolute;white-space:nowrap;left:0;right:0;text-align:center;font-weight:900;-webkit-text-stroke:16px #05060f;paint-order:stroke fill;color:#ffd84a;letter-spacing:-4px;text-shadow:0 10px 0 rgba(0,0,0,.4)}
+.lbl{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:44px;font-weight:900;padding:10px 30px;border-radius:18px;background:#1d2a6b;border:4px solid #3d57d6;color:#fff;text-transform:uppercase}
+#ad{position:absolute;left:60px;right:60px;top:1560px;height:118px;border-radius:26px;background:linear-gradient(90deg,#2c0f5e,#5a1a8c,#2c0f5e);border:5px solid #ff4fd8;
+  box-shadow:0 0 40px rgba(255,79,216,.55),inset 0 0 30px rgba(255,79,216,.25);text-align:center;overflow:hidden}
+#ad .t1{font-size:46px;font-weight:900;letter-spacing:1px;margin-top:10px}
+#ad .t2{font-size:36px;font-weight:900;color:#ffd84a;letter-spacing:4px}
+#ad .sh{position:absolute;top:0;bottom:0;width:160px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+#flash{background:#fff;opacity:0}
+#vig{background:radial-gradient(ellipse 90% 75% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%)}
+</style></head><body>
+<div class="L" id="bg"></div>
+<div class="L" id="dots"></div>
+<div class="L" id="spot"></div>
+<div class="L" id="pool"></div>
+<div class="L" id="stage"></div>
+<div class="L" id="vig"></div>
+<div class="L" id="hud"><div class="cap" id="cap"></div>
+  <div id="ad"><div class="sh" id="adsh"></div><div class="t1">MAMUROVLAB STUDIYASI</div><div class="t2">★ REKLAMA UCHUN JOY ★</div></div></div>
+<div class="L" id="flash"></div>
+<script>
+const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seg = (t, a, d) => cl((t - a) / d), lerp = (a, b, p) => a + (b - a) * p;
+const E = { io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out: x => 1 - Math.pow(1 - x, 3),
+  back: x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); } };
+const pop = (t, a, d = .3) => { const k = seg(t, a, d); return { o: k > 0 ? 1 : 0, s: .3 + .7 * E.back(k) }; };
+const fmt = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+// ---------- phrases (voice timings) ----------
+const P = [
+  [0.00, 2.45, "Javohir *Sindarov* allaqachon *400 000 $* ishlab oldi!"],
+  [2.60, 6.10, "Jahon *chempionligida* hisob — *5 : 3.* Javohir *oldinda!*"],
+  [6.15, 8.65, "To'rtta *durang...* keyin Gukeshni *ketma-ket* *ikki* marta *yutdi!*"],
+  [8.80, 10.45, "Har bir *g'alaba* — *200 000 $*"],
+  [10.55, 12.22, "Mukofot *jamg'armasi* — *2,5 million $*"],
+  [12.30, 14.25, "Chempion bo'lish uchun *7,5 ochko* kerak."],
+  [14.35, 16.50, "Javohirga atigi *2,5 ochko* *qoldi!*"],
+  [16.60, 18.15, "Bugun *9-partiya*"],
+  [18.20, 20.25, "Javohir *oq* donalarda. *Final* hisob qanday bo'ladi?"],
+  [20.45, 22.30, "*Izohda* yozing — va *do'stingizga* yuboring!"],
+];
+const CUTS = [0, 2.6, 4.7, 6.15, 8.8, 10.55, 12.3, 14.35, 16.6, 18.2, 20.45];
+function caption(t) {
+  let h = '';
+  for (const [a, b, s] of P) if (t >= a - .05 && t < b + .25) {
+    const w = s.split(' '), n = Math.min(w.length, 1 + Math.floor((t - a) / ((b - a) / w.length)));
+    const st = Math.max(0, n - 4);
+    h = w.slice(st, n).map(x => x.startsWith('*') ? `<b>${x.replace(/\*/g, '')}</b>` : x.replace(/\*/g, '')).join(' ');
+  }
+  return h;
+}
+// ---------- SVG assets ----------
+const KING = (fill = 'url(#gw)', w = 260) => `<svg width="${w}" height="${w * 1.45}" viewBox="0 0 200 290"><defs>
+ <linearGradient id="gw" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e8ecf6"/><stop offset="1" stop-color="#9aa3bd"/></linearGradient>
+ <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#4a4f63"/><stop offset=".5" stop-color="#23262f"/><stop offset="1" stop-color="#0c0d12"/></linearGradient></defs>
+ <g stroke="#05060f" stroke-width="6" fill="${fill}">
+ <rect x="88" y="6" width="24" height="56" rx="4"/><rect x="72" y="22" width="56" height="22" rx="4"/>
+ <path d="M60 70 Q100 50 140 70 L132 104 L68 104 Z"/><rect x="58" y="100" width="84" height="18" rx="6"/>
+ <path d="M70 118 L130 118 L146 222 L54 222 Z"/><rect x="40" y="220" width="120" height="24" rx="8"/><rect x="26" y="242" width="148" height="34" rx="12"/></g></svg>`;
+const COIN = s => `<svg width="${s}" height="${s}" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc53a" stroke="#7a4b00" stroke-width="3"/><circle cx="20" cy="20" r="11" fill="none" stroke="#e09a12" stroke-width="3"/></svg>`;
+const BAR = (w = 170) => `<svg width="${w}" height="${w * .5}" viewBox="0 0 170 85"><path d="M22 6 H148 L166 79 H4 Z" fill="#ffcf3f" stroke="#6b4300" stroke-width="5"/><path d="M30 14 H140 L150 50 H20 Z" fill="#ffe17a"/></svg>`;
+const BAG = (w = 300) => `<svg width="${w}" height="${w * 1.1}" viewBox="0 0 200 220"><path d="M70 40 Q100 10 130 40 L120 62 H80 Z" fill="#c08a3e" stroke="#3b2306" stroke-width="6"/>
+ <path d="M80 62 H120 Q190 110 175 170 Q165 210 100 210 Q35 210 25 170 Q10 110 80 62 Z" fill="#d9a04e" stroke="#3b2306" stroke-width="6"/><rect x="74" y="56" width="52" height="14" rx="6" fill="#8a5a1e" stroke="#3b2306" stroke-width="5"/>
+ <text x="100" y="168" text-anchor="middle" font-size="86" font-weight="900" fill="#3b2306" font-family="Inter">$</text></svg>`;
+const FLAG_UZ = (w = 150) => `<svg width="${w}" height="${w * .6}" viewBox="0 0 150 90"><rect width="150" height="30" fill="#1eb4e6"/><rect y="30" width="150" height="30" fill="#fff"/><rect y="60" width="150" height="30" fill="#1eb53a"/><rect y="28" width="150" height="3" fill="#ce1126"/><rect y="59" width="150" height="3" fill="#ce1126"/><circle cx="26" cy="15" r="10" fill="#fff"/><circle cx="30" cy="15" r="9" fill="#1eb4e6"/><rect width="150" height="90" fill="none" stroke="#05060f" stroke-width="6"/></svg>`;
+const FLAG_IN = (w = 150) => `<svg width="${w}" height="${w * .6}" viewBox="0 0 150 90"><rect width="150" height="30" fill="#ff9933"/><rect y="30" width="150" height="30" fill="#fff"/><rect y="60" width="150" height="30" fill="#138808"/><circle cx="75" cy="45" r="11" fill="none" stroke="#000080" stroke-width="3"/><rect width="150" height="90" fill="none" stroke="#05060f" stroke-width="6"/></svg>`;
+const CROWN = (w = 150) => `<svg width="${w}" height="${w * .7}" viewBox="0 0 150 105"><path d="M10 90 L18 25 L50 58 L75 10 L100 58 L132 25 L140 90 Z" fill="#ffcf3f" stroke="#5a3a00" stroke-width="7" stroke-linejoin="round"/><circle cx="75" cy="66" r="9" fill="#e63946"/></svg>`;
+const board = (y, w = 640, glow = 1) => `<div style="position:absolute;left:${540 - w / 2}px;top:${y}px;width:${w}px;height:${w}px;transform:perspective(900px) rotateX(64deg);transform-origin:50% 0;
+  background:repeating-conic-gradient(#1a2552 0 25%,#0e1636 0 50%) 0 0/${w / 8 * 2}px ${w / 8 * 2}px;border:6px solid rgba(60,255,220,${.7 * glow});box-shadow:0 0 50px rgba(60,255,220,${.5 * glow})"></div>`;
+const at = (x, y, html, s = 1, r = 0, o = 1) => `<div style="position:absolute;left:${x}px;top:${y}px;transform:translate(-50%,-50%) scale(${s}) rotate(${r}deg);opacity:${o}">${html}</div>`;
+const big = (y, txt, size = 170, col = '#ffd84a', s = 1) => `<div class="big" style="top:${y}px;font-size:${size}px;color:${col};transform:scale(${s})">${txt}</div>`;
+const lbl = (y, txt, bg = '#1d2a6b', bd = '#3d57d6') => `<div class="lbl" style="top:${y}px;background:${bg};border-color:${bd}">${txt}</div>`;
+const LED = (txt, w = 760, h = 330, sub = '') => `<div style="position:absolute;left:${540 - w / 2}px;top:${0}px;width:${w}px;height:${h}px;border-radius:30px;background:#0b0d16;border:10px solid #2a2f45;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 40px rgba(0,0,0,.8);
+  background-image:radial-gradient(circle,rgba(255,255,255,.06) 2px,transparent 3px);background-size:16px 16px;text-align:center">
+  <div style="font-size:${h * .66}px;font-weight:900;line-height:${h * .95}px;color:#ffd23f;text-shadow:0 0 30px rgba(255,200,40,.9),0 0 8px #ffb000;letter-spacing:8px">${txt}</div>
+  <div style="position:absolute;left:0;right:0;bottom:-74px;font-size:34px;font-weight:900;color:#c9d2ff">${sub}</div></div>`;
+// ---------- scenes ----------
+function scene(t) {
+  let h = '', k;
+  if (t < 2.6) { // S1: +400 000 $ — immediate
+    h += board(1150); h += at(540, 1080, KING(), 1);
+    for (let i = 0; i < 16; i++) { const a = i * 2.4 + t * 1.6, r = 230 + (i % 3) * 40, y0 = 1180 + Math.sin(a) * 60;
+      h += at(540 + Math.cos(a) * r, y0 - ((t * 260 + i * 70) % 520), COIN(56), 1, 0, .9); }
+    const n = t < .05 ? 400000 : 400000; h += big(470, '+' + fmt(n) + ' $', 160, '#ffd84a', .9 + .1 * E.back(seg(t, 0, .25)));
+    h += lbl(680, "2 g'alaba × 200 000 $");
+  } else if (t < 4.7) { // S2a: VS split
+    const u = seg(t, 2.6, .35);
+    h += `<div style="position:absolute;left:0;top:0;width:540px;height:1920px;background:linear-gradient(180deg,#123a8a,#0b1f52);transform:translateX(${(1 - E.out(u)) * -540}px)"></div>`;
+    h += `<div style="position:absolute;left:540px;top:0;width:540px;height:1920px;background:linear-gradient(180deg,#a04a12,#5a2405);transform:translateX(${(1 - E.out(u)) * 540}px)"></div>`;
+    h += `<div style="position:absolute;left:0;top:0;width:1080px;height:1920px;background:repeating-conic-gradient(from 0deg at 50% 55%,rgba(255,255,255,.06) 0 4deg,transparent 4deg 12deg)"></div>`;
+    h += at(270, 560, FLAG_UZ(200)) + at(810, 560, FLAG_IN(200));
+    h += `<div class="lbl" style="top:640px;left:270px">SINDAROV</div><div class="lbl" style="top:640px;left:810px">GUKESH</div>`;
+    h += at(300, 1080, KING('url(#gw)', 250), 1, -6) + at(780, 1080, KING('url(#gb)', 250), 1, 6);
+    h += at(780, 860, CROWN(110), 1, 8);
+    const v = pop(t, 2.85); h += at(540, 1000, `<div style="font-size:230px;font-weight:900;color:#ffd84a;-webkit-text-stroke:16px #05060f;paint-order:stroke fill;font-style:italic">VS</div>`, v.s, -8, v.o);
+  } else if (t < 6.15) { // S2b: scoreboard 5:3
+    h += at(540, 980, `<div style="position:relative;width:1px;height:1px">${''}</div>`);
+    h += `<div style="position:absolute;left:0;top:820px;width:1080px">${LED('5:3', 780, 340, '8 partiyadan keyin')}</div>`;
+    h += at(330, 760, FLAG_UZ(130)) + at(750, 760, FLAG_IN(130));
+    h += `<div style="position:absolute;left:150px;top:1240px;width:780px;display:flex;justify-content:space-between;font-size:40px;font-weight:900;color:#fff"><span>SINDAROV</span><span>GUKESH</span></div>`;
+    const v = pop(t, 5.95); h += big(560, 'OLDINDA!', 120, '#4dff9a', v.s * v.o);
+  } else if (t < 8.8) { // S3: game dots
+    const R = ['½', '½', '½', '½', '1', '1', '½', '½'];
+    h += `<div style="position:absolute;left:0;top:0;width:540px;height:1920px;background:linear-gradient(180deg,#123a8a,#0b1f52)"></div><div style="position:absolute;left:540px;top:0;width:540px;height:1920px;background:linear-gradient(180deg,#a04a12,#5a2405)"></div>`;
+    for (let i = 0; i < 8; i++) {
+      const on = t > (i < 4 ? 6.3 + i * .22 : [7.75, 7.9, 8.15, 8.3][i - 4]), win = i === 4 || i === 5;
+      const x = 540 + (i - 3.5) * 118, s = on ? 1 + .15 * Math.sin(seg(t, 6.3 + i * .2, .3) * Math.PI) : .85;
+      h += at(x, 700, `<div style="width:96px;height:96px;border-radius:50%;background:${on ? (win ? '#2ee86f' : '#8a93b8') : '#202848'};border:6px solid #05060f;font-size:46px;font-weight:900;line-height:96px;text-align:center;color:${win ? '#05220f' : '#fff'}">${on ? R[i] : i + 1}</div>`, s);
+    }
+    h += at(300, 1100, KING('url(#gw)', 240), 1, -4) + at(780, 1100, KING('url(#gb)', 240), 1, lerp(6, 70, E.io(seg(t, 7.9, .5))));
+    const d = pop(t, 6.4); if (t < 7.7) h += big(860, 'DURANG ×4', 120, '#fff', d.s * d.o);
+    const w = pop(t, 7.75); h += at(540, 900, `<div style="font-size:170px;font-weight:900;font-style:italic;white-space:nowrap;color:#ffd84a;-webkit-text-stroke:16px #05060f;paint-order:stroke fill">WIN! ×2</div>`, w.s, -8, w.o);
+  } else if (t < 10.55) { // S4: bag
+    const b = pop(t, 8.8, .35); h += board(1180, 560, .6) + at(540, 1060, BAG(330), b.s, Math.sin(t * 6) * 3);
+    h += big(520, "1 G'ALABA", 110, '#fff') + big(650, '= 200 000 $', 130, '#ffd84a', pop(t, 9.4).s);
+  } else if (t < 12.3) { // S5: gold bars + counter
+    const n = 2500000 * E.out(seg(t, 10.6, 1.2));
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 6 - r; c++) { const ap = seg(t, 10.6 + (r * 5 + c) * .04, .25);
+      h += at(540 + (c - (5 - r) / 2) * 150, 1260 - r * 70 - (1 - E.out(ap)) * 120, BAR(160), 1, 0, ap); }
+    h += big(540, fmt(n) + ' $', 140); h += lbl(730, "Mukofot jamg'armasi");
+  } else if (t < 16.6) { // S6/S7: staircase to 7.5
+    const steps = 8, base = 1420;
+    for (let i = 0; i < steps; i++) { const v = i < 7 ? i + 1 : 7.5, hh = 70 + i * 62, gold = t > 14.35 && i < 5, rem = t > 14.35 && i >= 5;
+      const ap = seg(t, 12.35 + i * .07, .25);
+      h += `<div style="position:absolute;left:${130 + i * 104}px;top:${base - hh * E.out(ap)}px;width:96px;height:${hh * E.out(ap)}px;border-radius:10px 10px 0 0;border:5px solid #05060f;
+        background:${gold ? 'linear-gradient(#ffd84a,#c08a00)' : rem ? 'linear-gradient(#ff6b6b,#a01c2c)' : 'linear-gradient(#3a4370,#1b2140)'};box-shadow:${rem ? '0 0 30px rgba(255,80,80,.6)' : 'none'}">
+        <div style="text-align:center;font-size:34px;font-weight:900;margin-top:8px">${String(v).replace('.', ',')}</div></div>`; }
+    h += at(130 + 7 * 104 + 48, base - (70 + 7 * 62) - 70, CROWN(120), 1 + .05 * Math.sin(t * 6));
+    if (t < 14.35) { const p = pop(t, 12.6); h += big(560, '7,5 OCHKO', 130, '#fff', p.s * p.o) + big(700, '= CHEMPION', 120, '#ffd84a', pop(t, 13.3).s); }
+    else { const kx = 130 + 4 * 104 + 48, p = pop(t, 14.9);
+      h += at(kx, base - (70 + 4 * 62) - 120, KING('url(#gw)', 130), 1 + .06 * Math.sin(t * 8));
+      h += big(520, 'QOLDI', 100, '#fff', p.s * p.o) + big(630, '2,5', 220, '#ff5a6a', pop(t, 15.3).s); }
+  } else if (t < 18.2) { // S8: today
+    const c = pop(t, 16.6, .35);
+    h += at(540, 1000, `<div style="width:560px;height:560px;border-radius:40px;background:#fff;border:10px solid #05060f;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)">
+      <div style="height:150px;background:#e63946;font-size:76px;font-weight:900;line-height:150px;text-align:center;color:#fff">BUGUN</div>
+      <div style="font-size:250px;font-weight:900;color:#11152a;text-align:center;line-height:270px">9</div>
+      <div style="font-size:60px;font-weight:900;color:#11152a;text-align:center">PARTIYA</div></div>`, c.s, -3);
+    h += lbl(620, 'Toshkent vaqti bilan 19:00', '#e63946', '#ffd0d4');
+  } else if (t < 20.45) { // S9: white pieces + question
+    h += board(1180, 600, 1) + at(540, 1060, KING('url(#gw)', 300), 1 + .02 * Math.sin(t * 3));
+    h += at(540, 700, CROWN(170), 1 + .06 * Math.sin(t * 5), Math.sin(t * 3) * 6);
+    h += at(330, 640, `<div style="font-size:170px;font-weight:900;color:#ffd84a;-webkit-text-stroke:12px #05060f;paint-order:stroke fill">?</div>`, 1, -14, seg(t, 19.0, .2)) + at(760, 620, `<div style="font-size:170px;font-weight:900;color:#ffd84a;-webkit-text-stroke:12px #05060f;paint-order:stroke fill">?</div>`, 1, 14, seg(t, 19.2, .2));
+    h += at(540, 500, `<div style="white-space:nowrap;font-size:60px;font-weight:900;padding:12px 36px;border-radius:22px;background:#fff;color:#11152a;border:6px solid #05060f">OQ DONALAR</div>`, pop(t, 18.3).s);
+  } else { // S10: ? : ? + comment
+    h += `<div style="position:absolute;left:0;top:700px;width:1080px">${LED('?:?', 780, 340, 'FINAL HISOB')}</div>`;
+    h += at(330, 640, FLAG_UZ(130)) + at(750, 640, FLAG_IN(130));
+    const p = pop(t, 20.5); h += at(540, 1260, `<div style="white-space:nowrap;font-size:84px;font-weight:900;padding:16px 46px;border-radius:30px;background:#ffd84a;color:#11152a;border:8px solid #05060f">IZOHDA YOZ ↓</div>`, p.s, -3, p.o);
+    const q = pop(t, 21.0); h += at(540, 1420, `<div style="white-space:nowrap;font-size:52px;font-weight:900;padding:12px 34px;border-radius:24px;background:#e63946;border:6px solid #05060f">♥ DO'STINGIZGA YUBORING</div>`, q.s, 2, q.o);
+  }
+  return h;
+}
+// bokeh
+const R = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7), DOTS = Array.from({ length: 40 }, () => [R() * 1080, R() * 1920, 4 + R() * 12, R() * 6, .2 + R() * .6]);
+window.render = function (t) {
+  document.getElementById('stage').innerHTML = scene(t);
+  document.getElementById('cap').innerHTML = caption(t);
+  const ci = CUTS.filter(c => c <= t).length - 1, lt = t - CUTS[ci];
+  const shake = Math.max(0, .3 - lt) * 30;
+  document.getElementById('stage').style.transform = `scale(${1.0 + lt * .012}) translate(${Math.sin(t * 50) * shake}px,${Math.cos(t * 43) * shake}px)`;
+  document.getElementById('flash').style.opacity = ci > 0 && lt < .1 ? .35 * (1 - lt / .1) : 0;
+  document.getElementById('dots').innerHTML = DOTS.map(([x, y, s, ph, a]) => `<div class="dot" style="left:${x + Math.sin(t * .4 + ph) * 30}px;top:${(y - t * 25 + 1920) % 1920}px;width:${s}px;height:${s}px;opacity:${a * (.6 + .4 * Math.sin(t * 2 + ph))}"></div>`).join('');
+  const sp = document.getElementById('spot'); sp.style.opacity = (t >= 2.6 && t < 4.7) || (t >= 6.15 && t < 8.8) ? .25 : 1;
+  document.getElementById('adsh').style.left = (((t * 520) % 1400) - 300) + 'px';
+  const ad = document.getElementById('ad'); ad.style.transform = `scale(${1 + .02 * Math.sin(t * 4)})`;
+};
+window.render(0);
+</script></body></html>
