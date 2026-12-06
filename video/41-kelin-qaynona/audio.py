@@ -4,11 +4,14 @@ import json, os, subprocess, wave
 import numpy as np
 here = os.path.dirname(os.path.abspath(__file__))
 C = json.load(open(os.path.join(here, 'timeline.json'))); E = C['ev']
+R = lambda x: float(np.interp(x, C['ko'], C['kn']))       # story time -> real time
 SR = 48000; T = C['total'] + .3; N = int(T * SR); rng = np.random.default_rng(41)
 tl = lambda n: np.arange(n) / SR
 mtof = lambda m: 440 * 2 ** ((m - 69) / 12)
 M = np.zeros((N, 2)); S = np.zeros((N, 2))
-def add(buf, t, sig, g=1.0, pan=0.0):
+def add(buf, t, sig, g=1.0, pan=0.0):  # t in story time
+    addR(buf, R(t), sig, g, pan)
+def addR(buf, t, sig, g=1.0, pan=0.0):  # t in real time
     i = int(t * SR); sig = sig[:max(0, N - i)] * g
     if i >= N or len(sig) == 0 or i < 0: return
     buf[i:i + len(sig), 0] += sig * np.sqrt((1 - pan) / 2) * 1.41; buf[i:i + len(sig), 1] += sig * np.sqrt((1 + pan) / 2) * 1.41
@@ -56,22 +59,22 @@ def groove(t0, t1, scale, mel_sets, g=1.0, dense=False):
             tt = t + k * B / 2
             if tt >= t1: break
             pat = [('d', 1), None, ('t', .8), ('t', .5), ('d', .8), ('t', .9), None, ('t', .6)][k]
-            if pat: add(M, tt, dum() if pat[0] == 'd' else tak(pat[1]), g * (.8 if pat[0] == 'd' else .7), 0 if pat[0] == 'd' else .25)
-            if dense and k % 2: add(M, tt + B / 4, tak(.35), g * .5, -.3)
+            if pat: addR(M, tt, dum() if pat[0] == 'd' else tak(pat[1]), g * (.8 if pat[0] == 'd' else .7), 0 if pat[0] == 'd' else .25)
+            if dense and k % 2: addR(M, tt + B / 4, tak(.35), g * .5, -.3)
         for k in range(16):
             tt = t + k * (B / 4)
             if tt >= t1: break
             n = mel[k]
-            if n >= 0: add(M, tt, pluck(scale[n] + 12, .35), g * .55, .15 * np.sin(k))
+            if n >= 0: addR(M, tt, pluck(scale[n] + 12, .35), g * .55, .15 * np.sin(k))
         for k, deg in enumerate([0, 0, 4, 3]):
             tt = t + k * B
-            if tt < t1: add(M, tt, bassp(scale[deg] - 24, B * .9), g * .9)
+            if tt < t1: addR(M, tt, bassp(scale[deg] - 24, B * .9), g * .9)
         t += 4 * B; bar += 1
-groove(0.0, 3.40, SCALE, [MEL_A])
-groove(4.05, 15.45, SCALE, [MEL_A, MEL_B])
-groove(16.4, 22.6, SCALE, [MEL_B, MEL_A], g=.85)
-groove(23.0, E['card'] + .05, MAJ, [MEL_A, MEL_B], g=1.0, dense=True)
-groove(E['card'] + .9, C['total'], MAJ, [MEL_B], g=.75)
+groove(0.0, R(3.40), SCALE, [MEL_A])
+groove(R(4.05), R(15.45), SCALE, [MEL_A, MEL_B])
+groove(R(16.4), R(22.6), SCALE, [MEL_B, MEL_A], g=.85)
+groove(R(23.0), R(E['card'] + .05), MAJ, [MEL_A, MEL_B], g=1.0, dense=True)
+groove(R(E['card'] + .9), C['total'], MAJ, [MEL_B], g=.75)
 # button hits
 add(M, 3.40, hit(1.4)); add(M, 3.40, bell(mtof(50), 1.0, .6))
 add(M, E['card'], hit(1.3)); [add(M, E['card'] + k * .07, pluck(m, 1.4), .7, .2 * (k - 1)) for k, m in enumerate([74, 78, 81, 86])]
@@ -103,11 +106,11 @@ add(S, 23.2, pop(.5)); add(S, 23.85, pop(.5))
 n = int(.4 * SR); tt = tl(n); scr = np.sin(2 * np.pi * np.cumsum(300 + 1400 * np.abs(np.sin(tt * 9))) / SR) * noise(.4, 0, .6) * 2; add(S, 24.75, scr * np.sin(np.pi * tt / .4) * .35)
 add(S, 27.32, hit(.9)); add(S, 27.45, pop(.5))
 add(S, E['card'] + .45, pop(.5), 1, -.3); add(S, E['card'] + .6, pop(.5), 1, .3); add(S, E['card'] + 1.0, whoosh(.3, .4)); add(S, E['card'] + 1.6, pop(.5))
-add(S, C['total'] - .45, whoosh(.4, .45))
+addR(S, C['total'] - .45, whoosh(.4, .45))
 
 # ---------- voice + ducking ----------
 V = np.zeros(N)
-for i, s in enumerate(C['vo']):
+for i, s in enumerate(C['vn']):
     w = wave.open(os.path.join(here, 'voice', f'v{i}.wav')); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float64) / 32768
     assert w.getframerate() == SR
     j = int(s * SR); V[j:j + len(a)] += a[:N - j] * (1.15 if C['spk'][i] == 'K' else 1.0)
