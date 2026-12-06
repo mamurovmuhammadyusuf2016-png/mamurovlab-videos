@@ -1,0 +1,16 @@
+Freesound, CC0 (Creative Commons 0). Previews (-hq.mp3) converted to 48 kHz WAV; WAVs not committed (size).
+music   https://cdn.freesound.org/previews/814/814843_13228046-hq.mp3  Wonders [cinematic background music][107 bpm]
+imp1    https://cdn.freesound.org/previews/754/754420_726853-hq.mp3    Deep Cinematic Impact 1 (ZAZZ)
+imp5    https://cdn.freesound.org/previews/754/754424_726853-hq.mp3    Deep Cinematic Impact 5 (ZAZZ)
+imp4    https://cdn.freesound.org/previews/754/754423_726853-hq.mp3    Deep Cinematic Impact 4 (ZAZZ)
+riser   https://cdn.freesound.org/previews/685/685256_12265588-hq.mp3  Riser sound effect short
+whpass  https://cdn.freesound.org/previews/848/848212_13183432-hq.mp3  Whoosh Futuristic Pass-By Cinematic 03
+whfast  https://cdn.freesound.org/previews/877/877978_19512113-hq.mp3  Whoosh Fast Pass-By
+glitch  https://cdn.freesound.org/previews/856/856168_18901108-hq.mp3  Cyberpunk Glitch Hologram Transition Whoosh
+data    https://cdn.freesound.org/previews/511/511418_7935195-hq.mp3   Data Reveal Sound
+stream  https://cdn.freesound.org/previews/881/881754_19512113-hq.mp3  Hacking Data Stream
+shimmer https://cdn.freesound.org/previews/632/632344_12672694-hq.mp3  Shimmer
+chime   https://cdn.freesound.org/previews/879/879797_19512113-hq.mp3  Shine Chime
+click   https://cdn.freesound.org/previews/851/851556_18681946-hq.mp3  UI Menu Click Reverb - Soft Confirm Click
+drone   https://cdn.freesound.org/previews/881/881366_17675683-hq.mp3  Drone_Gravity Force 2
+sparkle https://cdn.freesound.org/previews/880/880771_19512113-hq.mp3  Sparkle Burst
