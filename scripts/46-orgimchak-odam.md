@@ -1,11 +1,14 @@
 # 46 — «25 MILLION $ — RAD ETILDI»: rad etilgan qahramon
 
 > **Как пользоваться файлом**
-> 1. Загрузите в ChatGPT этот MD-файл **и** референс-картинку (коллаж из газет, герой в чёрном худи с красными акцентами).
-> 2. Первым сообщением вставьте блок **«0. Мастер-промт для ChatGPT»** — он объясняет весь проект.
-> 3. Дальше генерируйте **строго по порядку**, по одной картинке за сообщение: Hero sheet → World sheet → Storyboard sheet → ключевые кадры (A/B) → кадровые мэпы (слои) → обложка.
-> 4. Начиная с шага 2, к каждому запросу прикрепляйте готовый **Hero reference sheet** (и World sheet) — так герой не «поплывёт».
-> 5. Скачайте все картинки в PNG, назовите как указано в таблице «Имена файлов» и принесите мне.
+> 1. Откройте **Gemini** (gemini.google.com) → инструмент **«Создать изображение» / Create images**, модель **Nano Banana Pro** (режим «Thinking/Pro» — он лучше держит героя и текст в кадре).
+> 2. Загрузите в чат этот MD-файл **и** референс-картинку (коллаж из газет, герой в чёрном худи с красными акцентами). Если .md не прикрепляется — вставьте текст файла сообщением.
+> 3. Первым сообщением вставьте блок **«0. Мастер-промт для Gemini»** — он объясняет весь проект.
+> 4. Дальше генерируйте **строго по порядку**, по одной картинке за сообщение: Hero sheet → World sheet → Storyboard sheet → ключевые кадры (A/B) → кадровые мэпы (слои) → обложка.
+> 5. Начиная с шага 2, к каждому запросу прикрепляйте готовый **Hero reference sheet** + референс (Gemini принимает несколько картинок сразу) — так герой не «поплывёт». Для кадров B прикрепляйте ещё и кадр A этой сцены.
+> 6. Если герой начал меняться (обычно после 10–15 картинок в одном чате) — откройте **новый чат**, прикрепите hero sheet + world sheet + референс, вставьте мастер-промт и продолжайте с нужного пункта.
+> 7. Gemini ставит маленький значок ✦ в правом нижнем углу — это нормально: нижние 18 % кадра всё равно под интерфейсом Instagram, я его срежу/перекрою.
+> 8. Скачайте все картинки в полном размере (кнопка «Скачать»), назовите как указано в таблице «Имена файлов» и принесите мне.
 >
 > Все промты — на английском (так модели рисуют точнее). Текст на экране — на узбекском; его я сделаю сам анимированной типографикой, поэтому в картинках узбекского текста **нет**.
 
@@ -13,7 +16,7 @@
 
 ## Почему герой «свой», а не Человек-паук из фильма
 - Факты о Человеке-пауке — это рассказ/комментарий, это можно.
-- Но если просить ChatGPT нарисовать «Spider-Man / Miles Morales / Marvel / Daily Bugle» — он откажет или выдаст ослабленную картинку, а Instagram может срезать охват за чужие логотипы.
+- Но если просить Gemini нарисовать «Spider-Man / Miles Morales / Marvel / Daily Bugle» — он откажет или выдаст ослабленную картинку, а Instagram может срезать охват за чужие логотипы.
 - Поэтому в кадрах — **оригинальный герой в духе референса**: подросток в чёрном худи, маска с белыми угловатыми линзами, красные акценты, **своя эмблема** «узел паутины», газета называется **THE CITY WIRE**. Атмосфера референса сохраняется на 100 %, а в промтах нет запрещённых имён.
 
 ---
@@ -128,7 +131,7 @@ Siz rozi bo'larmidingiz? Ha yoki yo'q — izohga bitta so'z.
 
 ---
 
-## 0. Мастер-промт для ChatGPT (вставить первым сообщением)
+## 0. Мастер-промт для Gemini (вставить первым сообщением)
 
 ```
 You are my art director and image generator for a vertical Instagram Reel (9:16, 1080×1920).
@@ -144,8 +147,8 @@ IMPORTANT RULES
   character, logo, studio logo or real newspaper masthead. Our newspaper is called "THE CITY WIRE".
 - Keep the reference's visual language exactly (see STYLE LOCK).
 - No Uzbek/Russian text in images. English newspaper headlines inside the art are welcome when I give them.
-- Output size: 1024×1536 portrait. Keep every important element inside the central 85% width
-  (the image will be cropped to 9:16) and away from the top 12% and bottom 18% (Instagram UI).
+- Aspect ratio: 9:16 vertical (1080×1920) for every frame unless I say otherwise; reference sheets are 16:9.
+  Keep important elements away from the top 12% and bottom 18% (Instagram UI) and out of the bottom-right corner.
 - One image per message. When I say "next", generate the next item in the order of this file.
 - From step 2 on, always use the Hero Reference Sheet you generated as the identity reference:
   same mask lenses, hoodie, emblem, proportions, colors. Never redesign the hero.
@@ -190,7 +193,7 @@ garbled body anatomy, text in Uzbek or Russian, watermarks.
 ```
 Create a professional character turnaround / model sheet for the hero "Wire" on a light newsprint-grey
 background with faint halftone and subtle newspaper texture.
-Layout (landscape 1536×1024 is OK for this sheet only):
+Layout: 16:9 landscape (this sheet only):
 - Top row: full-body turnaround — front, 3/4 front, side, back — neutral standing pose, same scale,
   thin ground line, height marks.
 - Middle row: 4 action poses — hanging one-handed from a red web line (like the style reference),
@@ -204,7 +207,7 @@ Layout (landscape 1536×1024 is OK for this sheet only):
 
 ## 2. WORLD / STYLE REFERENCE SHEET (`02_world_sheet.png`)
 ```
-Create a style bible board for the video world, 1536×1024, 9 tiles in a 3×3 grid, thin white gutters:
+Create a style bible board for the video world, 16:9 landscape, 9 tiles in a 3×3 grid, thin white gutters:
 1) the newspaper-collage wall (fictional masthead "THE CITY WIRE", headlines like "WHO IS THE MASKED
    KID?", "CITYWIDE SEARCH"), 2) close-up halftone texture and torn paper edge, 3) a 1962-style printing
    press in ink-drawing style, 4) a vintage comic book cover "AMAZING TALES #15" with price "12¢"
@@ -218,7 +221,7 @@ Each tile labelled with a small number only.
 
 ## 3. STORYBOARD REFERENCE SHEET (`03_storyboard.png`)
 ```
-Create a cinematic storyboard sheet for a vertical 35-second reel: 8 vertical 9:16 panels in a 4×2 grid
+Create a cinematic storyboard sheet (16:9 landscape) for a vertical 35-second reel: 8 vertical 9:16 panels in a 4×2 grid
 on a light grey sheet, each panel with a small number (1–8), a thin arrow showing camera movement
 and a one-line English caption under it. Rough-but-polished ink storyboard with grey wash and the same
 single red accent. Use the attached hero sheet for the hero.
@@ -236,7 +239,7 @@ single red accent. Use the attached hero sheet for the hero.
 ---
 
 ## 4. КЛЮЧЕВЫЕ КАДРЫ (A = начало сцены, B = конец сцены)
-Каждый кадр: 1024×1536, вертикаль. Все с приставкой: `Use the attached hero sheet for identity.` и окончанием `[HERO LOCK] [STYLE LOCK]` (где есть герой).
+Каждый кадр: **9:16 вертикаль** (в начале промта пишите `Vertical 9:16 image.`). Все с приставкой: `Use the attached hero sheet for identity.` и окончанием `[HERO LOCK] [STYLE LOCK]` (где есть герой).
 
 ### S1 — Хук
 **S1_A** (`S1_A.png`) — первый кадр ролика
@@ -374,7 +377,7 @@ a paper price tag "12¢", 6 torn newspaper strips with headlines, 8 red web line
 
 ## 6. ОБЛОЖКА (`cover.png`)
 ```
-Instagram Reels cover, vertical 1024×1536. The hero hanging one-handed from a red web line in the center,
+Instagram Reels cover, vertical 9:16. The hero hanging one-handed from a red web line in the center,
 exactly like the attached style reference composition, newspaper collage wall behind. Large empty dark zone in
 the upper third for a title (I will add the text). One huge red stamped number "$25,000,000" across the
 middle-lower part behind the hero's legs, partially covered by his body. Keep everything important between
