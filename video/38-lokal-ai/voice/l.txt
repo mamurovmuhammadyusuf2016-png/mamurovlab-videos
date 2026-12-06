@@ -1,6 +1,0 @@
-file lead.wav
-file t0.wav
-file gap.wav
-file t1.wav
-file gap.wav
-file t2.wav
