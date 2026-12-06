@@ -431,3 +431,11 @@ Sony'ga deyarli BARCHA Marvel qahramonlarini 25 million dollarga taklif qilishga
 - Across the Spider-Verse (1000 художников, 240+ персонажей): https://www.axios.com/2023/06/01/spiderman-across-the-universe-animation-latino
 - Avengers: Endgame ≈ $2,8 млрд: https://en.wikipedia.org/wiki/Avengers:_Endgame
 - Brand New Day ≈ $2,4 млрд: https://fortune.com/2026/09/07/spider-man-2-4-billion-six-straight-weeks-best-summer-since-pandemic-hollywood/
+
+---
+
+## План Flow: лимит 3 клипа (06.12)
+- **F1** (S1→S2): Frames to video, первый кадр S1_A → последний S2_B. Вырезки-силуэты, которые улетают, добавляю сам слоем.
+- **F2** (S5→S6): первый кадр S5_A → последний S6_B. Первую половину прыжка делаю рывками (12 к/с), дальше плавно.
+- **F3** (S7→S8): Ingredients hero + world sheet. Сидит на заголовке, поворачивается к камере, выпрыгивает вверх — это стык петли.
+- S3 (станок) и S4 (журнал) — 2.5D-анимация стоп-кадров: слои, камера, частицы, вспышки. Героя в этих сценах нет, живое видео не нужно.
