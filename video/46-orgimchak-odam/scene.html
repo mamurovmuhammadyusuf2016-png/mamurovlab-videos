@@ -1,0 +1,432 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Anton;src:url(lib/fonts/Anton-Regular.ttf)}
+@font-face{font-family:Elite;src:url(lib/fonts/SpecialElite-Regular.ttf)}
+@font-face{font-family:Marker;src:url(lib/fonts/PermanentMarker-Regular.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#111}
+canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="cues.js"></script>
+<script>
+// Reel 46 — "25 MLN $ — rad etildi". Newsprint collage world, one red accent.
+const W = 1080, H = 1920, CU = window.CUES, S = CU.sub, SS = CU.ss, TOT = CU.total;
+const cv = document.getElementById('c'), X = cv.getContext('2d');
+const RED = '#E3261C', PAPER = '#ECEAE5', INK = '#121212';
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const back = x => { x = cl(x); const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
+const R = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+
+// ---------- assets ----------
+const A = {};
+const ready = (async () => {
+  const L = { s2a: 'frames/S2_A.jpg', s3: 'build/S3_fixed.jpg', s4: 'frames/S4_A.jpg', s5bg: 'build/S5_bg.jpg', s5hero: 'build/cut/S5_A.png',
+    sky: 'build/sky.jpg', news: 'build/news.jpg', f1first: 'build/F1/001.jpg' };
+  await Promise.all(Object.entries(L).map(async ([k, v]) => { A[k] = await load(v); }));
+  await Promise.all(['72px Anton', '40px Elite', '60px Marker'].map(f => document.fonts.load(f)));
+  // blurred S5 background (depth of field)
+  const b = mk(A.s5bg.width / 2, A.s5bg.height / 2), bx = b.getContext('2d');
+  bx.filter = 'blur(5px)'; bx.drawImage(A.s5bg, 0, 0, b.width, b.height); A.s5blur = b;
+  A.heroY0 = .126; A.heroY1 = .80; // hero body extent (rope excluded), measured offline
+  A.heroFill = mk(A.s5hero.width, A.s5hero.height);
+  // night skyline
+  const n = mk(A.sky.width, A.sky.height), nx = n.getContext('2d');
+  nx.filter = 'brightness(.42) contrast(1.35)'; nx.drawImage(A.sky, 0, 0); A.night = n;
+  // grain
+  A.grain = [0, 1, 2, 3].map(k => { const g = mk(540, 960), gx = g.getContext('2d'), im = gx.createImageData(540, 960);
+    for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; }
+    gx.putImageData(im, 0, 0); return g; });
+  // stamp speckle (for distressed ink)
+  const sp = mk(1080, 420), sx = sp.getContext('2d');
+  for (let i = 0; i < 2600; i++) { sx.fillStyle = `rgba(0,0,0,${.35 + Math.random() * .65})`; const r = Math.random() * Math.random() * 7 + .6;
+    sx.beginPath(); sx.arc(Math.random() * 1080, Math.random() * 420, r, 0, 7); sx.fill(); }
+  A.speck = sp;
+  // banknote
+  const bn = mk(260, 116), nb = bn.getContext('2d');
+  nb.fillStyle = '#e9e6df'; nb.fillRect(0, 0, 260, 116); nb.globalAlpha = .55; nb.drawImage(A.news, 120, 80, 520, 232, 0, 0, 260, 116); nb.globalAlpha = 1;
+  nb.strokeStyle = INK; nb.lineWidth = 5; nb.strokeRect(7, 7, 246, 102); nb.lineWidth = 2; nb.strokeRect(15, 15, 230, 86);
+  nb.fillStyle = INK; nb.beginPath(); nb.ellipse(130, 58, 34, 38, 0, 0, 7); nb.fill();
+  nb.fillStyle = RED; nb.font = '58px Anton'; nb.textAlign = 'center'; nb.textBaseline = 'middle'; nb.fillText('$', 130, 60);
+  nb.fillStyle = INK; nb.font = '26px Anton'; nb.fillText('100', 44, 34); nb.fillText('100', 216, 84);
+  A.bill = bn;
+  A.paper = [0, 1].map(bl => [0, 1, 2].map(v => { const c = mk(200, 240), x = c.getContext('2d'); x.translate(100, 120); if (bl) x.filter = 'blur(6px)';
+    x.fillStyle = v === 2 ? '#bdbab3' : '#efede8'; x.fillRect(-60, -78, 120, 156); x.fillStyle = 'rgba(20,20,20,.35)';
+    for (let l = 0; l < 6; l++) x.fillRect(-48, -62 + l * 24, (l % 2 ? 70 : 96) - v * 8, 8); return c; }));
+  A.billB = [6, 14].map(b => { const c = mk(320, 180), x = c.getContext('2d'); x.filter = `blur(${b}px)`; x.drawImage(bn, 30, 32); return c; });
+  A.billD = (() => { const c = mk(260, 116), x = c.getContext('2d'); x.filter = 'brightness(.55)'; x.drawImage(bn, 0, 0); return c; })();
+  A.buf1 = mk(W, H); A.buf2 = mk(W, H); A.buf3 = mk(W, H); A.tmp = mk(W, 560);
+})();
+
+// clip frames (24 fps, 192 each), small cache
+const FC = new Map();
+function frame(clip, idx) {
+  idx = Math.max(1, Math.min(192, idx | 0)); const k = clip + idx;
+  if (!FC.has(k)) FC.set(k, load(`build/${clip}/${String(idx).padStart(3, '0')}.jpg`));
+  return FC.get(k);
+}
+function prune(keep) { for (const k of [...FC.keys()]) if (!keep.has(k)) FC.delete(k); }
+let USED = new Set();
+async function clipAt(clip, ct) { const f = ct * 24; const i = Math.floor(f) + 1; USED.add(clip + i); USED.add(clip + (i + 1)); return { a: await frame(clip, i), b: await frame(clip, i + 1), f: f - Math.floor(f) }; }
+
+// ---------- drawing helpers ----------
+function cover(ctx, img, { z = 1, r = 0, fx = .5, fy = .5, dx = 0, dy = 0, a = 1 } = {}) {
+  if (!img) return;
+  const s = Math.max(W / img.width, H / img.height) * z;
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(W / 2 + dx, H / 2 + dy); ctx.rotate(r); ctx.scale(s, s);
+  ctx.drawImage(img, -fx * img.width, -fy * img.height); ctx.restore();
+}
+// motion blur: n samples along (vx,vy)
+function mblur(ctx, buf, draw, vx, vy, n = 7) {
+  const m = Math.hypot(vx, vy); if (m < 2) { draw(ctx, 0, 0); return; }
+  const b = buf.getContext('2d'); b.clearRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) { const k = i / (n - 1) - .5; b.save(); b.globalAlpha = 1 / (i + 1); draw(b, vx * k, vy * k); b.restore(); }
+  ctx.drawImage(buf, 0, 0);
+}
+function papers(ctx, t, seed, n, { dir = 1, speed = 1, big = 1, alpha = 1, blur = 0 } = {}) {
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const s = seed + i * 7.31, life = 2.2 + R(s) * 2, ph = (t * speed / life + R(s + 1)) % 1;
+    const x = R(s + 2) * W * 1.3 - W * .15 + Math.sin(ph * 6 + i) * 60, y = dir > 0 ? H * 1.1 - ph * H * 1.3 : -H * .1 + ph * H * 1.3;
+    const sz = (26 + R(s + 3) * 60) * big, rot = ph * 9 * (R(s + 4) - .5) + i, fl = Math.cos(ph * 11 + i);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(1, .25 + .75 * Math.abs(fl));
+    ctx.globalAlpha = alpha * (.65 + .35 * R(s + 5));
+    const spr = A.paper[blur ? 1 : 0][fl > 0 ? i % 2 : 2], k = sz / 120 * (1 + (blur ? blur * .02 : 0));
+    ctx.drawImage(spr, -100 * k, -120 * k, 200 * k, 240 * k);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function inkSplat(ctx, x, y, r, seed, col = RED, k = 1) {
+  ctx.save(); ctx.fillStyle = col; ctx.globalAlpha *= k;
+  for (let i = 0; i < 26; i++) { const a = R(seed + i) * 6.28, d = r * (.2 + R(seed + i * 3) * 1.3) * eo(k * 1.4), rr = r * .03 + R(seed + i * 5) * r * .12;
+    ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, rr * (1.2 - .4 * k), 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+// ---- typography ----
+function txtW(font, s, ls = 0) { X.save(); X.font = font; X.letterSpacing = ls + 'px'; const w = X.measureText(s).width; X.restore(); return w; }
+// red rubber stamp with distressed ink; k = slam progress
+function stamp(ctx, s, x, y, size, rot, k, { col = RED, box = true, out = 1, bg } = {}) {
+  if (bg === undefined) bg = col === RED ? 'rgba(236,234,229,.93)' : 'rgba(14,14,14,.82)';
+  if (k <= 0 || out <= 0) return;
+  const font = `${size}px Anton`, w = txtW(font, s, 2), bw = w + size * .5, bh = size * 1.18;
+  const t = A.tmp, tx = t.getContext('2d'); tx.clearRect(0, 0, t.width, t.height);
+  const ox = Math.max(0, (t.width - bw) / 2), oy = (t.height - bh) / 2;
+  tx.save(); if (bg) { tx.fillStyle = bg; tx.fillRect(ox, oy, bw, bh); }
+  tx.fillStyle = col; tx.strokeStyle = col; tx.font = font; tx.letterSpacing = '2px'; tx.textBaseline = 'middle'; tx.textAlign = 'center';
+  if (box) { tx.lineWidth = size * .09; tx.strokeRect(ox + size * .06, oy + size * .06, bw - size * .12, bh - size * .12); }
+  tx.fillText(s, t.width / 2, t.height / 2 + size * .04); tx.restore();
+  tx.globalCompositeOperation = 'destination-out'; tx.globalAlpha = .55; tx.drawImage(A.speck, (s.length * 97) % 300 - 150, 0); tx.globalCompositeOperation = 'source-over'; tx.globalAlpha = 1;
+  const sc = 1 + 1.3 * Math.pow(1 - eo(k), 2), al = cl(k * 3) * out;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc, sc); ctx.globalAlpha *= al;
+  ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+  ctx.drawImage(t, -t.width / 2, -t.height / 2); ctx.restore();
+}
+// black (or paper) strip with Anton text, slides in
+function strip(ctx, s, x, y, size, k, { bg = INK, fg = PAPER, rot = -.02, out = 1, from = 1, ls = 1 } = {}) {
+  if (k <= 0 || out <= 0) return;
+  const font = `${size}px Anton`, w = txtW(font, s, ls), pad = size * .32, e = eo(k);
+  ctx.save(); ctx.translate(x + (1 - e) * 140 * from, y); ctx.rotate(rot); ctx.globalAlpha *= cl(k * 2.5) * out;
+  const rw = (w + pad * 2) * cl(e * 1.25);
+  ctx.fillStyle = bg; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 8;
+  ctx.beginPath(); const x0 = -(w + pad * 2) / 2, hh = size * .72;
+  ctx.moveTo(x0, -hh); for (let i = 0; i <= 10; i++) ctx.lineTo(x0 + rw * i / 10, -hh + (R(i + s.length) - .5) * 6);
+  ctx.lineTo(x0 + rw, hh); for (let i = 10; i >= 0; i--) ctx.lineTo(x0 + rw * i / 10, hh + (R(i * 3 + s.length) - .5) * 6); ctx.closePath(); ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.beginPath(); ctx.rect(x0, -hh - 10, rw, hh * 2 + 20); ctx.clip();
+  ctx.fillStyle = fg; ctx.font = font; ctx.letterSpacing = ls + 'px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(s, 0, size * .04); ctx.restore();
+}
+// typewriter paper label
+function label(ctx, s, x, y, size, k, { rot = .015, out = 1, bg = PAPER, fg = INK } = {}) {
+  if (k <= 0 || out <= 0) return;
+  const n = Math.round(s.length * cl(k * 1.6)), font = `${size}px Elite`, w = txtW(font, s), pad = size * .45;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalAlpha *= cl(k * 4) * out;
+  ctx.fillStyle = bg; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+  ctx.fillRect(-w / 2 - pad, -size * .8, w + pad * 2, size * 1.6);
+  ctx.shadowColor = 'transparent'; ctx.fillStyle = 'rgba(200,196,186,.9)'; ctx.fillRect(-w / 2 - pad * .6, -size * .8 - 8, size * 1.6, 16); // tape
+  ctx.fillStyle = fg; ctx.font = font; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText(s.slice(0, n), -w / 2, size * .06); ctx.restore();
+}
+// big outlined word (Anton / Marker)
+function big(ctx, s, x, y, size, k, { fill = PAPER, stroke = INK, font = 'Anton', rot = 0, out = 1, lw = .1, jit = 0, t = 0 } = {}) {
+  if (k <= 0 || out <= 0) return;
+  const e = back(k);
+  ctx.save(); ctx.translate(x + (jit ? (R(Math.floor(t * 12)) - .5) * jit : 0), y + (jit ? (R(Math.floor(t * 12) + 9) - .5) * jit : 0));
+  ctx.rotate(rot); ctx.scale(e, e); ctx.globalAlpha *= cl(k * 3) * out;
+  ctx.font = `${size}px ${font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.lineWidth = size * lw; ctx.strokeStyle = stroke; ctx.strokeText(s, 0, 0);
+  ctx.shadowColor = 'transparent'; ctx.fillStyle = fill; ctx.fillText(s, 0, 0); ctx.restore();
+}
+// ransom-note words
+function ransom(ctx, words, x, y, size, t0, t, { out = 1 } = {}) {
+  ctx.save(); ctx.globalAlpha *= out; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  words.forEach((w, i) => {
+    const k = cl((t - t0 - i * .16) / .22); if (k <= 0) return;
+    const [s, wx, wy, st] = w, fnt = st === 2 ? 'Elite' : 'Anton', fs = size * (st === 2 ? .9 : 1);
+    ctx.save(); ctx.translate(x + wx, y + wy); ctx.rotate((R(i * 4.1) - .5) * .12); const e = back(k); ctx.scale(e, e);
+    ctx.font = `${fs}px ${fnt}`; const tw = ctx.measureText(s).width;
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = st === 1 ? RED : st === 2 ? PAPER : INK; ctx.fillRect(-tw / 2 - 16, -fs * .62, tw + 32, fs * 1.24);
+    ctx.shadowColor = 'transparent'; ctx.fillStyle = st === 2 ? INK : PAPER; ctx.font = `${fs}px ${fnt}`; ctx.fillText(s, 0, fs * .05); ctx.restore();
+  });
+  ctx.restore();
+}
+const fmt = v => Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const win = (t, a, b, fi = .18, fo = .2) => cl((t - a) / fi) * cl((b - t) / fo);
+
+// torn-edge clip path for wipes. dir: 'up' (reveal from bottom), 'down', 'left'
+function tornPath(ctx, p, dir, seed) {
+  ctx.beginPath(); const N = 28;
+  if (dir === 'left') { const x = W * (1 - p) ; ctx.moveTo(W + 40, -40); for (let i = 0; i <= N; i++) { const yy = -40 + (H + 80) * i / N; ctx.lineTo(x + (R(seed + i) - .5) * 70 + Math.sin(i * .9) * 30, yy); } ctx.lineTo(W + 40, H + 40); }
+  else { const up = dir === 'up', y = up ? H * (1 - p) : H * p; ctx.moveTo(-40, up ? H + 40 : -40);
+    for (let i = 0; i <= N; i++) { const xx = -40 + (W + 80) * i / N; ctx.lineTo(xx, y + (R(seed + i) - .5) * 80 + Math.sin(i * .8) * 26); } ctx.lineTo(W + 40, up ? H + 40 : -40); }
+  ctx.closePath();
+}
+function tornEdge(ctx, p, dir, seed) { // white paper rim along the tear
+  ctx.save(); ctx.lineWidth = 22; ctx.strokeStyle = PAPER; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30;
+  tornPath(ctx, p, dir, seed); ctx.stroke(); ctx.restore();
+}
+
+// ---------- scenes ----------
+// 0/1: F1 — burst through the $25M wall, leap, land in spotlight
+async function scF1(ctx, t) {
+  const rate = 8 / (SS[2] - .02), ct = Math.min(7.95, t * rate), fr = await clipAt('F1', ct);
+  const z = 1.02 + .05 * sm(0, 7.7, t) + .035 * Math.exp(-Math.max(0, t - S.rad) * 6) * (t > S.rad ? 1 : 0);
+  const sh = t > S.rad && t < S.rad + .35 ? (R(Math.floor(t * 60)) - .5) * 22 * (1 - (t - S.rad) / .35) : 0;
+  cover(ctx, fr.a, { z, dx: sh, dy: sh * .6, r: -.012 + .02 * sm(2, 6, t) });
+}
+// 2: S2_A — the REJECTED row (him too)
+function scS2A(ctx, t) {
+  const lt = t - SS[2], k = sm(0, SS[3] - SS[2] + .4, t);
+  const sh = t > S.radet2 && t < S.radet2 + .3 ? (R(Math.floor(t * 60)) - .5) * 16 : 0;
+  cover(ctx, A.s2a, { z: 1.22 - .08 * k, fx: .34 + .36 * eio(k), fy: .5, r: -.035 + .03 * k, dx: sh, dy: sh });
+  papers(ctx, t, 40, 7, { dir: 1, speed: .6, big: 2.4, alpha: .9, blur: 6 });
+}
+// 3: 1962 press
+function scPress(ctx, t) {
+  const lt = t - SS[3], k1 = sm(SS[3] - .3, S.oxirgi, t), k2 = eio((t - S.oxirgi + .2) / 1.4);
+  const fx = lerp(lerp(.5, .58, k1), .73, k2), fy = lerp(lerp(.56, .5, k1), .785, k2), z = lerp(lerp(1.08, 1.22, k1), 2.05, k2);
+  cover(ctx, A.s3, { z, fx, fy, r: lerp(.035, -.02, k1) * (1 - k2) });
+  // flying fresh sheets in foreground
+  papers(ctx, t, 70, 10, { dir: -1, speed: .9, big: 2.2, alpha: .85, blur: 5 });
+  // light beam flicker
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .06 + .04 * Math.sin(t * 23);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+// 4: the 12c magazine in a case -> auction flashes
+function scCase(ctx, t) {
+  const k = sm(SS[4] - .2, SS[5], t);
+  cover(ctx, A.s4, { z: lerp(1.07, 1.24, k), fx: lerp(.47, .53, k), fy: lerp(.55, .47, k), r: lerp(.03, -.025, eio(k)) });
+  // camera flashes once the auction starts
+  if (t > S.y2021 + .2) for (let i = 0; i < 9; i++) {
+    const ft = S.y2021 + .35 + i * .42 + R(i) * .25, d = t - ft; if (d < 0 || d > .5) continue;
+    const a = Math.exp(-d * 9), x = W * (.1 + .8 * R(i + 3)), y = H * (.12 + .3 * R(i + 7));
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    const g = ctx.createRadialGradient(x, y, 0, x, y, 520); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(.25, `rgba(255,255,255,${a * .35})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = a * .25; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+  if (t > S.mln) papers(ctx, t, 90, 14, { dir: -1, speed: .5, big: .7, alpha: .9 }); // confetti
+  const tg = ctx.createLinearGradient(0, 0, 0, 820); tg.addColorStop(0, 'rgba(0,0,0,.75)'); tg.addColorStop(.3, 'rgba(0,0,0,.7)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 820);
+}
+// 5: wall climb — vertigo parallax + 40% fill
+function scWall(ctx, t) {
+  const k = sm(SS[5] - .1, SS[6] + .2, t), sway = Math.sin(t * 1.7) * .012;
+  const fx = .56, fy = .47, zb = 1.23 - .09 * eio(k), zh = 1.23 + .06 * eio(k);
+  const dy = lerp(-30, 40, k), dx = Math.sin(t * .9) * 14;
+  cover(ctx, A.s5blur, { z: zb, fx, fy, r: sway, dx, dy });
+  papers(ctx, t, 120, 6, { dir: -1, speed: .4, big: .6, alpha: .6, blur: 2 });
+  cover(ctx, A.s5hero, { z: zh, fx, fy, r: sway, dx, dy });
+  // 40% of the body in sticky red mesh, filling up from the feet
+  const fk = eio((t - S.q40 + .5) / 1.1);
+  if (fk > 0) {
+    const hf = A.heroFill, hx = hf.getContext('2d'), hw = hf.width, hh = hf.height;
+    hx.clearRect(0, 0, hw, hh); hx.drawImage(A.s5hero, 0, 0);
+    hx.globalCompositeOperation = 'source-atop';
+    const ytop = (A.heroY1 - (A.heroY1 - A.heroY0) * .4 * fk) * hh;
+    hx.fillStyle = 'rgba(227,38,28,.72)'; hx.fillRect(0, ytop, hw, hh - ytop);
+    hx.save(); hx.beginPath(); hx.rect(0, ytop, hw, hh - ytop); hx.clip();
+    hx.strokeStyle = 'rgba(255,236,230,.85)'; hx.lineWidth = 5; hx.beginPath();
+    for (let x = -hh; x < hw; x += 46) { hx.moveTo(x, hh); hx.lineTo(x + hh, 0); hx.moveTo(x + hh, hh); hx.lineTo(x, 0); }
+    hx.stroke(); hx.restore();
+    hx.globalCompositeOperation = 'source-over';
+    // level line
+    cover(ctx, hf, { z: zh, fx, fy, r: sway, dx, dy, a: .95 });
+    const sH = Math.max(W / hw, H / hh) * zh, ly = H / 2 + dy + (ytop / hh - fy) * hh * sH;
+    ctx.save(); ctx.strokeStyle = RED; ctx.lineWidth = 6; ctx.setLineDash([26, 14]); ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); ctx.restore();
+  }
+  papers(ctx, t, 150, 5, { dir: -1, speed: .5, big: 2.6, alpha: .8, blur: 9 });
+}
+// 6: run — 12 fps (on twos, onion skin) then smooth 24
+async function scRun(ctx, t) {
+  const lt = t - SS[6], rate = 6.9 / (SS[7] - SS[6] + .1), off = 1.0, sm24 = t >= S.smooth;
+  const tq = sm24 ? lt : Math.floor(lt * 12) / 12;
+  const ct = off + tq * rate, fr = await clipAt('F2', ct);
+  const z = 1.03 + .05 * sm(SS[6], SS[7], t);
+  if (!sm24) {
+    const jx = (R(Math.floor(lt * 12)) - .5) * 10, jy = (R(Math.floor(lt * 12) + 5) - .5) * 10;
+    const prev = await clipAt('F2', off + Math.max(0, tq - 1 / 12) * rate);
+    cover(ctx, fr.a, { z, dx: jx, dy: jy });
+    ctx.save(); ctx.globalAlpha = .28; ctx.globalCompositeOperation = 'multiply'; cover(ctx, prev.a, { z, dx: jx - 26, dy: jy }); ctx.restore();
+    ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'rgba(128,128,128,.35)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+  } else {
+    cover(ctx, fr.a, { z }); ctx.save(); ctx.globalAlpha = fr.f; cover(ctx, fr.b, { z }); ctx.restore();
+  }
+  // film strip HUD (left edge)
+  const sx = 0, sw = 104; ctx.save(); ctx.fillStyle = 'rgba(8,8,8,.92)'; ctx.fillRect(sx, 0, sw, H);
+  const mv = sm24 ? lt * 420 : Math.floor(lt * 12) * 35, fps = sm24 ? 24 : 12;
+  ctx.fillStyle = PAPER; ctx.font = '30px Elite'; ctx.textAlign = 'center';
+  for (let i = -2; i < 26; i++) { const y = ((i * 80 - mv) % (80 * 26) + 80 * 26) % (80 * 26) - 80;
+    ctx.fillStyle = 'rgba(236,234,229,.9)'; ctx.fillRect(sx + 14, y, 22, 34); ctx.fillRect(sx + 68, y, 22, 34);
+    ctx.fillStyle = sm24 ? RED : PAPER; ctx.fillText(String(((i + 1200) % fps) + 1), sx + 52, y + 58); }
+  ctx.restore();
+}
+// 7: 2.8 billion — night newsprint city, money storm, crane up
+function scMoney(ctx, t) {
+  const lt = t - SS[7], k = sm(SS[7] - .2, SS[8], t);
+  ctx.fillStyle = '#151515'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = .22; cover(ctx, A.news, { z: 1.15 + .1 * k, dy: lerp(0, 120, k) }); ctx.restore();
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(10,10,10,.85)'); g.addColorStop(.6, 'rgba(10,10,10,.35)'); g.addColorStop(1, 'rgba(10,10,10,.9)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // moon spot
+  const mg = ctx.createRadialGradient(780, 560, 0, 780, 560, 380); mg.addColorStop(0, 'rgba(236,234,229,.35)'); mg.addColorStop(1, 'rgba(236,234,229,0)'); ctx.fillStyle = mg; ctx.fillRect(0, 0, W, H);
+  const sw = 1700, shh = sw * A.night.height / A.night.width, sy = lerp(980, 1260, eio(k));
+  ctx.drawImage(A.night, W / 2 - sw / 2 + lerp(30, -30, k), sy, sw, shh);
+  ctx.fillStyle = '#0d0d0d'; ctx.fillRect(0, sy + shh - 4, W, H);
+  // banknote storm (far -> near)
+  for (let i = 0; i < 46; i++) {
+    const depth = .35 + R(i * 3.3) * 1.25, sp = (.22 + .25 * R(i)) * depth, ph = (lt * sp + R(i + 11)) % 1.3;
+    const x = R(i * 5.7) * (W + 300) - 150 + Math.sin(lt * 1.5 + i) * 70 * depth, y = H + 200 - ph * (H + 500);
+    const sc = .55 * depth, spin = Math.cos(lt * (2 + R(i) * 3) + i);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(lt * (R(i + 2) - .5) * 3 + i); ctx.scale(sc, sc * (.2 + .8 * Math.abs(spin)));
+    if (depth > 1.45) ctx.drawImage(A.billB[1], -160, -90); else if (depth > 1.25) ctx.drawImage(A.billB[0], -160, -90);
+    else ctx.drawImage(depth < .6 ? A.billD : A.bill, -130, -58); ctx.restore();
+  }
+}
+// 8: F3 — turn to camera, squint, dive back into the wall (loops to frame 1)
+async function scF3(ctx, t) {
+  const lt = t - SS[8], off = 1.4, rate = (8 - off - .05) / (TOT - SS[8]), ct = off + lt * rate, fr = await clipAt('F3', ct);
+  cover(ctx, fr.a, { z: 1.02 + .03 * sm(SS[8], TOT, t) });
+  const lk = sm(TOT - .32, TOT, t); // seam: last beats melt into the first frame
+  if (lk > 0) { ctx.save(); ctx.globalAlpha = lk; cover(ctx, A.f1first, {}); ctx.restore(); }
+}
+const SCN = [scF1, scF1, scS2A, scPress, scCase, scWall, scRun, scMoney, scF3];
+// transitions at scene starts: [type, dur]
+const TR = { 2: ['up', .38], 3: ['whip', .3], 4: ['flash', .3], 5: ['down', .36], 6: ['left', .34], 7: ['zoom', .32], 8: ['up', .36] };
+
+async function drawScene(i, ctx, t) { await SCN[i](ctx, t); }
+
+// ---------- text layer ----------
+function texts(ctx, t) {
+  // brand tag
+  label(ctx, 'MAMUROVLAB', 900, 262, 26, 1, { rot: .03, out: t < TOT - .3 ? 1 : 0 });
+  // S1: hook number from the very first frame
+  const o1 = cl((SS[1] - .1 - t) / .2);
+  stamp(ctx, '25 000 000 $', 540, 470, 150, -.05, cl((t + .12) / .3), { out: o1 });
+  label(ctx, '1998-YIL', 250, 330, 40, cl((t - .35) / .5), { rot: -.04, out: o1 });
+  strip(ctx, 'DEYARLI BARCHA MARVEL QAHRAMONLARI', 540, 640, 50, cl((t - S.marvel) / .35), { out: o1 });
+  // S2
+  const o2 = cl((SS[2] - .05 - t) / .2);
+  stamp(ctx, 'RAD ETILDI', 540, 380, 132, .07, cl((t - S.rad) / .22), { out: o2 });
+  strip(ctx, 'FAQAT BITTASI KERAK EDI', 540, 540, 58, cl((t - S.bittasi) / .35), { out: o2, rot: .015, from: -1 });
+  big(ctx, 'SPIDER-MAN', 540, 1440, 150, cl((t - S.spider + .05) / .3), { font: 'Marker', fill: RED, stroke: PAPER, rot: -.06, lw: .07, out: o2 });
+  // S3a
+  const o3 = cl((SS[3] - t) / .15);
+  strip(ctx, "QIZIG'I — U HAM RAD ETILGAN", 540, 360, 60, cl((t - S.u) / .35), { out: o3 });
+  // S3b: 1962
+  const o4 = cl((S.oxirgi - .1 - t) / .25), o5 = cl((SS[4] - t) / .15);
+  big(ctx, '1962', 540, 430, 230, cl((t - S.y1962 - .05) / .35), { fill: PAPER, stroke: INK, out: o4, rot: -.03 });
+  label(ctx, 'NOSHIR AYTGAN:', 540, 590, 40, cl((t - S.quote + .9) / .5), { out: o4 });
+  ransom(ctx, [["ODAMLAR", -250, 0, 0], ["O'RGIMCHAKNI", 170, 6, 1], ["YOMON", -170, 132, 2], ["KO'RADI", 175, 128, 0]], 540, 740, 92, S.quote, t, { out: o4 });
+  strip(ctx, 'YOPILAYOTGAN JURNAL', 540, 380, 62, cl((t - S.oxirgi) / .35), { out: o5 });
+  stamp(ctx, 'OXIRGI SON', 540, 540, 110, -.06, cl((t - S.oxirgi - .45) / .22), { out: o5 });
+  // S4: 12c -> 3 600 000 $
+  const o6 = cl((SS[5] - .05 - t) / .2), ck = cl((t - (S.mln - 1.1)) / 1.5);
+  if (t < S.mln - 1.1) big(ctx, '12¢', 540, 470, 280, cl((t - S.c12 + .2) / .3), { fill: PAPER, stroke: RED, lw: .06, out: o6 });
+  label(ctx, '1962-YIL NARXI', 540, 650, 40, cl((t - S.c12) / .5), { out: o6 * cl((S.mln - 1.1 - t) / .2) });
+  label(ctx, '2021 · AUKSION', 540, 300, 40, cl((t - S.y2021) / .5), { rot: -.02, out: o6 });
+  if (ck > 0) {
+    const v = .12 * Math.exp(Math.log(3600000 / .12) * eio(ck)), s = v < 1 ? Math.round(v * 100) + '¢' : fmt(v) + ' $';
+    if (ck < 1) big(ctx, s, 540, 470, 150, 1, { fill: PAPER, stroke: INK, out: o6 });
+    else stamp(ctx, '3 600 000 $', 540, 470, 140, -.04, cl((t - S.mln - .4) / .22), { out: o6 });
+  }
+  stamp(ctx, 'REKORD', 760, 640, 70, .12, cl((t - S.mln - .8) / .2), { out: o6 });
+  // S5: 40%
+  const o7 = cl((SS[6] - .05 - t) / .2);
+  label(ctx, 'KEMBRIJ UNIVERSITETI · 2016', 540, 1330, 36, cl((t - S.kem) / .6), { out: o7 });
+  const pk = cl((t - S.q40 + .5) / 1.1);
+  if (pk > 0) big(ctx, Math.round(40 * eio(pk)) + '%', 290, 660, 250, cl(pk * 3), { fill: RED, stroke: PAPER, lw: .05, out: o7, rot: -.05 });
+  strip(ctx, 'TANANGIZNING 40% — YOPISHQOQ KAFT', 540, 1430, 50, cl((t - S.q40 - .2) / .35), { out: o7 });
+  label(ctx, "OYOQ KIYIM — 145-O'LCHAM", 540, 1535, 34, cl((t - S.q40 - 1.1) / .5), { out: o7, rot: -.015 });
+  // S6: 12 -> 24 fps
+  const o8 = cl((SS[7] - .05 - t) / .2);
+  label(ctx, 'MULTFILMDA MAYLS', 590, 330, 38, cl((t - SS[6] - .25) / .5), { out: o8 });
+  big(ctx, '12 KADR/SEK', 590, 520, 120, cl((t - S.k12 + .1) / .25), { fill: PAPER, stroke: INK, out: o8 * cl((S.smooth - t) / .1), jit: 14, t });
+  big(ctx, '24 KADR/SEK', 590, 520, 120, cl((t - S.smooth) / .3), { fill: RED, stroke: PAPER, lw: .06, out: o8 });
+  strip(ctx, 'QAHRAMON BO\'LGAN SARI — SILLIQROQ', 590, 670, 44, cl((t - S.k24 + .3) / .35), { out: o8 });
+  // S7: 2.8 billion
+  const o9 = cl((SS[8] - .05 - t) / .2), mk2 = cl((t - SS[7] - .35) / (S.mlrd + .3 - SS[7] - .35));
+  strip(ctx, 'SONY RAD ETGAN QAHRAMONLAR', 540, 360, 60, cl((t - SS[7] - .1) / .35), { out: o9 });
+  if (mk2 > 0 && mk2 < 1) big(ctx, fmt(2.8e9 * eio(mk2)) + ' $', 540, 600, 112, 1, { fill: PAPER, stroke: INK, out: o9 });
+  stamp(ctx, '2 800 000 000 $', 540, 600, 108, -.04, cl((t - S.mlrd - .3) / .22), { out: o9 });
+  label(ctx, 'BITTA FILM — «AVENGERS: ENDGAME»', 540, 760, 34, cl((t - S.mlrd + .2) / .6), { out: o9 });
+  strip(ctx, '25 MLN $ → 2,8 MLRD $', 540, 1430, 64, cl((t - S.mlrd - .9) / .35), { bg: RED, out: o9 });
+  // S8: question, tags, answer
+  const qo = cl((S.ans - .1 - t) / .2), eo8 = cl((TOT - .12 - t) / .2);
+  strip(ctx, 'SIZ ROZI', 540, 330, 96, cl((t - SS[8] - .05) / .3), { out: qo, rot: -.025 });
+  strip(ctx, "BO'LARMIDINGIZ?", 540, 470, 96, cl((t - SS[8] - .2) / .3), { out: qo, rot: .015, from: -1 });
+  stamp(ctx, 'HA', 215, 1180, 120, -.14, cl((t - S.ha) / .2), { col: PAPER, out: eo8 });
+  stamp(ctx, "YO'Q", 865, 1180, 120, .12, cl((t - S.ha - .35) / .2), { col: PAPER, out: eo8 });
+  stamp(ctx, '112 BAROBAR', 540, 430, 140, -.05, cl((t - S.ans) / .22), { out: eo8 });
+  label(ctx, '2,8 MLRD $ ÷ 25 MLN $', 540, 600, 40, cl((t - S.ans - .3) / .5), { out: eo8 });
+  strip(ctx, "MARVEL MUXLISIGA YUBORING", 540, 1450, 54, cl((t - S.ans - .6) / .35), { bg: RED, out: eo8 });
+  label(ctx, 'IZOHGA: HA YOKI YO\'Q', 540, 1550, 34, cl((t - S.ha - .5) / .5), { out: eo8 });
+}
+
+// ---------- frame ----------
+window.render = async function (t) {
+  await ready; USED = new Set();
+  let i = SS.length - 1; while (i > 0 && t < SS[i]) i--;
+  const tr = TR[i], X1 = X;
+  X1.setTransform(1, 0, 0, 1, 0, 0); X1.globalAlpha = 1; X1.filter = 'none'; X1.fillStyle = '#111'; X1.fillRect(0, 0, W, H);
+  if (tr && t < SS[i] + tr[1]) {
+    const p = eio((t - SS[i]) / tr[1]), [type] = tr, b2 = A.buf2, c2 = b2.getContext('2d');
+    c2.setTransform(1, 0, 0, 1, 0, 0); c2.globalAlpha = 1; c2.fillStyle = '#111'; c2.fillRect(0, 0, W, H);
+    await drawScene(i, c2, t);
+    if (type === 'whip' || type === 'zoom') {
+      const b3 = A.buf3, c3 = b3.getContext('2d'); c3.fillStyle = '#111'; c3.fillRect(0, 0, W, H); await drawScene(i - 1, c3, t);
+      if (type === 'whip') {
+        const v = Math.sin(p * Math.PI) * 150;
+        mblur(X1, A.buf1, (c, dx) => { c.drawImage(b3, -p * W + dx, 0); c.drawImage(b2, W - p * W + dx, 0); }, v, 0, 9);
+      } else {
+        const zz = 1 + p * 1.6, v = Math.sin(p * Math.PI);
+        X1.save(); X1.translate(W / 2, H * .45); X1.scale(zz, zz); X1.drawImage(b3, -W / 2, -H * .45); X1.restore();
+        X1.save(); X1.globalAlpha = sm(.25, .85, p); X1.translate(W / 2, H * .45); const z2 = 1.25 - .25 * p; X1.scale(z2, z2); X1.drawImage(b2, -W / 2, -H * .45); X1.restore();
+        X1.save(); X1.globalCompositeOperation = 'screen'; X1.globalAlpha = v * .35; X1.fillStyle = '#fff'; X1.fillRect(0, 0, W, H); X1.restore();
+      }
+    } else if (type === 'flash') {
+      const c3 = A.buf3.getContext('2d'); c3.fillStyle = '#111'; c3.fillRect(0, 0, W, H); await drawScene(i - 1, c3, t);
+      X1.drawImage(p < .5 ? A.buf3 : b2, 0, 0);
+      X1.save(); X1.globalAlpha = Math.sin(p * Math.PI); X1.fillStyle = '#fff'; X1.fillRect(0, 0, W, H); X1.restore();
+    } else { // torn paper wipe
+      await drawScene(i - 1, X1, t);
+      X1.save(); tornPath(X1, p * 1.15, type, i * 13); X1.clip(); X1.drawImage(b2, 0, 0); X1.restore();
+      tornEdge(X1, p * 1.15, type, i * 13);
+    }
+  } else await drawScene(i, X1, t);
+  // text
+  texts(X1, t);
+  // grain + vignette
+  X1.save(); X1.globalCompositeOperation = 'overlay'; X1.globalAlpha = .13; X1.drawImage(A.grain[Math.floor(t * 24) % 4], 0, 0, W, H); X1.restore();
+  const vg = X1.createRadialGradient(W / 2, H * .48, H * .3, W / 2, H * .5, H * .78); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)');
+  X1.fillStyle = vg; X1.fillRect(0, 0, W, H);
+  prune(USED);
+};
+</script>
+</body></html>

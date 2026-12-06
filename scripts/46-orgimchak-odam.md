@@ -439,3 +439,14 @@ Sony'ga deyarli BARCHA Marvel qahramonlarini 25 million dollarga taklif qilishga
 - **F2** (S5→S6): первый кадр S5_A → последний S6_B. Первую половину прыжка делаю рывками (12 к/с), дальше плавно.
 - **F3** (S7→S8): Ingredients hero + world sheet. Сидит на заголовке, поворачивается к камере, выпрыгивает вверх — это стык петли.
 - S3 (станок) и S4 (журнал) — 2.5D-анимация стоп-кадров: слои, камера, частицы, вспышки. Героя в этих сценах нет, живое видео не нужно.
+
+---
+
+## Сборка (06.12)
+- Озвучка: Gemini TTS Fenrir, паузы ужаты, atempo 1.2 → 37,6 с; ролик 40,75 с (ответ «112 BAROBAR» в последние 2,7 с, петля в первый кадр).
+- Видео: F1 (хук + отказ), F2 (бег, первая половина 12 к/с с onion skin, потом плавно 24), F3 (вопрос, прищур, нырок в стену → петля). S2_A, S3 (станок, мастхеды «New York Times» закрыты наклейками THE CITY WIRE), S4 (журнал в боксе + вспышки), S5 (стена: герой вырезан rembg, фон inpaint + DOF, вертиго-параллакс, заливка 40 %), S7 (ночной газетный город, буря купюр, счётчик 2,8 млрд) — 2.5D из стоп-кадров.
+- Звук: свой синтез — lo-fi boom-bap 90 BPM (Dm–Bb–F–C), винил; в 1962 полутемп и «старый» фильтр; SFX штампы, бумага, станок, касса, вспышки, проектор 12→24, скретчи, райзеры. −14 LUFS.
+- Обложка: S1_A + «25 MLN $ / RAD ETILDI! / NEGA?».
+
+## Подпись (финал)
+1998-yil: Sony'ga deyarli BARCHA Marvel qahramonlarini 25 million dollarga taklif qilishgan 🤯 Ular rad etdi va faqat bittasini oldi — Spider-Man 🕸️ Keyin o'sha rad etilgan qahramonlar bitta filmda 2,8 milliard dollar yig'di. Siz Sony o'rnida rozi bo'larmidingiz? HA yoki YO'Q — izohga bitta so'z 👇 Marvel muxlisi do'stingizga yuboring! #spiderman #marvel #mamurovlab
