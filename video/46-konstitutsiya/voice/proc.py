@@ -1,12 +1,13 @@
 # raw0.wav -> v0.wav: паузы ужаты до PMAX, atempo TEMPO, 48 kHz mono. Печатает паузы в итоговом времени.
 import subprocess, re, wave, numpy as np, os, sys
 here = os.path.dirname(os.path.abspath(__file__)); PMAX, TEMPO = 0.24, float(os.environ.get('TEMPO', 1.25))
-raw = os.path.join(here, 'raw0.wav')
+raw = os.path.join(here, 'raw0.wav'); START = float(os.environ.get('START', 0))  # отрезать начало raw (TTS прочитал служебный STYLE)
 log = subprocess.run(['ffmpeg', '-i', raw, '-af', 'silencedetect=noise=-38dB:d=0.18', '-f', 'null', '-'], capture_output=True, text=True).stderr
 st = [float(x) for x in re.findall(r'silence_start: ([\d.]+)', log)]; en = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', log)]
 w = wave.open(raw); sr = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), np.int16)
-out = []; pos = 0.0; marks = []; cur = 0.0
+out = []; pos = START; marks = []; cur = 0.0
 for s, e in zip(st, en):
+    if e <= START: continue
     seg = a[int(pos * sr):int(s * sr)]; out.append(seg); cur += len(seg) / sr
     keep = min(e - s, PMAX) if pos > 0 or s > 0.05 else 0.03
     if e >= len(a) / sr - 0.01: keep = 0.05

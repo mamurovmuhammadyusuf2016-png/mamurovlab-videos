@@ -41,6 +41,7 @@
 ## Озвучка
 - Gemini TTS: модель `gemini-3.8-flash-tts`, голос задаётся в `speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName`.
 - API-ключ НЕ хранить в репозитории. Брать из переменной окружения `GEMINI_API_KEY`.
+- НЕ передавать STYLE в `video/tts.py` для `gemini-3.8-flash-tts`: модель зачитала инструкцию вслух (07.12, ролик 46). После TTS всегда проверять речь Whisper'ом (`faster-whisper` small, `word_timestamps=True`, язык uz) — он же даёт время слов для таймлайна; Gemini-распознавание «подгоняет» под сценарий и такое не ловит.
 - Числа в тексте для озвучки писать словами (ikki ming dollar), чтобы произношение было правильным.
 - Бесплатный лимит Gemini TTS — 10 запросов в день на модель и ~3 в минуту (между запросами ждать ~22 с). Если `gemini-3.8-flash-tts` отвечает 429 «PerDay», переключаться на `M=gemini-3.8-flash-lite-tts` (или `gemini-3.1-flash-tts-preview`) и переозвучивать все строки одной моделью. 3.1 отдаёт сырой PCM — `video/tts.py` сам оборачивает его в WAV.
 

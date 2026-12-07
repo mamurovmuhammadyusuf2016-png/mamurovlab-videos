@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script src="cues.js"></script>
+</head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+// 46-konstitutsiya: стикер-коллаж. Canvas-движок: камера с параллаксом (фон/персонаж с опорой у ног),
+// стикер-переходы (slap/whip/peel/zoom), кинетические стикер-надписи, частицы с DOF, motion blur субкадрами.
+const W = 1080, H = 1920, CU = window.CUES, c = CU.c, ST = CU.starts, TOT = CU.total;
+const cv = document.getElementById('cv'), X = cv.getContext('2d');
+const FONT = '"Inter Display", Inter, sans-serif';
+const BLUE = '#1f4fe0', GREEN = '#0f8a3c', GOLD = '#ffb800', RED = '#e0262b', INK = '#0b0b0b';
+
+// ---------- math ----------
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => (t = clamp(t), t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const eout = t => 1 - Math.pow(1 - clamp(t), 3);
+const ein = t => Math.pow(clamp(t), 3);
+const eback = t => { t = clamp(t); const k = 1.9; return 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2); };
+function spring(dt, f = 2.6, z = .38) { if (dt <= 0) return 0; const w = 2 * Math.PI * f, wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * dt) * (Math.cos(wd * dt) + z * w / wd * Math.sin(wd * dt)); }
+const nz = (t, s) => Math.sin(t * 1.31 + s) * .6 + Math.sin(t * 2.73 + s * 2.1) * .3 + Math.sin(t * 4.1 + s * 3.7) * .1;
+
+// ---------- assets ----------
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(src); i.src = src; });
+function blurred(img, px) { const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'); g.filter = `blur(${px}px)`; g.drawImage(img, -px, -px, W + 2 * px, H + 2 * px); return o; }
+const A = {};
+const ANCH = { 1: [541, 1843], 2: [554, 1643], 3: [500, 1804], 5: [450, 1828], 7: [561, 1848], 8: [524, 1919], 9: [518, 1919] };
+async function loadAll() {
+  for (const n of [1, 2, 3, 5, 7, 8, 9]) {
+    const [bg, fg] = await Promise.all([loadImg(`build/layers/${n}_bg.jpg`), loadImg(`build/layers/${n}_fg.png`)]);
+    A[n] = { bg, fg, bgB: blurred(bg, 7) };
+  }
+  for (const n of [4, 6]) { const full = await loadImg(`build/layers/${n}_full.jpg`); A[n] = { full, fullB: blurred(full, 7) }; }
+  await document.fonts.load(`900 100px "Inter Display"`); await document.fonts.load(`800 100px "Inter Display"`);
+  // спрайты блёсток
+  A.spr = [mkSpark(GOLD, 0), mkSpark(BLUE, 0), mkSpark('#ffffff', 10), mkSpark(GOLD, 14)];
+}
+const FR = { f1: new Map(), f2: new Map() };
+const FCOUNT = { f1: 111, f2: 106 };
+async function ensureFrame(d, i) { i = Math.max(1, Math.min(FCOUNT[d], i)); const m = FR[d]; if (m.has(i)) return; m.set(i, await loadImg(`build/${d}/${String(i).padStart(3, '0')}.jpg`)); if (m.size > 40) m.delete(m.keys().next().value); }
+const fidx = (d, lt, off) => Math.max(1, Math.min(FCOUNT[d], 1 + Math.floor((lt + off) * 24)));
+const READY = loadAll();
+
+// ---------- stickers ----------
+function mkSpark(col, blur) {
+  const o = document.createElement('canvas'); o.width = o.height = 200; const g = o.getContext('2d');
+  if (blur) g.filter = `blur(${blur}px)`;
+  g.translate(100, 100);
+  const star = (r, k) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * k : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); };
+  // четырёхлучевая звезда с вогнутыми сторонами
+  const four = r => { g.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); const b = a + Math.PI / 4; g.quadraticCurveTo(Math.cos(b) * r * .12, Math.sin(b) * r * .12, Math.cos(a + Math.PI / 2) * r, Math.sin(a + Math.PI / 2) * r); } g.closePath(); };
+  g.lineJoin = 'round';
+  four(58); g.lineWidth = 16; g.strokeStyle = '#fff'; g.stroke(); g.lineWidth = 5; g.strokeStyle = INK; four(66); g.stroke();
+  four(58); g.fillStyle = col; g.fill();
+  return o;
+}
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// надпись-стикер: белая плашка, чёрный контур, тень
+function label(g, txt, x, y, o = {}) {
+  const sz = o.size || 64, s = o.s ?? 1; if (s <= .001) return;
+  g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(s, s); g.globalAlpha *= o.a ?? 1;
+  g.font = `${o.w || 900} ${sz}px ${FONT}`; const tw = g.measureText(txt).width, pw = sz * .42, ph = sz * .3;
+  const bw = tw + pw * 2, bh = sz + ph * 2;
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 22; g.shadowOffsetY = 12;
+  rrect(g, -bw / 2 - 10, -bh / 2 - 10, bw + 20, bh + 20, bh * .32 + 10); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+  rrect(g, -bw / 2, -bh / 2, bw, bh, bh * .32); g.fillStyle = o.bg || '#fff'; g.fill(); g.lineWidth = sz * .09; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = o.col || INK; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, sz * .04);
+  g.restore();
+}
+// крупный текст: заливка + белый «вырезной» контур + чёрная окантовка
+function big(g, txt, x, y, o = {}) {
+  const sz = o.size || 200, s = o.s ?? 1; if (s <= .001) return;
+  g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(s, s); g.globalAlpha *= o.a ?? 1;
+  g.font = `900 ${sz}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 26; g.shadowOffsetY = 14;
+  g.lineWidth = sz * .3; g.strokeStyle = INK; g.strokeText(txt, 0, 0); g.shadowColor = 'transparent';
+  g.lineWidth = sz * .22; g.strokeStyle = '#fff'; g.strokeText(txt, 0, 0);
+  g.lineWidth = sz * .07; g.strokeStyle = INK; g.strokeText(txt, 0, 0);
+  g.fillStyle = o.col || BLUE; g.fillText(txt, 0, 0);
+  g.restore();
+}
+// штамп: рамка + текст цветом, лёгкая «краска»
+function stamp(g, txt, x, y, o = {}) {
+  const sz = o.size || 90, s = o.s ?? 1; if (s <= .001) return;
+  g.save(); g.translate(x, y); g.rotate(o.rot ?? -.12); g.scale(s, s); g.globalAlpha *= o.a ?? 1;
+  g.font = `900 ${sz}px ${FONT}`; const tw = g.measureText(txt).width, bw = tw + sz * .9, bh = sz * 1.55, col = o.col || RED;
+  g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 20; g.shadowOffsetY = 10;
+  rrect(g, -bw / 2 - 14, -bh / 2 - 14, bw + 28, bh + 28, 26); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+  rrect(g, -bw / 2, -bh / 2, bw, bh, 16); g.lineWidth = sz * .12; g.strokeStyle = col; g.stroke();
+  rrect(g, -bw / 2 + sz * .16, -bh / 2 + sz * .16, bw - sz * .32, bh - sz * .32, 10); g.lineWidth = sz * .035; g.stroke();
+  g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 0, sz * .05);
+  g.restore();
+}
+function badge(g, n, x, y, o = {}) {
+  const s = o.s ?? 1, r = o.r || 92; if (s <= .001) return;
+  g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(s, s);
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 24; g.shadowOffsetY = 12;
+  g.beginPath(); g.arc(0, 0, r + 16, 0, 7); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+  g.beginPath(); g.arc(0, 0, r + 16, 0, 7); g.lineWidth = 6; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = o.col || BLUE; g.fill(); g.lineWidth = 7; g.stroke();
+  g.font = `900 ${r * 1.25}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(String(n), 0, r * .06);
+  g.restore();
+}
+function arrow(g, x0, y0, x1, y1, p, o = {}) { // нарисованная стрелка-стикер, p — прогресс прорисовки
+  if (p <= 0) return; const mx = (x0 + x1) / 2 + (o.bend || 120), my = (y0 + y1) / 2;
+  const pts = []; for (let i = 0; i <= 40 * p; i++) { const t = i / 40; pts.push([(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * my + t * t * y1]); }
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [w, col] of [[34, INK], [24, '#fff'], [11, o.col || BLUE]]) { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.lineWidth = w; g.strokeStyle = col; g.stroke(); }
+  if (p >= 1) { const [ax, ay] = pts.at(-1), [bx, by] = pts.at(-4), a = Math.atan2(ay - by, ax - bx);
+    for (const [w, col] of [[34, INK], [24, '#fff'], [11, o.col || BLUE]]) { g.beginPath(); g.moveTo(ax + Math.cos(a + 2.5) * 52, ay + Math.sin(a + 2.5) * 52); g.lineTo(ax, ay); g.lineTo(ax + Math.cos(a - 2.5) * 52, ay + Math.sin(a - 2.5) * 52); g.lineWidth = w; g.strokeStyle = col; g.stroke(); } }
+  g.restore();
+}
+// появление/уход стикера: pop со свингом, уход — сжатие
+function inout(t, t0, t1 = 1e9, rot0 = .25) {
+  const s = spring(t - t0, 2.4, .36) * (1 - ein((t - t1) / .18));
+  return { s: Math.max(0, s), rot: rot0 * (1 - clamp(spring(t - t0, 1.6, .5))) };
+}
+
+// ---------- plates & camera ----------
+// cam: s (масштаб), x/y (сдвиг), r (поворот), par (доп. масштаб переднего плана относительно фона), dof (размытие фона 0..1)
+function camT(g, cam, k = 1) { g.translate(W / 2 + cam.x * k, H / 2 + cam.y * k); g.rotate(cam.r * k); g.scale(cam.s, cam.s); g.translate(-W / 2, -H / 2); }
+function plate(g, n, cam) {
+  const a = A[n];
+  if (a.full) { g.save(); camT(g, cam); g.drawImage(a.full, 0, 0); if (cam.dof) { g.globalAlpha = cam.dof; g.drawImage(a.fullB, 0, 0); } g.restore(); return; }
+  const [ax, ay] = ANCH[n];
+  // экранная точка опоры (ноги) под основной камерой
+  const cx = W / 2 + cam.x + (ax - W / 2) * cam.s * Math.cos(cam.r) - (ay - H / 2) * cam.s * Math.sin(cam.r);
+  const cy = H / 2 + cam.y + (ax - W / 2) * cam.s * Math.sin(cam.r) + (ay - H / 2) * cam.s * Math.cos(cam.r);
+  const sb = cam.s / (1 + cam.par), sf = cam.s;
+  g.save(); g.translate(cx, cy); g.rotate(cam.r * .7); g.scale(sb, sb); g.translate(-ax, -ay);
+  g.drawImage(a.bg, 0, 0); g.globalAlpha = clamp(.25 + cam.dof); g.drawImage(a.bgB, 0, 0); g.restore();
+  g.save(); g.translate(cx, cy); g.rotate(cam.r); g.scale(sf, sf); g.translate(-ax, -ay);
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40; g.shadowOffsetY = 18; g.drawImage(a.fg, 0, 0); g.restore();
+}
+function video(g, d, lt, off, cam) {
+  const im = FR[d].get(fidx(d, lt, off)); if (!im) return;
+  g.save(); camT(g, cam); g.drawImage(im, 0, 0, W, H); g.restore();
+}
+function camPath(lt, dur, p) { // p: [s0,s1,x0,x1,y0,y1,r0,r1,par0,par1,dof], плавное непрерывное движение + «ручная» камера
+  const e = eio(clamp(lt / dur)), T = lt + p[11] * 10;
+  return { s: lerp(p[0], p[1], e), x: lerp(p[2], p[3], e) + nz(T, 1) * 7, y: lerp(p[4], p[5], e) + nz(T, 4) * 6, r: lerp(p[6], p[7], e) + nz(T * .7, 7) * .004, par: lerp(p[8], p[9], e), dof: p[10] };
+}
+// ---------- частицы переднего плана (глубина: z>1 ближе к камере, сильнее размыты и быстрее) ----------
+const PART = Array.from({ length: 16 }, (_, i) => { const r = k => (Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1; const a = v => Math.abs(r(v)); return { x: a(1) * W, y: a(2) * H, z: .7 + a(3) * 1.2, sp: a(4), s: .35 + a(5) * .6, k: i % 4 }; });
+function particles(g, t, cam, amt = 1) {
+  for (const p of PART) {
+    const deep = p.z > 1.45, spr = A.spr[deep ? (p.k % 2 ? 2 : 3) : p.k % 2];
+    const x = ((p.x + cam.x * (p.z - 1) * 3 + Math.sin(t * .6 + p.sp * 9) * 40) % W + W) % W;
+    const y = ((p.y - t * 38 * p.z + cam.y * (p.z - 1) * 3) % H + H) % H;
+    const sz = 70 * p.s * p.z * (deep ? 2.2 : 1) * (1 + .15 * Math.sin(t * 3 + p.sp * 20));
+    g.save(); g.globalAlpha = amt * (deep ? .55 : .9); g.translate(x, y); g.rotate(t * .5 * (p.sp - .5)); g.drawImage(spr, -sz, -sz, sz * 2, sz * 2); g.restore();
+  }
+}
+
+// ---------- сцены ----------
+// время t абсолютное; lt = t - начало сцены
+const SC = [];
+// 0 — хук: «4» сразу в первом кадре
+SC[0] = (g, t, lt) => {
+  const cam = camPath(lt, 4.8, [1.14, 1.24, 0, 10, -10, 30, -.01, .012, 0, .05, .15, 0]);
+  plate(g, 1, cam); particles(g, t, cam, .8);
+  const f = t < 0.01 ? 0 : t; // первый кадр = финальное состояние петли
+  const four = t >= c.lekin - .05 ? inout(t, -1, c.lekin + .1) : { s: 1 + .06 * Math.sin(f * 9) * Math.exp(-f * 2.5), rot: 0 };
+  big(g, '4', 215, 330, { size: 330, s: four.s, rot: -.08 + .03 * Math.sin(f * 2), col: BLUE });
+  let q = inout(t, -1, c.lekin); label(g, 'HOLATDA', 660, 255, { size: 78, s: q.s, rot: .05 - q.rot });
+  q = inout(t, c.himoya - .05, c.lekin); label(g, 'SIZNI HIMOYA QILADI', 640, 398, { size: 58, s: q.s, rot: -.04 + q.rot, col: '#fff', bg: BLUE });
+  const pa = clamp((t - c.bu) / .35) * (1 - ein((t - c.lekin) / .2));
+  if (pa > 0) { g.save(); g.globalAlpha = 1 - ein((t - c.lekin) / .2); arrow(g, 740, 520, 470, 1080, eout(pa), { bend: 160, col: GOLD }); g.restore(); }
+  q = inout(t, c.lekin, c.sakk - .25); label(g, 'LEKIN AVVAL —', 540, 270, { size: 62, s: q.s, rot: -.05 + q.rot });
+  q = inout(t, c.u + .1, c.sakk - .25); label(g, 'QANDAY PAYDO BO\'LGAN?', 540, 400, { size: 66, s: q.s, rot: .04 - q.rot, col: '#fff', bg: BLUE });
+};
+// 1 — 1992, Flow: книга
+SC[1] = (g, t, lt) => {
+  const cam = camPath(lt, 4.6, [1.02, 1.12, 0, -16, 10, -20, .008, -.006, 0, 0, 0, 1]);
+  video(g, 'f1', lt, 0, cam); particles(g, t, cam, .6);
+  let q = inout(t, c.sakk + .05, c.ozb - .05); label(g, '8 DEKABR', 540, 255, { size: 82, s: q.s, rot: -.05 + q.rot });
+  q = inout(t, c.ming + .1, c.ikki23 - .2); big(g, '1992', 540, 430 - 150 * eio((t - c.ozb) / .35), { size: 220 - 60 * eio((t - c.ozb) / .35), s: q.s, rot: .04 - q.rot });
+  q = inout(t, c.ozb + .08, c.ikki23 - .2); label(g, 'KONSTITUTSIYA', 540, 440, { size: 84, s: q.s, rot: -.03 + q.rot, col: '#fff', bg: BLUE });
+  q = inout(t, c.qabul, c.ikki23 - .2); stamp(g, 'QABUL QILINDI', 540, 1560, { size: 70, s: q.s * (1 + .6 * (1 - clamp((t - c.qabul) / .12))), col: GREEN, rot: -.1 });
+};
+// 2 — референдум 2023
+SC[2] = (g, t, lt) => {
+  const cam = camPath(lt, 3.1, [1.12, 1.2, 20, -10, 0, 20, -.012, .006, 0, .05, .2, 2]);
+  plate(g, 3, cam); particles(g, t, cam, .7);
+  let q = inout(t, c.ikki23 + .1, c.bir155 - .15); big(g, '2023', 560, 290, { size: 230, s: q.s, rot: -.05 + q.rot, col: BLUE });
+  q = inout(t, c.ref + .1, c.bir155 - .15); label(g, 'REFERENDUM ✓', 330, 1090, { size: 66, s: q.s, rot: -.08 + q.rot, col: '#fff', bg: GREEN });
+};
+// 3 — звезда: 128 → 155 модда, «to'g'ridan-to'g'ri»
+SC[3] = (g, t, lt) => {
+  const cam = camPath(lt, 3.9, [1.0, 1.08, 0, 0, 0, 30, 0, -.008, 0, 0, 0, 3]);
+  plate(g, 4, cam);
+  g.save(); camT(g, cam);
+  const k = clamp((t - c.bir155 - .05) / .85), n = Math.round(lerp(128, 155, eout(k)));
+  if (t > c.bir155 - .1) {
+    const pulse = 1 + .12 * Math.exp(-Math.max(0, t - c.bir155 - .9) * 6) * (t > c.bir155 + .9 ? 1 : 0);
+    g.save(); g.translate(543, 520); g.scale(pulse, pulse);
+    g.font = `900 ${k < 1 ? 170 : 185}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const jit = k < 1 ? Math.sin(t * 90) * 4 : 0; g.fillStyle = k < 1 ? INK : BLUE; g.fillText(String(n), jit, -10);
+    g.font = `900 52px ${FONT}`; g.fillStyle = INK; g.globalAlpha = clamp((t - c.bir155 - .7) / .2); g.fillText('MODDA', 0, 110);
+    g.restore();
+  }
+  g.restore(); particles(g, t, cam, .7);
+  let q = inout(t, c.va, c.yani - .15); label(g, 'ENG MUHIMI', 330, 930, { size: 60, s: q.s, rot: -.07 + q.rot });
+  q = inout(t, c.togri + .05, c.yani - .15); big(g, "TO'G'RIDAN-TO'G'RI", 540, 1060, { size: 104, s: q.s, rot: -.07 + q.rot, col: BLUE });
+  q = inout(t, c.togri + .7, c.yani - .15); label(g, 'AMAL QILADI', 640, 1210, { size: 70, s: q.s, rot: .04 - q.rot, col: '#fff', bg: GREEN });
+};
+// 4 — «siz uchun ishlaydi»: читает
+SC[4] = (g, t, lt) => {
+  const cam = camPath(lt, 2.6, [1.2, 1.12, 0, 0, -40, 10, .01, -.004, .06, 0, .3, 4]);
+  plate(g, 2, cam);
+  // вспышка блёсток из книги
+  for (let i = 0; i < 9; i++) { const d = t - c.ozingiz + .05 - i * .03; if (d < 0 || d > 1.4) continue; const a = -Math.PI / 2 + (i - 4) * .28, R = 520 * eout(d / 1.1);
+    const s = 60 * (1 - d / 1.4) + 20; g.drawImage(A.spr[i % 2], 540 + Math.cos(a) * R - s, 1050 + Math.sin(a) * R - s, s * 2, s * 2); }
+  particles(g, t, cam, .6);
+  let q = inout(t, c.yani + .05, c.bir - .15); label(g, 'YA\'NI', 540, 255, { size: 62, s: q.s, rot: -.05 + q.rot });
+  q = inout(t, c.ozingiz, c.bir - .15); big(g, 'SIZ UCHUN', 540, 400, { size: 130, s: q.s, rot: .04 - q.rot, col: BLUE });
+  q = inout(t, c.ozingiz + .45, c.bir - .15); label(g, 'ISHLAYDI', 540, 560, { size: 74, s: q.s, rot: -.04 + q.rot, col: '#fff', bg: GREEN });
+};
+// ситуации 1–4: значок с номером
+function sitBadge(g, t, n, t0, t1, x = 150, y = 330) { const q = inout(t, t0, t1, .8); const slam = 1 + .5 * (1 - clamp((t - t0) / .1)); badge(g, n, x, y, { s: q.s * (t - t0 < .1 ? slam : 1), rot: -.12 + q.rot }); }
+// 5 — телефон
+SC[5] = (g, t, lt) => {
+  const cam = camPath(lt, 3.9, [1.14, 1.22, -20, 20, 10, -10, -.01, .01, 0, .05, .2, 5]);
+  plate(g, 5, cam); particles(g, t, cam, .6);
+  sitBadge(g, t, 1, c.bir, c.ikki - .12);
+  let q = inout(t, c.tel + .05, c.ikki - .12); label(g, 'TELEFON', 600, 265, { size: 80, s: q.s, rot: .05 - q.rot });
+  q = inout(t, c.sizning + .1, c.ikki - .12); label(g, 'SIZNING SIRINGIZ', 600, 395, { size: 54, s: q.s, rot: -.04 + q.rot, col: '#fff', bg: BLUE });
+  q = inout(t, c.uni + .15, c.ikki - .12); stamp(g, 'FAQAT SUD QARORI BILAN', 540, 1500, { size: 60, s: q.s * (1 + .5 * (1 - clamp((t - c.uni - .15) / .1))), col: BLUE, rot: -.08 });
+};
+// 6 — наручники, 48 часов
+SC[6] = (g, t, lt) => {
+  const cam = camPath(lt, 6.1, [1.04, 1.16, 10, -10, -10, 40, .006, -.01, 0, 0, 0, 6]);
+  const sh = Math.exp(-Math.max(0, t - c.qirq - .05) * 9) * (t > c.qirq ? 1 : 0); cam.x += Math.sin(t * 70) * 14 * sh; cam.y += Math.cos(t * 63) * 10 * sh;
+  plate(g, 6, cam); particles(g, t, cam, .5);
+  sitBadge(g, t, 2, c.ikki + .02, c.uch - .12);
+  let q = inout(t, c.ushl + .05, c.sudsiz - .1); label(g, 'USHLASHSA?', 600, 265, { size: 78, s: q.s, rot: .05 - q.rot });
+  q = inout(t, c.huquq + .1, c.sudsiz - .1); label(g, 'HUQUQLARINGIZNI TUSHUNTIRISH', 540, 1430, { size: 46, s: q.s, rot: -.03 + q.rot });
+  q = inout(t, c.huquq + .75, c.sudsiz - .1); stamp(g, 'SHART', 540, 1580, { size: 84, s: q.s * (1 + .6 * (1 - clamp((t - c.huquq - .75) / .1))), col: GREEN, rot: .08 });
+  q = inout(t, c.sudsiz + .05, c.uch - .12); label(g, 'SUDSIZ', 620, 265, { size: 76, s: q.s, rot: .05 - q.rot });
+  q = inout(t, c.qirq, c.uch - .12); big(g, '48 SOAT', 560, 450, { size: 150, s: q.s * (1 + .5 * (1 - clamp((t - c.qirq) / .1))), rot: -.05 + q.rot, col: BLUE });
+  q = inout(t, c.ushlab + .55, c.uch - .12); stamp(g, 'TAQIQLANGAN', 540, 1520, { size: 80, s: q.s * (1 + .6 * (1 - clamp((t - c.ushlab - .55) / .1))), col: RED, rot: -.1 });
+};
+// 7 — дом (картинка) → 8: щит (Flow)
+SC[7] = (g, t, lt) => {
+  const cam = camPath(lt, 2.3, [1.12, 1.24, 0, 20, 0, 20, -.008, .008, 0, .07, .2, 7]);
+  plate(g, 7, cam); particles(g, t, cam, .5);
+  sitBadge(g, t, 3, c.uch + .02, c.tort4 - .12);
+  let q = inout(t, c.uch + .25, c.mumkin); label(g, 'SUDSIZ', 620, 265, { size: 76, s: q.s, rot: .05 - q.rot });
+  q = inout(t, c.uyingiz + .05, c.mumkin); label(g, 'UYINGIZNI OLIB BO\'LMAYDI', 540, 400, { size: 58, s: q.s, rot: -.04 + q.rot, col: '#fff', bg: BLUE });
+};
+SC[8] = (g, t, lt) => {
+  const cam = camPath(lt, 2.2, [1.04, 1.1, 0, 0, 0, -20, .004, -.004, 0, 0, 0, 8]);
+  const sh = Math.exp(-lt * 8); cam.x += Math.sin(t * 80) * 22 * sh; cam.y += Math.cos(t * 71) * 16 * sh; cam.s += .06 * sh;
+  video(g, 'f2', lt, .3, cam); particles(g, t, cam, .5);
+  sitBadge(g, t, 3, c.uch + .02, c.tort4 - .12);
+  let q = inout(t, c.mumkin + .05, c.komp - .1); stamp(g, 'MUMKIN EMAS', 540, 1540, { size: 84, s: q.s * (1 + .6 * (1 - clamp((t - c.mumkin - .05) / .1))), col: RED, rot: -.09 });
+  q = inout(t, c.komp + .02, c.tort4 - .12); label(g, 'KOMPENSATSIYA', 600, 265, { size: 70, s: q.s, rot: .04 - q.rot });
+  q = inout(t, c.komp + .75, c.tort4 - .12); big(g, 'OLDINDAN', 600, 420, { size: 120, s: q.s, rot: -.05 + q.rot, col: GREEN });
+};
+// 9 — беременность
+SC[9] = (g, t, lt) => {
+  const cam = camPath(lt, 3.0, [1.13, 1.2, 0, -20, 20, -10, .01, -.006, 0, .05, .25, 9]);
+  plate(g, 9, cam); particles(g, t, cam, .5);
+  sitBadge(g, t, 4, c.tort4 + .02, c.buz - .12, 930, 330);
+  let q = inout(t, c.homila + .05, c.buz - .12); label(g, 'HOMILADORLIK UCHUN', 540, 1330, { size: 58, s: q.s, rot: -.04 + q.rot });
+  q = inout(t, c.ishdan + .05, c.buz - .12); label(g, 'ISHDAN BO\'SHATISH', 540, 1450, { size: 58, s: q.s, rot: .03 - q.rot, col: '#fff', bg: BLUE });
+  q = inout(t, c.konst + .1, c.buz - .12); stamp(g, 'TAQIQ', 600, 1190, { size: 150, s: q.s * (1 + .6 * (1 - clamp((t - c.konst - .1) / .1))), col: RED, rot: -.14 });
+};
+// 10 — финал: куда жаловаться, вопрос 1·2·3·4
+const CIRC = [[142, 643], [961, 605], [170, 1328], [911, 1358]];
+SC[10] = (g, t, lt) => {
+  const cam = camPath(lt, 5.0, [1.0, 1.06, 0, 0, 0, 10, 0, .004, 0, .04, 0, 10]);
+  plate(g, 8, cam);
+  g.save(); camT(g, cam);
+  CIRC.forEach(([x, y], i) => { const t0 = c.sizda + .1 + i * .14; badge(g, i + 1, x, y, { s: spring(t - t0, 2.6, .35), r: 78, rot: (i % 2 ? .1 : -.1) * (1 - spring(t - t0, 1.5, .5)) }); });
+  g.restore(); particles(g, t, cam, .6);
+  let q = inout(t, c.buz + .05, c.prok - .02); label(g, 'BUZILSA?', 540, 1545, { size: 66, s: q.s, rot: -.05 + q.rot });
+  q = inout(t, c.prok + .05, c.saqla - .1); label(g, 'PROKURATURA · SUD', 540, 1545, { size: 60, s: q.s, rot: .03 - q.rot, col: '#fff', bg: BLUE });
+  q = inout(t, c.saqla, c.sizda - .05); label(g, 'SAQLAB QO\'YING ★', 540, 1545, { size: 70, s: q.s, rot: -.04 + q.rot, col: INK, bg: GOLD });
+  q = inout(t, c.sizda + .05, c.raqam - .05); label(g, 'SIZDA QAYSI BIRI?', 540, 1545, { size: 70, s: q.s, rot: .03 - q.rot });
+  q = inout(t, c.raqam, TOT - .55); label(g, 'RAQAMINI YOZING ↓', 540, 1545 + 10 * Math.sin(t * 9), { size: 60, s: q.s, rot: -.03 + q.rot, col: '#fff', bg: GREEN });
+};
+// ---------- переходы ----------
+// [индекс сцены, тип, до, после]
+const TR = { 1: ['slap', .12, .34, { x: 1.0, y: .9, r: .5 }], 2: ['whip', .16, .2, -1], 3: ['slap', .1, .3, { x: -.9, y: -1, r: -.45 }], 4: ['zoom', .22, .26, [543, 520]], 5: ['peel', .06, .4, 1],
+  6: ['whip', .16, .2, 1], 7: ['slap', .1, .32, { x: -1, y: .6, r: -.4 }], 8: ['cut', 0, .12], 9: ['peel', .06, .4, -1], 10: ['slap', .1, .34, { x: .4, y: 1.1, r: .35 }], 11: ['whip', .4, 0, -1] };
+const off = [document.createElement('canvas'), document.createElement('canvas')]; off.forEach(o => { o.width = W; o.height = H; });
+function drawScene(g, k, t) { g.save(); SC[k](g, t, t - (k ? ST[k] : 0)); g.restore(); }
+function card(g, src, k, x, y, r, shadow = true) { // кадр как наклейка с белой каймой
+  g.save(); g.translate(W / 2 + x, H / 2 + y); g.rotate(r); g.scale(k, k);
+  if (shadow) { g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 60; g.shadowOffsetY = 30; }
+  rrect(g, -W / 2 - 26, -H / 2 - 26, W + 52, H + 52, 60); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
+  rrect(g, -W / 2 - 26, -H / 2 - 26, W + 52, H + 52, 60); g.lineWidth = 8; g.strokeStyle = INK; g.stroke();
+  g.save(); rrect(g, -W / 2, -H / 2, W, H, 40); g.clip(); g.drawImage(src, -W / 2, -H / 2); g.restore(); g.restore();
+}
+function frameAt(g, t) {
+  g.fillStyle = '#141414'; g.fillRect(0, 0, W, H);
+  const loopT = TOT - TR[11][1];
+  if (t >= loopT) { // петля: финал → первый кадр
+    const p = eio((t - loopT) / TR[11][1]);
+    const a = off[0].getContext('2d'), b = off[1].getContext('2d'); drawScene(a, 10, t); drawScene(b, 0, 0);
+    g.drawImage(off[0], -p * W * 1.05, 0); g.save(); g.translate((1 - p) * W * 1.05, 0); g.rotate((1 - p) * .03); g.drawImage(off[1], 0, 0); g.restore(); return;
+  }
+  let k = 0; while (k + 1 < ST.length && t >= ST[k + 1]) k++;
+  let tr = null, i = null;
+  for (const j of [k, k + 1]) { const d = TR[j]; if (d && j < ST.length && t >= ST[j] - d[1] && t < ST[j] + d[2]) { tr = d; i = j; } }
+  if (!tr) { drawScene(g, k, t); return; }
+  const p = clamp((t - (ST[i] - tr[1])) / (tr[1] + tr[2])), prev = i - 1;
+  const a = off[0].getContext('2d'), b = off[1].getContext('2d');
+  drawScene(a, prev, t);
+  if (tr[0] === 'cut') { drawScene(g, i, t); g.fillStyle = `rgba(255,255,255,${.5 * (1 - p)})`; g.fillRect(0, 0, W, H); return; }
+  drawScene(b, i, t);
+  if (tr[0] === 'slap') { const q = tr[3], e = eback(p), s = lerp(.34, 1, e);
+    g.save(); g.translate(W / 2, H / 2); g.scale(1 - .06 * p, 1 - .06 * p); g.translate(-W / 2, -H / 2); g.drawImage(off[0], 0, 0); g.fillStyle = `rgba(0,0,0,${.35 * p})`; g.fillRect(0, 0, W, H); g.restore();
+    card(g, off[1], s, q.x * W * (1 - eout(p)), q.y * H * .6 * (1 - eout(p)), q.r * (1 - e)); }
+  else if (tr[0] === 'whip') { const d = tr[3], e = eio(p);
+    g.drawImage(off[0], -d * e * W * 1.05, 0); g.save(); g.translate(d * (1 - e) * W * 1.05, 0); g.rotate(d * (1 - e) * .03); g.drawImage(off[1], 0, 0); g.restore(); }
+  else if (tr[0] === 'peel') { const d = tr[3], e = ein(p) * .4 + eio(p) * .6;
+    g.drawImage(off[1], 0, 0); card(g, off[0], 1 + .05 * e, d * e * W * 1.2, -e * H * .35, d * e * .7); }
+  else if (tr[0] === 'zoom') { const [px, py] = tr[3];
+    if (p < .5) { const e = ein(p * 2), s = 1 + 5 * e; g.save(); g.translate(px, py); g.scale(s, s); g.translate(-px, -py); g.drawImage(off[0], 0, 0); g.restore(); g.fillStyle = `rgba(255,255,255,${e})`; g.fillRect(0, 0, W, H); }
+    else { const e = eout((p - .5) * 2), s = 1.5 - .5 * e; g.save(); g.translate(540, 1050); g.scale(s, s); g.translate(-540, -1050); g.drawImage(off[1], 0, 0); g.restore(); g.fillStyle = `rgba(255,255,255,${1 - e})`; g.fillRect(0, 0, W, H); } }
+}
+// motion blur: среднее по субкадрам там, где быстрое движение
+function speedAt(t) {
+  if (t >= TOT - TR[11][1]) return 12;
+  for (const j in TR) { const d = TR[j]; if (+j < ST.length && t >= ST[j] - d[1] - .02 && t < ST[j] + d[2]) return d[0] === 'whip' || d[0] === 'zoom' ? 12 : d[0] === 'cut' ? 6 : 11; }
+  for (const k of [c.qirq, c.mumkin]) if (t > k && t < k + .25) return 4;
+  return 1;
+}
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H; const AC = acc.getContext('2d');
+window.render = async (t) => {
+  await READY;
+  const n = speedAt(t), sh = 1 / 90, ts = n > 1 ? Array.from({ length: n }, (_, i) => t - sh * i / (n - 1)) : [t];
+  // подгрузка кадров Flow для всех субкадров
+  const need = [];
+  for (const u of ts) for (const [k, d, o] of [[1, 'f1', 0], [8, 'f2', .3]]) { const lt = u - ST[k]; if (lt > -.6 && lt < (ST[k + 1] - ST[k]) + .6) need.push(ensureFrame(d, fidx(d, lt, o))); }
+  await Promise.all(need);
+  if (n === 1) { X.clearRect(0, 0, W, H); frameAt(X, t); return; }
+  ts.forEach((u, i) => { AC.clearRect(0, 0, W, H); frameAt(AC, u); X.globalAlpha = 1 / (i + 1); X.drawImage(acc, 0, 0); });
+  X.globalAlpha = 1;
+};
+
+// обложка: главный текст в зоне y=240–1680 (обрезка 3:4 в профиле)
+window.cover = async () => {
+  await READY; X.fillStyle = '#141414'; X.fillRect(0, 0, W, H);
+  const cam = { s: 1.16, x: 0, y: 40, r: 0, par: .05, dof: .35 }; plate(X, 1, cam);
+  const gr = X.createLinearGradient(0, 0, 0, 760); gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); X.fillStyle = gr; X.fillRect(0, 0, W, 760);
+  label(X, '8-DEKABR', 540, 330, { size: 60, rot: -.04, bg: GOLD });
+  big(X, 'KONSTITUTSIYA', 540, 480, { size: 118, rot: -.03, col: BLUE });
+  label(X, 'SIZNI HIMOYA QILADI', 540, 630, { size: 64, rot: .03, col: '#fff', bg: GREEN });
+  big(X, '4', 290, 1450, { size: 330, rot: -.08, col: BLUE });
+  label(X, 'HOLAT', 650, 1420, { size: 110, rot: .05 });
+  label(X, 'saqlab qo\'ying', 650, 1560, { size: 50, rot: -.03, col: '#fff', bg: INK });
+};
+</script>
+</body></html>
