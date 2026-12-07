@@ -62,6 +62,7 @@ function label(g, txt, x, y, o = {}) {
   const sz = o.size || 64, s = o.s ?? 1; if (s <= .001) return;
   g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(s, s); g.globalAlpha *= o.a ?? 1;
   g.font = `${o.w || 900} ${sz}px ${FONT}`; const tw = g.measureText(txt).width, pw = sz * .42, ph = sz * .3;
+  { const fw = tw + pw * 2 + 20; if (fw > 1000) g.scale(1000 / fw, 1000 / fw); }
   const bw = tw + pw * 2, bh = sz + ph * 2;
   g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 22; g.shadowOffsetY = 12;
   rrect(g, -bw / 2 - 10, -bh / 2 - 10, bw + 20, bh + 20, bh * .32 + 10); g.fillStyle = '#fff'; g.fill(); g.shadowColor = 'transparent';
@@ -74,6 +75,7 @@ function big(g, txt, x, y, o = {}) {
   const sz = o.size || 200, s = o.s ?? 1; if (s <= .001) return;
   g.save(); g.translate(x, y); g.rotate(o.rot || 0); g.scale(s, s); g.globalAlpha *= o.a ?? 1;
   g.font = `900 ${sz}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  { const fw = g.measureText(txt).width + sz * .3; if (fw > 990) g.scale(990 / fw, 990 / fw); }
   g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 26; g.shadowOffsetY = 14;
   g.lineWidth = sz * .3; g.strokeStyle = INK; g.strokeText(txt, 0, 0); g.shadowColor = 'transparent';
   g.lineWidth = sz * .22; g.strokeStyle = '#fff'; g.strokeText(txt, 0, 0);
