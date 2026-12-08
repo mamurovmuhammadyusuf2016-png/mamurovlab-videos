@@ -1,5 +1,5 @@
 # Reel 49 mix: voice + CC0 music/SFX (Freesound) -> build/mix.wav (-14 LUFS)
-# MUSIC=<file> MOFF=<seconds> python3 audio.py   (default: track 1 "Eyes")
+# MUSIC=<file> MOFF=<seconds> python3 audio.py   (default: track 1 "Eyes"); NOMUSIC=1 -> voice + SFX only
 import json, subprocess, os, numpy as np
 SR = 48000
 def load(p, ss=0, t=None):
@@ -28,7 +28,7 @@ g *= np.interp(tt, [0, 2.6, 3.4], [.55, .55, 1])                                
 g *= np.interp(tt, [S['ochdi'], S['ochdi'] + .25, S['ochsam'] - .05, S['ochsam']], [1, 0, 0, 1])  # warp: music cut
 g *= np.interp(tt, [S['million'] - .1, S['million'], S['million'] + 2.5, S['reklama']], [1, 1.35, 1.35, 1])
 g *= np.interp(tt, [TOT - .6, TOT], [1, .55])
-mix += m * (10 ** (-10 / 20)) * (duck * g)[:, None]
+if os.environ.get('NOMUSIC') != '1': mix += m * (10 ** (-10 / 20)) * (duck * g)[:, None]
 mix[:vl] += voice[:vl]
 
 cache = {}
