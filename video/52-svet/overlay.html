@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff;position:relative}
+.abs{position:absolute;left:0;right:0;text-align:center}
+#topgrad{position:absolute;left:0;top:0;width:1080px;height:760px;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.25) 55%,rgba(0,0,0,0));opacity:0}
+#botgrad{position:absolute;left:0;bottom:0;width:1080px;height:760px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.45) 45%,rgba(0,0,0,.6));opacity:.85}
+.h{font-weight:900;letter-spacing:-2px;line-height:.95;text-shadow:0 6px 30px rgba(0,0,0,.55);opacity:0}
+.k{font-weight:800;font-size:34px;letter-spacing:6px;color:#ffd9b0;text-transform:uppercase}
+#plate{position:absolute;left:40px;top:150px;display:flex;gap:12px;align-items:center;font-weight:800;font-size:26px;letter-spacing:1px}
+#plate .p{background:#ff6a00;color:#fff;padding:8px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(255,106,0,.45)}
+#plate .n{color:#fff;opacity:.85;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#hook{top:250px}
+#hook .a{font-size:150px}
+#hook .a b{color:#ff8a2a}
+#hook .b{font-size:150px;color:#ff4d4d}
+#svet{top:300px;font-size:140px}
+#net{top:300px;font-size:120px}
+#net .x{display:inline-block;color:#ff4d4d;margin-left:18px}
+#clock{top:250px}
+#clock .t{font-size:190px;font-variant-numeric:tabular-nums;color:#ffd36a;text-shadow:0 0 40px rgba(255,170,40,.6),0 6px 30px rgba(0,0,0,.6)}
+#clock .l{font-size:84px;margin-top:6px}
+#kim{top:260px;font-size:108px}
+#buvim{top:330px;font-size:190px;color:#ff8a2a}
+#endi{top:280px;font-size:120px}
+#endi b{color:#ffd36a}
+#q{top:210px}
+#q .s{font-size:44px;font-weight:800;letter-spacing:4px;color:#ffd9b0}
+#q .m{font-size:104px;margin-top:10px}
+#chips{display:flex;justify-content:center;gap:16px;margin-top:34px}
+#chips span{font-weight:900;font-size:46px;background:#fff;color:#1b1b1b;padding:14px 26px;border-radius:22px;opacity:0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#cta{display:inline-block;margin-top:34px;font-weight:900;font-size:46px;background:#ff6a00;padding:18px 34px;border-radius:26px;box-shadow:0 10px 30px rgba(255,106,0,.55);opacity:0}
+#sub{position:absolute;left:70px;right:70px;top:1300px;text-align:center;font-weight:800;font-size:58px;line-height:1.12;text-shadow:0 3px 0 rgba(0,0,0,.55),0 4px 22px rgba(0,0,0,.8)}
+#sub b{color:#ffd36a}
+#tv{position:absolute;transform-origin:50% 50%;background:radial-gradient(circle at 35% 30%,#ff9a3c,#ff6a00 60%,#e05200);display:none;flex-direction:column;justify-content:center;align-items:center;border-radius:6px;box-shadow:0 0 50px rgba(255,120,30,.55)}
+#tv .r{font-weight:900;font-size:62px;line-height:.98;text-align:center;letter-spacing:-1px}
+#tv .u{font-weight:800;font-size:26px;margin-top:10px;opacity:.9}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style></head><body>
+<div id="topgrad"></div><div id="botgrad"></div>
+<div id="tv"><div class="r">REKLAMA<br>UCHUN JOY</div><div class="u">@mamurovlab</div></div>
+<div id="hook" class="abs h"><div class="a"><b>4</b> TELEFON</div><div class="b">0 SO'Z</div></div>
+<div id="svet" class="abs h">SVET<br>O'CHDI</div>
+<div id="net" class="abs h"><span id="nett">INTERNET</span><br>YO'Q<span class="x">✕</span></div>
+<div id="clock" class="abs h"><div class="t" id="clk">21:00</div><div class="l">3 SOAT GAP</div></div>
+<div id="kim" class="abs h">SVETNI KIM<br>O'CHIRDI?</div>
+<div id="buvim" class="abs h">BUVIM!</div>
+<div id="endi" class="abs h">ENDI —<br><b>HAR KUNI</b></div>
+<div id="q" class="abs h"><div class="s">SIZNING UYDA</div><div class="m">KIM BIRINCHI<br>TELEFONNI<br>QO'YADI?</div>
+  <div id="chips"><span>DADAM</span><span>OYIM</span><span>MEN</span><span>BUVIM</span></div>
+  <div id="cta">OILAVIY CHATGA TASHLANG ➜</div></div>
+<div id="sub"></div>
+<div id="plate"><span class="p">REKLAMA UCHUN JOY</span><span class="n">@mamurovlab</span></div>
+<div id="flash"></div>
+<script>
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+// appear/disappear envelope: slam in (scale from big + blur), soft out
+function slam(el, t, a, b, o = {}) {
+  const i = o.in ?? .22, out = o.out ?? .2;
+  if (t < a - .01 || t > b + out) { el.style.opacity = 0; return 0; }
+  const p = (t - a) / i, q = cl((b + out - t) / out);
+  const s = o.instant && t < a + .001 ? 1 : (o.soft ? 1 + .06 * (1 - eo(p)) : 1.6 - .6 * back(p));
+  const blur = o.soft ? 0 : 14 * (1 - eo(p));
+  const op = Math.min(o.instant ? 1 : eo(p * 1.6), q);
+  const drift = o.drift ? Math.sin(t * 1.3) * 4 : 0;
+  el.style.opacity = op;
+  el.style.transform = `translateY(${drift}px) scale(${s + (o.breathe ? .015 * Math.sin(t * 2.2) : 0)})`;
+  el.style.filter = blur > .1 ? `blur(${blur}px)` : 'none';
+  return op;
+}
+const SUB = [
+  [0.00, 2.62, "Uyimizda <b>besh kishi</b> yashaydi."],
+  [2.69, 5.80, "Lekin kechqurun — <b>hech kim</b> gaplashmaydi."],
+  [5.88, 9.30, "Faqat buvim dasturxonda <b>yolg'iz</b> o'tirardi."],
+  [9.44, 10.90, "Bir kuni kechqurun…"],
+  [15.01, 17.50, "Biz… bir-birimizga <b>qaradik</b>."],
+  [17.64, 19.10, "Buvim <b>sham</b> yoqdi."],
+  [19.24, 21.85, "Biz <b>uch soat</b> gaplashdik."],
+  [21.99, 24.10, "Dadamning yoshligini <b>birinchi marta</b> eshitdim."],
+  [24.23, 25.05, "Svet yondi."],
+  [25.17, 25.90, "Va men ko'rdim:"],
+  [25.99, 27.30, "shitok yonida — <b>buvim</b>."],
+  [27.41, 28.30, "Ko'z qisib turibdi."],
+  [28.37, 30.10, "Endi biz <b>har kuni</b> birga ovqatlanamiz."],
+  [30.22, 31.50, "Telefonlar esa — <b>savatda</b>."],
+];
+let TV = [];
+const TV0 = 24.0 - 0.9;               // output time = TV0 + source time (clip 5, 1x speed)
+window.ready = fetch('build/tv.json').then(r => r.json()).then(j => TV = j).catch(() => {});
+let lastSub = -1;
+window.render = function (t) {
+  const T = 36.0;
+  // hook: fully visible on frame 0, returns for the loop
+  const loopIn = cl((t - (T - .35)) / .35);
+  let hk = t < 3.8 ? cl((3.8 - t) / .35) : loopIn;
+  $('hook').style.opacity = hk; $('hook').style.transform = `scale(${1 + .015 * Math.sin(t * 2.2)})`; $('hook').style.filter = 'none';
+  const vis = [hk,
+    slam($('svet'), t, 10.95, 11.55, { out: .15 }),
+    slam($('net'), t, 11.64, 14.85, { drift: 1 }),
+    slam($('clock'), t, 19.30, 23.95, { soft: 1 }),
+    slam($('kim'), t, 24.70, 27.30, { out: .12 }),
+    slam($('buvim'), t, 27.40, 28.85),
+    slam($('endi'), t, 29.05, 31.45),
+    slam($('q'), t, 31.63, T - .35, { soft: 1, out: .3 })];
+  $('nett').textContent = t < 13.84 ? 'INTERNET' : "O'YIN";
+  if (t > 13.84 && t < 14.06) $('net').style.transform += ` scale(${1.25 - (t - 13.84)})`;
+  // glitch jitter on "internet yo'q"
+  const g = (t > 11.64 && t < 11.9) || (t > 13.84 && t < 14.05);
+  $('net').style.textShadow = g ? `${(Math.random() * 16 - 8) | 0}px 0 #ff2a5a, ${(Math.random() * 16 - 8) | 0}px 0 #2af0ff` : '';
+  // clock 21:00 -> 00:00
+  const cp = eo((t - 19.6) / 2.6), mins = Math.round(cp * 180), hh = (21 + Math.floor(mins / 60)) % 24, mm = mins % 60;
+  $('clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  // chips + CTA
+  [...$('chips').children].forEach((c, i) => { const p = (t - 32.3 - i * .18) / .25; c.style.opacity = cl(p); c.style.transform = `translateY(${30 * (1 - eo(p))}px) scale(${.7 + .3 * back(p)})`; });
+  const cp2 = (t - 34.55) / .25; $('cta').style.opacity = cl(cp2); $('cta').style.transform = `scale(${(.7 + .3 * back(cp2)) * (1 + .04 * Math.sin(t * 9))})`;
+  $('topgrad').style.opacity = Math.max(...vis);
+  // subtitles
+  const si = SUB.findIndex(s => t >= s[0] && t < s[1]);
+  const sub = $('sub');
+  if (si !== lastSub) { sub.innerHTML = si >= 0 ? SUB[si][2] : ''; lastSub = si; }
+  if (si >= 0) { const p = (t - SUB[si][0]) / .14, q = cl((SUB[si][1] - t) / .1); sub.style.opacity = Math.min(cl(p), q); sub.style.transform = `translateY(${16 * (1 - eo(p))}px)`; }
+  else sub.style.opacity = 0;
+  $('botgrad').style.opacity = t > 31.5 ? .4 : .85;
+  // TV screen replacement (tracked bbox from clip 5, 720x1280 -> x1.5)
+  const tv = $('tv'); const src = t - TV0; let shown = false;
+  if (src > 1.15 && src < 2.95 && TV.length) {
+    const k = Math.round((src - 0.9) * 24); const f = TV[Math.min(TV.length - 1, Math.max(0, k))];
+    if (f && f[1] != null) {
+      const [, x0, y0, x1, y1] = f, pad = 3;
+      Object.assign(tv.style, { display: 'flex', left: (x0 * 1.5 - pad) + 'px', top: (y0 * 1.5 - pad) + 'px', width: ((x1 - x0) * 1.5 + 2 * pad) + 'px', height: ((y1 - y0) * 1.5 + 2 * pad) + 'px' });
+      const on = (src - 1.2) / .14;
+      tv.style.transform = `scaleY(${.03 + .97 * eo(on)}) scaleX(${.6 + .4 * eo(on * 1.6)})`;
+      tv.style.opacity = cl(on * 3) * cl((2.95 - src) / .08);
+      shown = true;
+    }
+  }
+  if (!shown) tv.style.display = 'none';
+  // lights-on flash
+  $('flash').style.opacity = t > 24.42 && t < 24.8 ? .55 * (1 - eo((t - 24.42) / .38)) : 0;
+};
+</script></body></html>
