@@ -1,0 +1,40 @@
+Freesound, CC0 (Creative Commons 0). Previews (-hq.mp3) converted to 48 kHz WAV; WAVs not committed (size).
+imp3	https://cdn.freesound.org/previews/754/754422_726853-hq.mp3	Deep Cinematic Impact 3 (ZAZZ)
+imp4	https://cdn.freesound.org/previews/754/754423_726853-hq.mp3	Deep Cinematic Impact 4 (ZAZZ)
+imp5	https://cdn.freesound.org/previews/754/754424_726853-hq.mp3	Deep Cinematic Impact 5 (ZAZZ)
+hitbass	https://cdn.freesound.org/previews/671/671306_13504080-hq.mp3	Cinematic Hit Bass (title)
+riser	https://cdn.freesound.org/previews/859/859482_18689440-hq.mp3	Cinematic Riser #3 subtle
+riserhit	https://cdn.freesound.org/previews/754/754565_8698658-hq.mp3	Riser Hit sfx 094
+wh1	https://cdn.freesound.org/previews/848/848212_13183432-hq.mp3	Whoosh Futuristic Pass-By Cinematic 03
+wh2	https://cdn.freesound.org/previews/812/812644_8698658-hq.mp3	Sound Design Elements Whoosh 009
+wh3	https://cdn.freesound.org/previews/812/812646_8698658-hq.mp3	Sound Design Elements Whoosh 011
+rewind	https://cdn.freesound.org/previews/679/679970_13632374-hq.mp3	Tape Rewind #1
+ffwd	https://cdn.freesound.org/previews/402/402451_4284968-hq.mp3	Fast Forward
+glitch	https://cdn.freesound.org/previews/856/856168_18901108-hq.mp3	Cyberpunk Glitch Hologram Transition Whoosh
+glitchhit	https://cdn.freesound.org/previews/881/881741_19512113-hq.mp3	Glitch Impact Hit
+datamosh	https://cdn.freesound.org/previews/863/863792_9015346-hq.mp3	Datamosh/Glitch Sounds
+alarm	https://cdn.freesound.org/previews/709/709944_3199363-hq.mp3	Alarm clock beep
+birds	https://cdn.freesound.org/previews/414/414710_6068704-hq.mp3	Morning birds
+typing	https://cdn.freesound.org/previews/422/422712_8457618-hq.mp3	typing on keyboard
+ding	https://cdn.freesound.org/previews/571/571513_2226836-hq.mp3	Soft Notifications Bell Ding-Dong
+ping	https://cdn.freesound.org/previews/700/700332_15145400-hq.mp3	Notification Ding
+coin	https://cdn.freesound.org/previews/213/213988_3635427-hq.mp3	coin fall 3
+cash	https://cdn.freesound.org/previews/209/209578_2558531-hq.mp3	Cash Register Purchase
+laugh	https://cdn.freesound.org/previews/138/138112_1572282-hq.mp3	Small Crowd Laughing
+cheer	https://cdn.freesound.org/previews/859/859009_14269391-hq.mp3	Small Auditorium Crowd Applause and Cheering
+confetti	https://cdn.freesound.org/previews/458/458398_9159316-hq.mp3	Confetti Cannon
+heart	https://cdn.freesound.org/previews/784/784658_16749461-hq.mp3	heartbeat sub kick softer
+subdrop	https://cdn.freesound.org/previews/879/879281_19512113-hq.mp3	Sub Drop
+sparkle	https://cdn.freesound.org/previews/877/877981_19512113-hq.mp3	Whoosh Magic Sparkle
+shimmer	https://cdn.freesound.org/previews/632/632344_12672694-hq.mp3	Shimmer
+door	https://cdn.freesound.org/previews/244/244425_2326086-hq.mp3	creaking door open
+page	https://cdn.freesound.org/previews/573/573067_367313-hq.mp3	page flipping
+swipe	https://cdn.freesound.org/previews/877/877976_19512113-hq.mp3	Swish Swipe Short
+sent	https://cdn.freesound.org/previews/879/879792_19512113-hq.mp3	Message Sent Swoosh
+slide	https://cdn.freesound.org/previews/878/878251_19512113-hq.mp3	UI Panel Slide Out
+music candidates (music/, not committed):
+4_eyes	https://cdn.freesound.org/previews/662/662778_13228046-hq.mp3	Eyes (Instrumental) — Seth_Makes_Sounds
+5_glimmer_of_hope	https://cdn.freesound.org/previews/671/671962_13504080-hq.mp3	Glimmer of hope
+6_epic_synth	https://cdn.freesound.org/previews/545/545459_6714882-hq.mp3	Epic Synth/Orchestral Music
+1_brave_journey	https://cdn.freesound.org/previews/718/718480_15576232-hq.mp3	Brave Journey
+7_lofi_chill	https://cdn.freesound.org/previews/728/728685_15550851-hq.mp3	Upbeat downtempo cool lofi ish

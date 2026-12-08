@@ -1,0 +1,474 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff}
+canvas{position:absolute;left:0;top:0}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;pointer-events:none}
+#hud>*{position:absolute;opacity:0;will-change:transform,opacity}
+.big{left:0;right:0;text-align:center;font:900 128px/1 "Inter Display";white-space:nowrap;color:#fff;text-shadow:0 0 36px rgba(255,196,64,.35),0 10px 34px rgba(0,0,0,.85)}
+.big.g{color:#ffc93c}.big.m{font-size:96px}.big.s{font-size:76px;line-height:1.08}.big.xs{font-size:60px;line-height:1.12}
+.big small{display:block;font:800 30px "Inter Display";letter-spacing:7px;color:#e6eaf5;margin-bottom:14px;text-shadow:0 4px 16px rgba(0,0,0,.9)}
+.big.wrap{white-space:normal;padding:0 60px}
+.chip{border-radius:20px;padding:12px 24px;white-space:nowrap;background:rgba(8,12,28,.78);border:2px solid rgba(255,255,255,.22);box-shadow:0 14px 34px rgba(0,0,0,.5);font:900 38px "Inter Display";letter-spacing:1.5px}
+.chip small{display:block;font:700 22px "Inter Display";color:#b5bfd8;letter-spacing:3px;margin-bottom:2px}
+.chip.gold{background:#ffc93c;color:#141007;border-color:#ffc93c}.chip.gold small{color:#5c4400}
+.chip.red{background:#e8323c;border-color:#e8323c}.chip.red small{color:#ffd9dc}
+.chip.green{background:#16b357;border-color:#16b357}.chip.green small{color:#dbffe9}
+.ctr{left:0;right:0;text-align:center}
+#hdr{left:44px;right:44px;top:236px;height:60px;display:flex;align-items:center;justify-content:space-between}
+#pill{display:flex;align-items:center;gap:12px}
+#pill b{background:#fff;color:#0a1022;font:900 26px "Inter Display";letter-spacing:2px;padding:9px 20px;border-radius:30px}
+#pill span{font:900 24px "Inter Display";color:#ffc93c;letter-spacing:1px}
+#brand{font:900 24px "Inter Display";letter-spacing:1px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.3);padding:8px 18px;border-radius:30px}
+#brand i{font-style:normal;color:#ffc93c}
+#tl{left:90px;right:90px;top:250px;height:70px}
+#tl .bar{position:absolute;left:0;right:0;top:44px;height:4px;border-radius:2px;background:rgba(255,255,255,.25)}
+#tl .fill{position:absolute;left:0;top:44px;height:4px;border-radius:2px;background:linear-gradient(90deg,#4cc9ff,#ffc93c);box-shadow:0 0 14px #ffc93c}
+#tl .tk{position:absolute;top:0;transform:translateX(-50%);font:800 22px "Inter Display";color:rgba(255,255,255,.55);text-shadow:0 2px 8px #000}
+#tl .tk.on{color:#fff}
+#tl .dot{position:absolute;top:34px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#fff;box-shadow:0 0 0 6px rgba(255,201,60,.35),0 0 24px #ffc93c}
+.typ{left:60px;right:60px;text-align:center;font:italic 800 66px/1.15 "Inter Display";color:#fff;text-shadow:0 0 30px rgba(120,170,255,.55),0 8px 26px rgba(0,0,0,.9)}
+.typ .c{opacity:0}
+#bub{left:420px;top:560px;padding:26px 34px;background:#fff;color:#14141c;border-radius:40px;font:900 48px/1.08 "Inter Display";text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.5);transform-origin:20% 100%}
+#bub:after{content:"";position:absolute;left:60px;bottom:-34px;border:22px solid transparent;border-top:26px solid #fff;border-left:14px solid #fff}
+#bub small{display:block;font:800 24px "Inter Display";color:#6a6f84;letter-spacing:3px;margin-bottom:6px}
+.card{left:70px;right:70px;border-radius:34px;padding:26px 30px;background:rgba(250,251,255,.97);color:#111;display:flex;align-items:center;gap:24px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.card .ic{flex:none;width:96px;height:96px;border-radius:26px;display:flex;align-items:center;justify-content:center}
+.card .tx{flex:1;min-width:0}
+.card .tx small{display:block;font:800 24px "Inter Display";color:#6b7084;letter-spacing:2px}
+.card .tx b{display:block;font:900 40px "Inter Display";margin-top:4px;white-space:nowrap}
+.card .amt{flex:none;font:900 60px "Inter Display";color:#16a34a}
+.code{left:80px;top:470px;padding:26px 32px;border-radius:24px;background:rgba(6,10,24,.86);border:2px solid rgba(90,170,255,.45);font:700 38px/1.5 "DejaVu Sans Mono",monospace;color:#cfe3ff;box-shadow:0 0 40px rgba(60,140,255,.35)}
+.code .k{color:#ff7ab6}.code .s{color:#a6f28a}.code .f{color:#ffd166}
+.code .cur{display:inline-block;width:20px;height:38px;background:#9fd0ff;vertical-align:-6px}
+.ha{font:900 64px "Inter Display";color:#ffc93c;text-shadow:0 6px 20px rgba(0,0,0,.85),0 0 4px #000;letter-spacing:2px}
+.head{left:50px;right:50px;padding:16px 22px;border-left:10px solid #e8323c;background:rgba(10,10,14,.9);font:900 44px/1.15 "Inter Display";box-shadow:0 14px 30px rgba(0,0,0,.6)}
+.head small{display:block;font:800 22px "Inter Display";letter-spacing:4px;color:#ff6b72;margin-bottom:6px}
+#ticker{left:0;right:0;top:1460px;height:74px;background:#e8323c;display:flex;align-items:center;overflow:hidden;font:900 36px "Inter Display";letter-spacing:2px;white-space:nowrap}
+#ticker b{background:#fff;color:#e8323c;height:74px;display:flex;align-items:center;padding:0 22px;flex:none;z-index:2}
+#ticker span{padding-left:30px}
+#ppl{left:90px;right:90px;top:1470px;display:grid;grid-template-columns:repeat(20,1fr);gap:12px 6px}
+#ppl i{display:block;height:46px;opacity:0;background:
+ radial-gradient(circle at 50% 22%,#ffc93c 0 9px,transparent 10px),
+ radial-gradient(ellipse 16px 15px at 50% 100%,#ffc93c 0 15px,transparent 16px)}
+#q1 .w{display:inline-block}
+.tag{display:inline-block;margin:0 8px;padding:10px 22px;border-radius:18px;background:#fff;color:#111;font:900 40px "Inter Display"}
+#dost{left:150px;right:150px;top:1300px;padding:22px 0;border-radius:26px;text-align:center;background:linear-gradient(90deg,#ffc93c,#ff8a3c);color:#160d00;font:900 44px "Inter Display";letter-spacing:1px;box-shadow:0 18px 40px rgba(255,160,60,.35)}
+#flash{background:#fff;opacity:0}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div class="L" id="flash"></div>
+<div class="L" id="hud">
+  <div id="hdr"><div id="pill"><b>MAMUROVLAB</b><span>#49</span></div><div id="brand">REKLAMA <i>UCHUN JOY</i></div></div>
+  <div id="tl"><div class="bar"></div><div class="fill" id="tlf"></div><div class="dot" id="tld"></div></div>
+
+  <div class="big g" id="hook" style="top:330px"><small id="hooks">IT-MILLIONER · DAROMAD</small><span id="hpre"></span><span>1 000 000 $</span><span id="hq">?</span></div>
+
+  <div class="chip" id="c2026" style="left:60px;top:360px"><small>2026-YIL</small>30 YOSH · DIVAN</div>
+  <div class="chip" id="clenta" style="left:60px;top:360px"><small>LENTADA</small>YANA BIR IT-MILLIONER</div>
+  <div class="typ" id="tqani" style="top:1180px" data-t="Qani endi 2015-yilga qaytsam…"></div>
+  <div class="big" id="yr" style="top:840px;font-size:230px">2026</div>
+
+  <div class="big g" id="b2015" style="top:420px;font-size:200px">2015<small style="margin:10px 0 0">19 YOSH · TALABA</small></div>
+  <div class="chip" id="ctel" style="left:60px;top:1250px"><small>QO'LIMDA</small>ESKI TELEFON</div>
+  <div class="chip gold" id="cdol" style="right:60px;top:1250px"><small>DOLLAR</small>HALI ARZON ↓</div>
+
+  <div class="chip" id="ctun" style="left:60px;top:360px"><small>TUNLARI</small>YOUTUBE DARSLAR</div>
+  <div class="code" id="code"><span class="k">&lt;h1&gt;</span>Salom, dunyo!<span class="k">&lt;/h1&gt;</span><br><span class="f">print</span>(<span class="s">"Hello world"</span>)<br><span class="k">if</span> ish == <span class="s">"bor"</span>:<span class="cur"></span></div>
+  <div id="bub"><small>ONAM</small>YANA O'YIN<br>O'YNAYAPSANMI?</div>
+
+  <div class="chip" id="c2016" style="left:60px;top:360px"><small>2016-YIL</small>BIRINCHI BUYURTMA</div>
+  <div class="card" id="pay" style="top:560px"><div class="ic" style="background:#16b357"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><small>TO'LOV QABUL QILINDI</small><b>Freelance · 1-buyurtma</b></div><div class="amt">+50 $</div></div>
+  <div class="big g" id="shirin" style="top:1180px"><small>HAYOTIMDAGI ENG SHIRIN</small>50 $</div>
+
+  <div class="chip" id="c2017" style="left:60px;top:360px"><small>2017-YIL</small>BIRINCHI ISH</div>
+  <div class="chip gold" id="cmaosh" style="left:0;right:0;margin:auto;width:max-content;top:1180px;font-size:56px"><small>MAOSH</small>300 $ / OY</div>
+  <div class="ha" id="ha1" style="left:90px;top:760px">HA-HA</div>
+  <div class="ha" id="ha2" style="right:90px;top:640px">HA-HA-HA</div>
+  <div class="ha" id="ha3" style="left:380px;top:980px">HAHA</div>
+
+  <div class="chip" id="c2020" style="left:60px;top:360px"><small>2020-YIL</small>MASOFADAN ISH</div>
+  <div class="chip red" id="ckar" style="right:60px;top:360px"><small>KARANTIN</small>HAMMA UYDA</div>
+  <div class="card" id="wire" style="top:1120px"><div class="ic" style="background:#2563eb"><svg width="60" height="60" viewBox="0 0 24 24"><path d="M3 12h15M13 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="tx"><small>XALQARO O'TKAZMA</small><b>Chet el kompaniyasi</b></div><div class="amt">+2 000 $</div></div>
+  <div class="big s" id="kulmaydi" style="top:560px">ENDI HECH KIM<br>KULMAYDI</div>
+
+  <div class="chip red" id="c2022" style="left:60px;top:360px"><small>2022-YIL OXIRI</small>SHOSHILINCH</div>
+  <div class="big m" id="ai" style="top:700px">SUN'IY<br>INTELLEKT<br><span style="color:#ff5a61">CHIQDI</span></div>
+  <div class="head" id="hd1" style="top:1120px"><small>YANGILIK</small>Dasturchilar kerak bo'lmay qoladimi?</div>
+  <div class="head" id="hd2" style="top:1270px"><small>XAVOTIR</small>"AI hammaning ishini oladi"</div>
+  <div id="ticker"><b>AI</b><span id="tkt">HAMMA QO'RQDI · DASTURCHILAR KERAK BO'LMAY QOLADIMI? · HAMMA QO'RQDI · DASTURCHILAR KERAK BO'LMAY QOLADIMI? ·</span></div>
+
+  <div class="big g m" id="komp" style="top:470px"><small>MEN ESA ISHDAN KETDIM</small>O'Z KOMPANIYAM</div>
+  <div class="chip" id="cuch" style="left:0;right:0;margin:auto;width:max-content;top:1250px"><small>BOSHLANISH</small>3 KISHI · 1 XONA</div>
+
+  <div class="big" id="mij" style="top:560px;font-size:170px"><small>MIJOZLAR</small><span id="mijn">10</span></div>
+  <div class="big g s" id="jam" style="top:350px"><small>JAMOA</small>40 KISHI</div>
+  <div id="ppl"></div>
+
+  <div class="chip gold" id="c2027" style="left:60px;top:360px"><small>2027-YIL</small>KOMPANIYA DAROMADI</div>
+  <div class="big g" id="mln" style="top:1100px;font-size:136px"><small>DAROMAD</small><span id="mlnn">0 $</span></div>
+
+  <div class="big xs" id="uham" style="top:1180px">U HAM O'YLAYAPTI:<br><span style="color:#9cc3ff;font-style:italic">«qani endi o'tmishga qaytsam…»</span></div>
+  <div class="big m" id="vaqt" style="top:520px">VAQT MASHINASI<br><span style="color:#ff5a61">YO'Q</span></div>
+  <div class="big xs" id="y2036" style="top:1060px"><small>2036-YIL · SIZ:</small></div>
+  <div class="typ" id="t2036" style="top:1140px" data-t="«Qani endi 2026-da boshlaganimda…»"></div>
+
+  <div class="big s wrap" id="q1" style="top:520px">SIZ BUGUN NIMANI<br><span style="color:#ffc93c">BOSHLAYSIZ?</span></div>
+  <div class="ctr" id="tags" style="top:900px;text-align:center"><div style="font:800 30px 'Inter Display';letter-spacing:5px;color:#e6eaf5;margin-bottom:22px;text-shadow:0 4px 14px #000">BITTA SO'Z BILAN YOZING</div><span class="tag">IT</span><span class="tag">BIZNES</span><span class="tag">SPORT</span><span class="tag" style="background:#ffc93c">…?</span></div>
+  <div id="dost">DO'STINGIZGA YUBORING  ➜</div>
+</div>
+<script src="cues.js"></script>
+<script>
+const W = 1080, H = 1920, C = window.CUES, S = C.sub, TOT = C.total;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const eo = p => 1 - Math.pow(1 - p, 3);
+const ei = p => p * p * p;
+const back = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+// ---------- assets ----------
+const cache = new Map(); const frameKeys = [];
+function load(src) {
+  if (cache.has(src)) return cache.get(src);
+  const p = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(src); im.src = src; });
+  cache.set(src, p); return p;
+}
+function frameSrc(clip, ct) { const i = Math.min(192, Math.max(1, Math.floor(ct * 24) + 1)); return `f/${clip}/${String(i).padStart(3, '0')}.jpg`; }
+async function frame(clip, ct) {
+  const src = frameSrc(clip, ct);
+  if (!cache.has(src)) { frameKeys.push(src); if (frameKeys.length > 40) cache.delete(frameKeys.shift()); }
+  return load(src);
+}
+const IMGS = ['01_jasur2026', '06_s0_phone', '08_s1_divan', '09_s3_uygonish', '10_s4_kod', '11_s4_close', '12_mama', '13_s5_50', '14_s6_ofis2017', '15_s7_remote', '16_s8_kompaniya', '18_s9_katta_ofis', '19_s10_oyna', '20_s11_paren', '21_cover'];
+const I = {};
+async function img(n) { if (!I[n]) I[n] = await load(n === '06_phone_cut' ? 'img/06_phone_cut.png' : `img/${n}.jpg`); return I[n]; }
+
+// ---------- camera ----------
+let shake = { x: 0, y: 0 };
+function xf(im, cx, cy, z, o = {}) {
+  const s = Math.max(W / im.width, H / im.height) * z;
+  const hw = W / 2 / (im.width * s), hh = H / 2 / (im.height * s);
+  cx = clamp(cx, hw, 1 - hw); cy = clamp(cy, hh, 1 - hh);
+  return { s, ox: W / 2 + (o.dx || 0) + shake.x - cx * im.width * s, oy: H / 2 + (o.dy || 0) + shake.y - cy * im.height * s };
+}
+function drawImg(im, cx, cy, z, o = {}) {
+  const T = xf(im, cx, cy, z, o);
+  ctx.save(); ctx.globalAlpha = o.alpha ?? 1; if (o.filter) ctx.filter = o.filter;
+  ctx.drawImage(im, T.ox, T.oy, im.width * T.s, im.height * T.s); ctx.restore(); return T;
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+// ---------- overlays ----------
+const sprite = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })();
+const MOTES = (() => { const r = rng(7); return Array.from({ length: 70 }, () => ({ x: r(), y: r(), d: .15 + r() * .85, ph: r() * 6.28, sp: .3 + r() })); })();
+function motes(t, zrate, tint, amt) {
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  for (const m of MOTES) {
+    const k = 1 + zrate * m.d * 2.2;
+    let x = (m.x + Math.sin(t * .23 * m.sp + m.ph) * .03 + t * .004 * m.sp) % 1, y = (m.y - t * .012 * m.sp + 10) % 1;
+    x = W / 2 + (x * W - W / 2) * k; y = H / 2 + (y * H - H / 2) * k;
+    const sz = 4 + m.d * m.d * 46; const a = amt * (m.d > .8 ? .18 : .5) * (.6 + .4 * Math.sin(t * 2 * m.sp + m.ph));
+    ctx.globalAlpha = clamp(a, 0, 1);
+    ctx.drawImage(sprite, x - sz / 2, y - sz / 2, sz, sz);
+  }
+  ctx.filter = 'none'; ctx.globalAlpha = .22 * amt; ctx.fillStyle = tint; ctx.globalCompositeOperation = 'soft-light'; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+const GRAIN = Array.from({ length: 4 }, (_, k) => { const c = document.createElement('canvas'); c.width = 360; c.height = 640; const g = c.getContext('2d'); const d = g.createImageData(360, 640); const r = rng(99 + k); for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+function finish(t, fi) {
+  ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .07; ctx.drawImage(GRAIN[fi % 4], 0, 0, W, H); ctx.restore();
+  const g = ctx.createRadialGradient(W / 2, H * .48, H * .28, W / 2, H * .48, H * .72); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // top/bottom grade for text legibility
+  const tg = ctx.createLinearGradient(0, 0, 0, 620); tg.addColorStop(0, 'rgba(0,0,0,.55)'); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 620);
+}
+function leak(t, a, col) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = a; const x = W * (.2 + .6 * (.5 + .5 * Math.sin(t * .35))); const g = ctx.createRadialGradient(x, -100, 0, x, -100, 1300); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+function glitch(fi, amt) {
+  const r = rng(fi * 31 + 5); ctx.save();
+  for (let i = 0; i < 9 * amt; i++) { const y = r() * H, h = 20 + r() * 140, off = (r() - .5) * 160 * amt; ctx.drawImage(cv, 0, y, W, h, off, y, W, h); }
+  ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .25 * amt; ctx.fillStyle = r() > .5 ? '#00ffd0' : '#ff2a6a'; ctx.fillRect(0, r() * H, W, 30 + r() * 90);
+  ctx.globalAlpha = .12 * amt; ctx.fillStyle = '#000'; for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+  ctx.restore();
+}
+
+// ---------- phone UI ----------
+const P_HEART = new Path2D('M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2.2 0 3.6 1.2 4.2 2.3h4c.6-1.1 2-2.3 4.2-2.3 3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z');
+const P_COM = new Path2D('M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z');
+const P_SEND = new Path2D('M22 3L2 11l7 3 3 7z');
+function icon(p, x, y, k, fill) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-12, -12); if (fill) { ctx.fillStyle = fill; ctx.fill(p); } else { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(p); } ctx.restore(); }
+function reelsUI(x0, y0, w, h, t, user, cap, liked) {
+  const k = w / 640; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  const g = ctx.createLinearGradient(0, y0 + h * .62, 0, y0 + h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)'); ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8 * k;
+  ctx.font = `800 ${34 * k}px "Inter Display"`; ctx.fillText('Reels', x0 + 28 * k, y0 + 70 * k);
+  const cx = x0 + w - 56 * k; let y = y0 + h * .55;
+  const items = [[P_HEART, liked ? '#ff3040' : null, '248K'], [P_COM, null, '3 412'], [P_SEND, null, '12K']];
+  for (const [p, f, n] of items) { icon(p, cx, y, 2.1 * k, f); ctx.font = `700 ${22 * k}px "Inter Display"`; ctx.textAlign = 'center'; ctx.fillText(n, cx, y + 50 * k); ctx.textAlign = 'left'; y += 120 * k; }
+  const by = y0 + h - 170 * k;
+  ctx.fillStyle = '#ffc93c'; ctx.beginPath(); ctx.arc(x0 + 52 * k, by, 24 * k, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `800 ${28 * k}px "Inter Display"`; ctx.fillText(user, x0 + 90 * k, by + 10 * k);
+  const uw = ctx.measureText(user).width; ctx.lineWidth = 2 * k; ctx.strokeStyle = '#fff'; rr(x0 + 104 * k + uw, by - 20 * k, 110 * k, 40 * k, 10 * k); ctx.stroke();
+  ctx.font = `700 ${22 * k}px "Inter Display"`; ctx.fillText('Obuna', x0 + 120 * k + uw, by + 8 * k);
+  ctx.font = `500 ${25 * k}px "Inter Display"`; ctx.fillText(cap, x0 + 28 * k, by + 66 * k);
+  ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x0, y0 + h - 6 * k, w, 4 * k);
+  ctx.fillStyle = '#fff'; ctx.fillRect(x0, y0 + h - 6 * k, w * ((t / 8) % 1), 4 * k);
+  ctx.restore();
+}
+function adUI(x0, y0, w, h, t, ta) {
+  const k = w / 640; ctx.save(); rr(x0, y0, w, h, 40 * k); ctx.clip();
+  const bg = ctx.createLinearGradient(0, y0, 0, y0 + h); bg.addColorStop(0, '#120a24'); bg.addColorStop(1, '#05050c'); ctx.fillStyle = bg; ctx.fillRect(x0, y0, w, h);
+  // header
+  ctx.fillStyle = '#e8323c'; ctx.beginPath(); ctx.arc(x0 + 58 * k, y0 + 120 * k, 30 * k, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `900 ${24 * k}px "Inter Display"`; ctx.textAlign = 'center'; ctx.fillText('ML', x0 + 58 * k, y0 + 129 * k); ctx.textAlign = 'left';
+  ctx.font = `800 ${28 * k}px "Inter Display"`; ctx.fillText('mamurovlab', x0 + 102 * k, y0 + 114 * k);
+  ctx.fillStyle = '#9aa1b8'; ctx.font = `600 ${22 * k}px "Inter Display"`; ctx.fillText('Reklama', x0 + 102 * k, y0 + 144 * k);
+  // card
+  const cy = y0 + 190 * k, ch = h - 460 * k, cx = x0 + 22 * k, cw = w - 44 * k;
+  const gr = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch); gr.addColorStop(0, '#ffc93c'); gr.addColorStop(1, '#ff6a3c'); ctx.fillStyle = gr; rr(cx, cy, cw, ch, 30 * k); ctx.fill();
+  const sh = ((t - ta) * .6) % 1.6 - .3; ctx.save(); rr(cx, cy, cw, ch, 30 * k); ctx.clip(); ctx.globalAlpha = .35; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(cx + cw * sh, cy); ctx.lineTo(cx + cw * sh + 90 * k, cy); ctx.lineTo(cx + cw * sh - 60 * k, cy + ch); ctx.lineTo(cx + cw * sh - 150 * k, cy + ch); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#1a0d00'; ctx.textAlign = 'center';
+  ctx.font = `900 ${30 * k}px "Inter Display"`; ctx.fillText('SIZNING BRENDINGIZ', cx + cw / 2, cy + ch * .3);
+  ctx.font = `900 ${66 * k}px "Inter Display"`; ctx.fillText('REKLAMA', cx + cw / 2, cy + ch * .46); ctx.fillText('UCHUN JOY', cx + cw / 2, cy + ch * .46 + 72 * k);
+  ctx.font = `700 ${26 * k}px "Inter Display"`; ctx.fillText('@mamurovlab · Direct', cx + cw / 2, cy + ch * .8);
+  // button
+  const pulse = 1 + .04 * Math.sin((t - ta) * 7);
+  ctx.save(); ctx.translate(x0 + w / 2, y0 + h - 200 * k); ctx.scale(pulse, pulse);
+  ctx.fillStyle = '#fff'; rr(-(w / 2 - 40 * k), -38 * k, w - 80 * k, 76 * k, 20 * k); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.font = `900 ${30 * k}px "Inter Display"`; ctx.fillText("DIRECT'GA YOZING  ➜", 0, 11 * k); ctx.restore();
+  ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
+  icon(P_HEART, x0 + 50 * k, y0 + h - 92 * k, 1.5 * k, '#ff3040'); icon(P_COM, x0 + 115 * k, y0 + h - 92 * k, 1.5 * k); icon(P_SEND, x0 + 180 * k, y0 + h - 92 * k, 1.5 * k);
+  ctx.restore();
+}
+// phone composite on 06 image; content(x,y,w,h) draws inside the screen
+const SCR = { x: 437, y: 634, w: 638, h: 1426 };
+async function phone(cx, cy, z, content, o = {}) {
+  const bg = await img('06_s0_phone'), cut = await img('06_phone_cut');
+  const T = drawImg(bg, cx, cy, z, o);
+  const x = T.ox + SCR.x * T.s, y = T.oy + SCR.y * T.s, w = SCR.w * T.s, h = SCR.h * T.s;
+  ctx.save(); rr(x - 4, y - 4, w + 8, h + 8, 46 * T.s); ctx.clip(); ctx.fillStyle = '#000'; ctx.fillRect(x - 4, y - 4, w + 8, h + 8); await content(x, y, w, h); ctx.restore();
+  drawImg(cut, cx, cy, z, o);
+}
+async function coverFrame(clip, ct, x, y, w, h) {
+  const f = await frame(clip, ct); const s = Math.max(w / f.width, h / f.height);
+  ctx.drawImage(f, x + (w - f.width * s) / 2, y + (h - f.height * s) / 2, f.width * s, f.height * s);
+}
+
+// ---------- shots ----------
+// each: [start, end, async draw(t, o)]
+const SH = [];
+const shot = (a, b, f, tr) => SH.push({ a, b, f, tr });
+const still = (n, k0, k1, ease = eio) => async (t, o, a, b) => { const p = ease(prog(t, a, b)); return drawImg(await img(n), lerp(k0[0], k1[0], p), lerp(k0[1], k1[1], p), lerp(k0[2], k1[2], p), o); };
+
+shot(0, S.y2026, async (t, o) => { const p = eio(prog(t, 0, S.y2026)); const z = 1.12 + .16 * p;
+  await phone(.5, lerp(.47, .5, p), z, async (x, y, w, h) => { await coverFrame('v0', t % 8, x, y, w, h); reelsUI(x, y, w, h, t, '@it.millioner', '2015-yilda boshlaganman…', t > 1.2); }, o); });
+shot(S.y2026, S.lenta, async (t, o, a, b) => { const p = eio(prog(t, a, b)); const f = await frame('v1', t - a); drawImg(f, .5, .55, 1.02 + .07 * p, o); }, 'whipU');
+shot(S.lenta, 14.0, async (t, o, a, b) => { const p = eio(prog(t, a, b)); const f = await frame('v0', 3 + t - a); const T = drawImg(f, .5, .5, 1.0 + .05 * p, o); reelsUI(T.ox, T.oy, f.width * T.s, f.height * T.s, t, '@it.millioner', 'Bugun daromad — 1 000 000 $', true); }, 'zoomIn');
+shot(14.0, S.ochdi, async (t, o, a, b) => { const p = eio(prog(t, a, b)); const f = await frame('v1', Math.min(7.99, 4 + t - a)); drawImg(f, lerp(.5, .45, p), lerp(.55, .48, p), 1.04 + .16 * p, o); }, 'zoomOut');
+shot(S.ochdi, S.ochsam, async (t, o) => { await warp(t); });
+shot(S.ochsam, S.tun, still('09_s3_uygonish', [.5, .4, 1.45], [.48, .5, 1.04], p => eo(p)), 'flashIn');
+shot(S.tun, S.close, still('10_s4_kod', [.56, .52, 1.08], [.6, .5, 1.2]), 'whipL');
+shot(S.close, S.onam, still('11_s4_close', [.55, .46, 1.02], [.55, .44, 1.14]), 'cut');
+shot(S.onam, S.y2016, async (t, o, a, b) => { const p = eo(prog(t, a + .05, a + .3)); return drawImg(await img('12_mama'), .5, .42, 1.0 + .16 * p + .02 * prog(t, a, b), o); }, 'cut');
+shot(S.y2016, S.y2017, still('13_s5_50', [.48, .42, 1.22], [.5, .5, 1.02], p => eo(p)), 'whipL');
+shot(S.y2017, S.y2020, still('14_s6_ofis2017', [.55, .55, 1.22], [.52, .55, 1.04]), 'whipL');
+shot(S.y2020, S.y2022, still('15_s7_remote', [.45, .5, 1.04], [.42, .44, 1.2]), 'whipL');
+shot(S.y2022, S.ketdim, async (t, o, a, b) => { const p = prog(t, a, b); drawImg(await img('15_s7_remote'), .42, .44, 1.25 + .1 * p, { ...o, filter: 'grayscale(1) blur(5px) brightness(.32)' });
+  ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .18 + .12 * Math.max(0, Math.sin(t * 6)); ctx.fillStyle = '#ff1e2d'; ctx.fillRect(0, 0, W, H); ctx.restore(); }, 'glitch');
+shot(S.ketdim, S.m10, still('16_s8_kompaniya', [.32, .52, 1.25], [.4, .5, 1.04], p => eo(p)), 'flashIn');
+shot(S.m10, S.jamoa, async (t, o, a, b) => { const p = prog(t, a, b); drawImg(await img('16_s8_kompaniya'), .45, .5, 1.04 - .04 * p, { ...o, filter: `brightness(${.55 + .25 * Math.abs(Math.sin(t * (3 + p * 9)))})` }); }, 'cut');
+shot(S.jamoa, S.y2027, still('18_s9_katta_ofis', [.5, .42, 1.45], [.5, .5, 1.02], p => eo(p)), 'zoomIn');
+shot(S.y2027, S.reklama, still('19_s10_oyna', [.42, .5, 1.0], [.46, .5, 1.14]), 'whipU');
+shot(S.reklama, 74.9, async (t, o, a, b) => { const p = eio(prog(t, a, b)); await phone(.5, .52, 1.32 - .12 * p, async (x, y, w, h) => adUI(x, y, w, h, t, a), o); }, 'whipU');
+shot(74.9, S.siz, async (t, o, a, b) => { const p1 = eo(prog(t, a, S.vaqt)), p2 = eio(prog(t, S.vaqt, b)); return drawImg(await img('20_s11_paren'), lerp(.5, .36, p2), lerp(.5, .54, p2), 1.0 + .06 * p1 + .42 * p2, o); }, 'zoomOut');
+shot(S.siz, TOT, async (t, o, a, b) => { const p = prog(t, a, b); drawImg(await img('21_cover'), .5, .5, 1.04 + .06 * p, { ...o, filter: 'blur(3px) brightness(.42) saturate(1.1)' }); }, 'flashIn');
+
+// ---------- warp ----------
+const STREAK = (() => { const r = rng(3); return Array.from({ length: 160 }, () => ({ a: r() * 6.283, o: r(), l: .05 + r() * .25, c: ['#7fe3ff', '#ffffff', '#ffc93c', '#b388ff'][Math.floor(r() * 4)] })); })();
+async function warp(t) {
+  const a = S.ochdi;
+  if (t < a + .7) {
+    const f = await frame('v1', 7.99); drawImg(f, .45, .48, 1.2 + (t - a) * .12);
+  } else if (t < a + 1.0) {
+    const p = eio(prog(t, a + .7, a + 1.0)); const f = await frame('v1', 7.99);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(1 + p * .2, Math.max(.004, 1 - p)); ctx.filter = `brightness(${1 + p * 3})`; ctx.drawImage(f, -W / 2, -H / 2, W, H); ctx.restore();
+  } else {
+    const q = prog(t, a + 1.0, S.ochsam); const sp = ei(q) * 3.2 + q * .8;
+    ctx.fillStyle = '#02030a'; ctx.fillRect(0, 0, W, H);
+    const pl = 1 - prog(t, a + 1.0, a + 1.12); if (pl > 0) { ctx.fillStyle = '#fff'; ctx.globalAlpha = pl; ctx.fillRect(W / 2 - 300 * pl, H / 2 - 2, 600 * pl, 4); ctx.globalAlpha = 1; }
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    const R = 1250;
+    for (const s of STREAK) { const r0 = ((s.o + sp) % 1); const r1 = Math.min(1.2, r0 + s.l * (.3 + q * 1.4)); ctx.strokeStyle = s.c; ctx.globalAlpha = clamp(r0 * 1.6) * .8 * clamp(q * 4); ctx.lineWidth = 1 + r0 * 6;
+      ctx.beginPath(); ctx.moveTo(Math.cos(s.a) * r0 * r0 * R, Math.sin(s.a) * r0 * r0 * R); ctx.lineTo(Math.cos(s.a) * r1 * r1 * R, Math.sin(s.a) * r1 * r1 * R); ctx.stroke(); }
+    ctx.restore();
+    // calendar pages flying at the camera
+    for (let i = 0; i < 7; i++) { const pp = (q * 2.4 + i / 7) % 1; const z = .15 + ei(pp) * 3.2; const yr = 2026 - Math.floor(q * 11) - i % 3;
+      ctx.save(); ctx.globalAlpha = clamp((1 - pp) * 2.5) * clamp(pp * 6) * .9; ctx.translate(W / 2 + Math.cos(i * 2.4) * 380 * z, H / 2 + Math.sin(i * 2.4) * 520 * z); ctx.rotate((i - 3) * .35 + pp * 1.4 * (i % 2 ? 1 : -1)); ctx.scale(z, z);
+      ctx.fillStyle = '#fff'; rr(-110, -130, 220, 260, 16); ctx.fill(); ctx.fillStyle = '#e8323c'; rr(-110, -130, 220, 64, [16, 16, 0, 0]); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.font = '900 64px "Inter Display"'; ctx.textAlign = 'center'; ctx.fillText(String(Math.max(2015, yr)), 0, 50); ctx.restore(); }
+    const fl = clamp(1 - Math.abs(t - (S.ochsam - .05)) / .18); if (fl > 0) { ctx.fillStyle = `rgba(255,255,255,${fl})`; ctx.fillRect(0, 0, W, H); }
+  }
+}
+
+// ---------- transitions ----------
+const TRD = { whipU: .32, whipL: .32, zoomIn: .36, zoomOut: .36, glitch: .3, flashIn: .5, cut: 0 };
+async function drawShot(i, t, o = {}) { const s = SH[i]; return s.f(t, o, s.a, s.b); }
+async function drawMB(i, t, o, vx, vy, n = 5) {
+  for (let k = 0; k < n; k++) { const f = k / (n - 1) - .5; await drawShot(i, t, { ...o, dx: (o.dx || 0) + vx * f, dy: (o.dy || 0) + vy * f, alpha: k === 0 ? 1 : 1 / (k + 1) }); }
+}
+async function scene(t, fi) {
+  let i = SH.findIndex(s => t >= s.a && t < s.b); if (i < 0) i = SH.length - 1;
+  const cur = SH[i], nxt = SH[i + 1];
+  // transition window into shot i (second half) or out to shot i+1 (first half)
+  let tr = null;
+  if (nxt && TRD[nxt.tr] && t > nxt.a - TRD[nxt.tr] / 2) tr = { type: nxt.tr, d: TRD[nxt.tr], b: nxt.a, from: i, to: i + 1 };
+  else if (TRD[cur.tr] && t < cur.a + TRD[cur.tr] / 2 && i > 0) tr = { type: cur.tr, d: TRD[cur.tr], b: cur.a, from: i - 1, to: i };
+  if (!tr) { await drawShot(i, t); return; }
+  const p = prog(t, tr.b - tr.d / 2, tr.b + tr.d / 2), e = eio(p), out = t < tr.b;
+  const ta = out ? t : Math.min(t, SH[tr.from].b - 1e-3), tb = out ? Math.max(t, SH[tr.to].a) : t;
+  if (tr.type === 'whipU' || tr.type === 'whipL') {
+    const v = Math.sin(p * Math.PI) * 420, dir = tr.type === 'whipU' ? [0, -1] : [-1, 0], D = tr.type === 'whipU' ? H : W;
+    const sh = e * D;
+    await drawMB(tr.from, ta, { dx: dir[0] * sh, dy: dir[1] * sh }, dir[0] * v, dir[1] * v);
+    await drawMB(tr.to, tb, { dx: dir[0] * (sh - D), dy: dir[1] * (sh - D) }, dir[0] * v, dir[1] * v);
+  } else if (tr.type === 'zoomIn' || tr.type === 'zoomOut') {
+    const zi = tr.type === 'zoomIn';
+    if (out) { await drawShot(tr.from, ta); const k = 1 + e * (zi ? .35 : -.2); zoomBlur(k, e * 10); }
+    else { await drawShot(tr.to, tb); const k = 1 + (1 - e) * (zi ? -.2 : .3); zoomBlur(k, (1 - e) * 10); }
+    ctx.fillStyle = `rgba(255,255,255,${.25 * Math.sin(p * Math.PI)})`; ctx.fillRect(0, 0, W, H);
+  } else if (tr.type === 'glitch') {
+    await drawShot(out ? tr.from : tr.to, out ? ta : tb); glitch(fi, 1.4 * Math.sin(p * Math.PI) + .2);
+  } else if (tr.type === 'flashIn') {
+    await drawShot(out ? tr.from : tr.to, out ? ta : tb); ctx.fillStyle = `rgba(255,255,255,${Math.pow(Math.sin(p * Math.PI), 1.5)})`; ctx.fillRect(0, 0, W, H);
+  }
+}
+const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tctx = tmp.getContext('2d');
+function zoomBlur(k, blur) { tctx.clearRect(0, 0, W, H); tctx.drawImage(cv, 0, 0); ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.filter = `blur(${blur.toFixed(1)}px)`; ctx.drawImage(tmp, -W / 2, -H / 2); ctx.restore(); }
+
+// ---------- confetti ----------
+const CONF = (() => { const r = rng(11); return Array.from({ length: 150 }, () => ({ x: .5 + (r() - .5) * .3, vx: (r() - .5) * 1700, vy: -900 - r() * 1700, rot: r() * 6, vr: (r() - .5) * 18, c: ['#ffc93c', '#ffffff', '#ff6a3c', '#4cc9ff', '#16b357'][Math.floor(r() * 5)], w: 12 + r() * 16 })); })();
+function confetti(t, t0) {
+  const dt = t - t0; if (dt < 0 || dt > 3.2) return;
+  ctx.save(); for (const c of CONF) { const x = c.x * W + c.vx * dt * (1 - dt * .15), y = H * .62 + c.vy * dt + 1400 * dt * dt; if (y > H + 50) continue;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(c.rot + c.vr * dt); ctx.scale(1, Math.cos(dt * 8 + c.rot)); ctx.globalAlpha = clamp(3.2 - dt); ctx.fillStyle = c.c; ctx.fillRect(-c.w / 2, -c.w * .3, c.w, c.w * .6); ctx.restore(); }
+  ctx.restore();
+}
+
+// ---------- HUD ----------
+const TX = [];
+function tx(id, tin, tout, anim = 'pop') { TX.push({ el: $(id), tin, tout, anim }); }
+tx('hook', 0, S.y2026 - .2, 'hold');
+tx('c2026', S.y2026 + .25, S.lenta - .15, 'left');
+tx('clenta', S.lenta + .15, 13.85, 'left');
+tx('tqani', S.qani, S.ochdi - .05, 'type');
+tx('yr', S.ochdi + 1.05, S.ochsam - .05, 'hold');
+tx('b2015', S.ochsam + .05, S.qolim - .2, 'slam');
+tx('ctel', S.qolim, S.tun - .15, 'rise');
+tx('cdol', S.qolim + .55, S.tun - .15, 'rise');
+tx('ctun', S.tun + .2, S.onam - .1, 'left');
+tx('code', S.tun + .35, S.onam - .1, 'rise');
+tx('bub', S.onam + .25, S.y2016 - .15, 'pop');
+tx('c2016', S.y2016 + .2, S.y2017 - .15, 'left');
+tx('pay', S.buyurtma, S.y2017 - .15, 'drop');
+tx('shirin', S.shirin, S.y2017 - .15, 'pop');
+tx('c2017', S.y2017 + .2, S.y2020 - .15, 'left');
+tx('cmaosh', S.maosh - .1, S.y2020 - .15, 'pop');
+tx('ha1', S.kul + .05, S.y2020 - .15, 'pop'); tx('ha2', S.kul + .22, S.y2020 - .15, 'pop'); tx('ha3', S.kul + .4, S.y2020 - .15, 'pop');
+tx('c2020', S.y2020 + .2, S.y2022 - .15, 'left');
+tx('ckar', S.uyda, S.oyiga - .1, 'pop');
+tx('wire', S.oyiga, S.y2022 - .15, 'drop');
+tx('kulmaydi', S.kulmaydi, S.y2022 - .15, 'slam');
+tx('c2022', S.y2022 + .2, S.ketdim - .15, 'left');
+tx('ai', S.ai, S.ketdim - .15, 'slam');
+tx('hd1', S.qorqdi, S.ketdim - .15, 'left'); tx('hd2', S.qorqdi + .5, S.ketdim - .15, 'left');
+tx('ticker', S.qorqdi - .2, S.ketdim - .15, 'rise');
+tx('komp', S.ketdim + .1, S.m10 - .15, 'slam');
+tx('cuch', S.uch, S.m10 - .15, 'pop');
+tx('mij', S.m10, S.jamoa - .1, 'pop');
+tx('jam', S.jamoa + .15, S.y2027 - .15, 'pop');
+tx('ppl', S.jamoa + .1, S.y2027 - .15, 'hold');
+tx('c2027', S.y2027 + .2, S.reklama - .15, 'left');
+tx('mln', S.daromad - .3, S.reklama - .15, 'pop');
+tx('uham', S.uham, S.vaqt - .15, 'rise');
+tx('vaqt', S.vaqt, S.siz - .15, 'slam');
+tx('y2036', S.lekin, S.siz - .15, 'rise');
+tx('t2036', S.lekin + .3, S.siz - .15, 'type');
+tx('q1', S.siz, TOT + 1, 'pop');
+tx('tags', S.bitta, TOT + 1, 'rise');
+tx('dost', S.bitta + .6, TOT + 1, 'pop');
+for (const e of TX) if (e.anim === 'type') { const s = e.el.dataset.t; e.el.innerHTML = [...s].map(c => `<span class="c">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); e.chars = [...e.el.querySelectorAll('.c')]; }
+const PPL = $('ppl'); for (let i = 0; i < 40; i++) PPL.appendChild(document.createElement('i'));
+function hud(t) {
+  for (const e of TX) {
+    const st = e.el.style;
+    if (t < e.tin - .01 || t > e.tout + .3) { st.opacity = 0; continue; }
+    const po = prog(t, e.tout, e.tout + .25); let op = 1 - po, tr = '', fl = '';
+    if (e.anim === 'pop') { const p = prog(t, e.tin, e.tin + .38); op *= clamp(p * 3); tr = `scale(${(.65 + .35 * back(p)) * (1 - .08 * po)})`; fl = p < 1 ? `blur(${(1 - p) * 12}px)` : ''; }
+    else if (e.anim === 'slam') { const p = prog(t, e.tin, e.tin + .2); op *= clamp(p * 4); tr = `scale(${(1 + 1.4 * (1 - eo(p))) * (1 + .03 * prog(t, e.tin, e.tout))})`; fl = p < 1 ? `blur(${(1 - p) * 8}px)` : ''; }
+    else if (e.anim === 'rise') { const p = eo(prog(t, e.tin, e.tin + .45)); op *= p; tr = `translateY(${(1 - p) * 60}px)`; }
+    else if (e.anim === 'left') { const p = eo(prog(t, e.tin, e.tin + .4)); op *= p; tr = `translateX(${(1 - p) * -90}px)`; }
+    else if (e.anim === 'drop') { const p = prog(t, e.tin, e.tin + .45); op *= clamp(p * 3); tr = `translateY(${(1 - back(p)) * -260}px)`; }
+    else if (e.anim === 'type') { const n = (t - e.tin) * 26; e.chars.forEach((c, i) => c.style.opacity = clamp(n - i)); }
+    st.opacity = op; st.transform = tr; st.filter = fl;
+  }
+  // hook text: "2015 → " and "?" appear with narration
+  const hp = prog(t, S.agar, S.agar + .35); $('hpre').textContent = hp > 0 ? '2015 → ' : ''; $('hq').style.opacity = hp; $('hooks').textContent = t < S.agar ? 'IT-MILLIONER · DAROMAD' : 'AGAR IT’NI TANLASAM…';
+  $('hook').style.transform = `scale(${lerp(1, .7, eo(hp))})`;
+  // loop: last 0.35 s returns to the first frame text
+  if (t > TOT - .35) { const p = prog(t, TOT - .35, TOT); $('hook').style.opacity = p; $('hpre').textContent = ''; $('hq').style.opacity = 0; $('hooks').textContent = 'IT-MILLIONER · DAROMAD'; $('hook').style.transform = 'scale(1)'; for (const id of ['q1', 'tags', 'dost']) $(id).style.opacity = 1 - p; }
+  // year counter in the warp
+  const yp = eio(prog(t, S.ochdi + 1.1, S.ochsam - .15)); $('yr').textContent = Math.round(lerp(2026, 2015, yp));
+  // header (ad slot) at the start and the end
+  const hv = t < S.y2026 - .15 ? 1 : t > S.reklama ? prog(t, S.reklama, S.reklama + .4) : 0; $('hdr').style.opacity = hv;
+  // year timeline 2015..2027
+  const K = [[S.ochsam, 2015], [S.y2016, 2016], [S.y2017, 2017], [S.y2020, 2020], [S.y2022, 2022], [S.ketdim, 2023], [S.m10, 2024], [S.jamoa, 2026], [S.y2027, 2027]];
+  let yv = 2015; for (let i = 0; i < K.length; i++) if (t >= K[i][0]) { const nx = K[i][1], pv = i ? K[i - 1][1] : 2015; yv = lerp(pv, nx, eio(prog(t, K[i][0], K[i][0] + .6))); }
+  const tlv = t > S.ochsam + .6 && t < S.reklama ? Math.min(prog(t, S.ochsam + .6, S.ochsam + 1), 1 - prog(t, S.reklama - .3, S.reklama)) : 0;
+  $('tl').style.opacity = tlv;
+  const fx = (yv - 2015) / 12; $('tlf').style.width = (fx * 100) + '%'; $('tld').style.left = (fx * 100) + '%';
+  TICKS.forEach(([y, el]) => el.className = 'tk' + (yv >= y - .01 ? ' on' : ''));
+  // counters
+  const mv = t < S.m1000 ? 10 : t < S.m10000 ? Math.round(lerp(10, 1000, eo(prog(t, S.m1000 - .2, S.m1000 + .25)))) : Math.round(lerp(1000, 10000, eo(prog(t, S.m10000 - .2, S.m10000 + .3))));
+  $('mijn').textContent = mv.toLocaleString('fr-FR').replace(/ /g, ' ');
+  const dv = Math.round(1e6 * eo(prog(t, S.daromad, S.million)) / 1000) * 1000; $('mlnn').textContent = dv.toLocaleString('fr-FR').replace(/ /g, ' ') + ' $';
+  [...PPL.children].forEach((el, i) => { const p = prog(t, S.jamoa + .2 + i * .03, S.jamoa + .45 + i * .03); el.style.opacity = p; el.style.transform = `scale(${.4 + .6 * back(p)})`; });
+  $('tkt').style.transform = `translateX(${-(t - S.qorqdi) * 260}px)`;
+  // shake on the HUD
+  $('hud').style.transform = `translate(${shake.x * .6}px,${shake.y * .6}px)`;
+}
+const TICKS = [2015, 2017, 2020, 2022, 2025, 2027].map(y => { const el = document.createElement('div'); el.className = 'tk'; el.textContent = y; el.style.left = ((y - 2015) / 12 * 100) + '%'; $('tl').appendChild(el); return [y, el]; });
+
+// impacts → camera shake
+const HITS = [[S.agar, 10], [S.ochdi, 14], [S.ochsam, 22], [S.onam + .25, 8], [S.buyurtma, 6], [S.kulmaydi, 12], [S.y2022, 12], [S.ai, 16], [S.ketdim, 14], [S.jamoa, 10], [S.million, 26], [S.vaqt, 16], [S.siz, 8]];
+function doShake(t) { let x = 0, y = 0; for (const [ti, A] of HITS) { const d = t - ti; if (d < 0 || d > .6) continue; const k = A * Math.exp(-d * 9); x += k * Math.sin(d * 71); y += k * Math.cos(d * 53); } shake = { x, y }; }
+
+const OFF = +((location.search.match(/off=([\d.]+)/) || [0, 0])[1]);
+window.render = async function (t0) {
+  const t = t0 + OFF, fi = Math.round(t * 60);
+  doShake(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  await scene(t, fi);
+  // glitch bursts
+  if (t > S.ochdi && t < S.ochdi + .72) glitch(fi, .6 + .8 * prog(t, S.ochdi, S.ochdi + .7));
+  if (t > S.qorqdi && t < S.qorqdi + .25) glitch(fi, 1);
+  // atmosphere
+  const warm = (t >= S.ochsam && t < S.y2020) || (t >= S.ketdim && t < S.jamoa);
+  if (warm) { motes(t, .3, '#ffb347', 1); leak(t, .22, 'rgba(255,170,80,.9)'); }
+  else if (t >= S.jamoa && t < S.reklama) motes(t, .2, '#8fb8ff', .7);
+  else if (t < S.ochdi || t >= S.reklama) motes(t, .15, '#5a8cff', .45);
+  if (t >= S.million - .05) confetti(t, S.million);
+  // loop return to the first frame
+  if (t > TOT - .35) { tctx.clearRect(0, 0, W, H); tctx.drawImage(cv, 0, 0); await SH[0].f(0, {}); ctx.save(); ctx.globalAlpha = 1 - prog(t, TOT - .35, TOT); ctx.drawImage(tmp, 0, 0); ctx.restore(); }
+  finish(t, fi);
+  hud(t);
+};
+(async () => { for (const n of IMGS) await img(n); await img('06_phone_cut'); })();
+window.ready = async () => { for (const n of IMGS) await img(n); await img('06_phone_cut'); await document.fonts.ready; };
+</script>
+</body></html>
