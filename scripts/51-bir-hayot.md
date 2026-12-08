@@ -75,6 +75,8 @@ Qaysi ishni «ertaga»ga qoldiryapsiz? Bitta so'z: SPORT, TIL, BIZNES, SAYOHAT �
 
 # Промты для Gemini (Nano Banana Pro)
 
+> 08.12: Gemini отказал («интересы сторонних поставщиков контента»). Убрал слова про «animated film» (фильтр узнаёт в них стиль студий), промты переписаны.
+
 ## Как делать
 - К каждому промту прикладывать лист героя `49_jasur2026.png` (из ролика 49). Для 04, 10, 11 и 12 — ещё лист старого Jasur (картинка 00).
 - Формат 9:16, вертикально. Если Gemini выдаёт квадрат — попросить «make it vertical 9:16».
@@ -83,67 +85,67 @@ Qaysi ishni «ertaga»ga qoldiryapsiz? Bitta so'z: SPORT, TIL, BIZNES, SAYOHAT �
 
 **00 → `51_00_qari_sheet.png`** (лист старого Jasur, приложить `49_jasur2026.png`)
 ```
-Character reference sheet, same character as in the attached reference but 45 years older: Jasur at 75, same face shape, same eyes, grey-white short hair, grey stubble, deep wrinkles, slightly stooped, wearing a plain dark grey cardigan over a white t-shirt and grey trousers. Stylized 3D animated film style, soft global illumination, rich warm colors. Front view, three-quarter view, side view, full body, clean light grey background. Consistent face and proportions. No text, no letters, no logos, no watermarks.
+Character reference sheet, man from the attached image but 45 years older: Jasur at 75, same face shape, same eyes, grey-white short hair, grey stubble, deep wrinkles, slightly stooped, wearing a plain dark grey cardigan over a white t-shirt and grey trousers. Original stylized 3D illustration, smooth clay-like render, soft global illumination, rich warm colors. Front view, three-quarter view, side view, full body, clean light grey background. Consistent face and proportions. No text, no letters, no logos, no watermarks.
 ```
 
 **01 → `51_01_divan.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, soft global illumination, cinematic depth of field. The same character as in the attached reference, Jasur, 30, in a black hoodie, slumped deep into an old sofa at night in a small dim apartment room, holding a smartphone close to his face; the cold blue phone light is the main light on his tired face. Around him: snack wrappers, an empty tea cup, a wall clock showing 1:47, a closed laptop gathering dust, a pair of new running shoes still in the box in the corner. Moody teal-and-orange lighting, warm lamp in the background. Keep the top fifth of the frame calm and dark for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, soft global illumination, shallow depth of field. The man from the attached image, Jasur, 30, in a black hoodie, slumped deep into an old sofa at night in a small dim apartment room, holding a smartphone close to his face; the cold blue phone light is the main light on his tired face. Around him: snack wrappers, an empty tea cup, a wall clock showing 1:47, a closed laptop gathering dust, a pair of new running shoes still in the box in the corner. Moody teal-and-orange lighting, warm lamp in the background. Keep the top fifth of the frame calm and dark for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **02 → `51_02_kishan.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, dramatic lighting, cinematic depth of field. Close-up of the same character as in the attached reference, Jasur, sitting in the dark; his wrists are wrapped and tied together by several glowing white phone charging cables like chains, the cables lead to a bright smartphone floating in front of him. Small glowing heart and like icons float in the air around the phone like candy. His face shows hypnotized half-closed eyes. Dark blue background, the phone is the brightest point. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, dramatic lighting, shallow depth of field. Close-up of the man from the attached image, Jasur, sitting in the dark; his wrists are wrapped and tied together by several glowing white phone charging cables like chains, the cables lead to a bright smartphone floating in front of him. Small glowing heart and like icons float in the air around the phone like candy. His face shows hypnotized half-closed eyes. Dark blue background, the phone is the brightest point. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **03 → `51_03_odamlar.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, warm evening light, cinematic depth of field. The same character as in the attached reference, Jasur, stands in the foreground of an Uzbek mahalla street holding a pair of red boxing gloves, looking unsure. Behind him, in soft focus, a group of neighbors and relatives — older women in colorful headscarves, men in doppi skullcaps, an uncle on a bench — whisper to each other, frown and point at him. Traditional courtyard gates, a mulberry tree, a blue gas pipe along the wall. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, warm evening light, shallow depth of field. The man from the attached image, Jasur, stands in the foreground of an Uzbek mahalla street holding a pair of red boxing gloves, looking unsure. Behind him, in soft focus, a group of neighbors and relatives — older women in colorful headscarves, men in doppi skullcaps, an uncle on a bench — whisper to each other, frown and point at him. Traditional courtyard gates, a mulberry tree, a blue gas pipe along the wall. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **04 → `51_04_qari_divan.png`** (приложить лист старого Jasur `51_00` и картинку `51_01`)
 ```
-Vertical 9:16 frame, the exact same room, sofa, camera angle and composition as in the attached scene image, but 45 years later. The character is now the old Jasur from the attached old-age reference sheet, 75, grey hair and wrinkles, in a grey cardigan, slumped on the same worn sofa in the same pose, still holding a smartphone close to his face, the phone light on his tired old face. The room is older: faded wallpaper, dusty shelves, the same running shoes in the corner still in their box, now dusty. Stylized 3D animated film style, soft global illumination, melancholic lighting. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, the exact same room, sofa, camera angle and composition as in the attached scene image, but 45 years later. The character is now the old Jasur from the attached old-age reference sheet, 75, grey hair and wrinkles, in a grey cardigan, slumped on the same worn sofa in the same pose, still holding a smartphone close to his face, the phone light on his tired old face. The room is older: faded wallpaper, dusty shelves, the same running shoes in the corner still in their box, now dusty. Original stylized 3D illustration, smooth clay-like render, soft global illumination, melancholic lighting. No text, no letters, no logos, no watermarks.
 ```
 
 **05 → `51_05_boks.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, dynamic action pose, cinematic depth of field. The same character as in the attached reference, Jasur, 30, in a sweaty grey tank top and red boxing gloves, throws a powerful punch at a heavy bag in a gritty boxing gym, the bag swings, sweat drops fly in the backlight, dust in the light beams. Determined face. Low camera angle. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, dynamic action pose, shallow depth of field. The man from the attached image, Jasur, 30, in a sweaty grey tank top and red boxing gloves, throws a powerful punch at a heavy bag in a gritty boxing gym, the bag swings, sweat drops fly in the backlight, dust in the light beams. Determined face. Low camera angle. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **06 → `51_06_til.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, soft morning light, cinematic depth of field. The same character as in the attached reference, Jasur, 30, wearing headphones, sits at a small desk by a window full of colorful sticky notes, a notebook full of handwritten words, a pencil in his hand, a cup of tea, a globe on the desk; he smiles with focus as if he just understood something. Keep the top fifth of the frame calm for a title. No text, no readable letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, soft morning light, shallow depth of field. The man from the attached image, Jasur, 30, wearing headphones, sits at a small desk by a window full of colorful sticky notes, a notebook full of handwritten words, a pencil in his hand, a cup of tea, a globe on the desk; he smiles with focus as if he just understood something. Keep the top fifth of the frame calm for a title. No text, no readable letters, no logos, no watermarks.
 ```
 
 **07 → `51_07_biznes.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, warm golden morning light, cinematic depth of field. The same character as in the attached reference, Jasur, 30, in an apron over a white t-shirt, proudly opens the glass door of his own tiny cozy coffee shop on a Tashkent street, string lights, a few chairs outside, the first customer approaching. Big proud nervous smile. Keep the top fifth of the frame calm for a title. No text, no readable letters on signs, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, warm golden morning light, shallow depth of field. The man from the attached image, Jasur, 30, in an apron over a white t-shirt, proudly opens the glass door of his own tiny cozy coffee shop on a Tashkent street, string lights, a few chairs outside, the first customer approaching. Big proud nervous smile. Keep the top fifth of the frame calm for a title. No text, no readable letters on signs, no logos, no watermarks.
 ```
 
 **08 → `51_08_tog.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, epic sunrise, cinematic depth of field. The same character as in the attached reference, Jasur, 30, in a hiking jacket with a backpack, stands on a rocky mountain summit in the Chimgan mountains with both arms raised in victory, seen slightly from behind and below, golden sunrise light, a sea of clouds and snowy peaks below. Keep the top fifth of the frame open sky for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, epic sunrise, shallow depth of field. The man from the attached image, Jasur, 30, in a hiking jacket with a backpack, stands on a rocky mountain summit in the Chimgan mountains with both arms raised in victory, seen slightly from behind and below, golden sunrise light, a sea of clouds and snowy peaks below. Keep the top fifth of the frame open sky for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **09 → `51_09_yiqildi.png`**
 ```
-Vertical 9:16 frame, stylized 3D animated film style, bright daylight, cinematic depth of field. The same character as in the attached reference, Jasur, 30, in sportswear, has just fallen on a running track; he is pushing himself up from one knee, a scraped knee, dust in the air, but he is grinning with stubborn determination, looking forward. Low dynamic camera angle. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, bright daylight, shallow depth of field. The man from the attached image, Jasur, 30, in sportswear, has just fallen on a running track; he is pushing himself up from one knee, a scraped knee, dust in the air, but he is grinning with stubborn determination, looking forward. Low dynamic camera angle. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **10 → `51_10_qari_afsus.png`** (приложить лист старого Jasur `51_00`)
 ```
-Vertical 9:16 frame, stylized 3D animated film style, cold dim lighting, cinematic depth of field. The old Jasur from the attached reference, 75, grey hair, grey cardigan, sits alone on a worn sofa in a dim grey room, a smartphone lying face-down next to him, he stares at an empty wall with sad, regretful eyes. Rain on the window. Desaturated blue-grey colors. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, cold dim lighting, shallow depth of field. The old Jasur from the attached reference, 75, grey hair, grey cardigan, sits alone on a worn sofa in a dim grey room, a smartphone lying face-down next to him, he stares at an empty wall with sad, regretful eyes. Rain on the window. Desaturated blue-grey colors. Keep the top fifth of the frame calm for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **11 → `51_11_qari_baxtli.png`** (приложить лист старого Jasur `51_00`)
 ```
-Vertical 9:16 frame, stylized 3D animated film style, warm golden light, cinematic depth of field. The old Jasur from the attached reference, 75, grey hair, cardigan, stands smiling with happy tears in front of a big wall covered with framed photos and souvenirs of his life: boxing gloves hanging on a nail, a mountain summit photo, a photo of a small coffee shop, travel tickets, a guitar, medals, photos with friends and family. Warm sunset light through the window. Keep the top fifth of the frame calm for a title. No text, no readable letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, warm golden light, shallow depth of field. The old Jasur from the attached reference, 75, grey hair, cardigan, stands smiling with happy tears in front of a big wall covered with framed photos and souvenirs of his life: boxing gloves hanging on a nail, a mountain summit photo, a photo of a small coffee shop, travel tickets, a guitar, medals, photos with friends and family. Warm sunset light through the window. Keep the top fifth of the frame calm for a title. No text, no readable letters, no logos, no watermarks.
 ```
 
 **12 → `51_12_cover.png`** — обложка (приложить оба листа героя)
 ```
-Vertical 9:16 cover image, stylized 3D animated film style, dramatic cinematic lighting. A close-up portrait of Jasur whose face is split vertically down the middle: the left half is the young 30-year-old Jasur from the first reference, lit by warm golden light; the right half is the old 75-year-old Jasur from the second reference, lit by cold blue light, with a seamless blend in the middle. Between them in the background a large glowing hourglass with golden sand running out. Dark background. The face fills the upper and middle part of the frame; leave the lower third darker and empty for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 cover image, original stylized 3D illustration, smooth clay-like render, dramatic cinematic lighting. A close-up portrait of Jasur whose face is split vertically down the middle: the left half is the young 30-year-old Jasur from the first reference, lit by warm golden light; the right half is the old 75-year-old Jasur from the second reference, lit by cold blue light, with a seamless blend in the middle. Between them in the background a large glowing hourglass with golden sand running out. Dark background. The face fills the upper and middle part of the frame; leave the lower third darker and empty for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **Зелёный фон для параллакса** — для 01, 04, 05 и 08. Отправить в Gemini вместе с готовой картинкой:
