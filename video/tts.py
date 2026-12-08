@@ -2,6 +2,7 @@ import json, sys, base64, urllib.request, urllib.error, os, time
 # Usage: GEMINI_API_KEY=... python3 video/tts.py "Matn" out.wav   (env: V=voice, M=model)
 key=os.environ["GEMINI_API_KEY"]; text=sys.argv[1]; out=sys.argv[2]
 model=os.environ.get("M","gemini-3.8-flash-tts"); voice=os.environ.get("V","Fenrir"); style=os.environ.get("STYLE","")
+if style: print("STYLE is ignored: TTS reads the instruction aloud (08.12, reels 52 and promo)",file=sys.stderr); style=""
 body={"contents":[{"parts":[{"text":style+text}]}],
  "generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":voice}}}}}
 for i in range(4):

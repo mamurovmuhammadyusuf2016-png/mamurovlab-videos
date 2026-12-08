@@ -72,25 +72,10 @@ function slam(el, t, a, b, o = {}) {
   el.style.filter = blur > .1 ? `blur(${blur}px)` : 'none';
   return op;
 }
-const SUB = [
-  [0.00, 2.62, "Uyimizda <b>besh kishi</b> yashaydi."],
-  [2.69, 5.80, "Lekin kechqurun — <b>hech kim</b> gaplashmaydi."],
-  [5.88, 9.30, "Faqat buvim dasturxonda <b>yolg'iz</b> o'tirardi."],
-  [9.44, 10.90, "Bir kuni kechqurun…"],
-  [15.01, 17.50, "Biz… bir-birimizga <b>qaradik</b>."],
-  [17.64, 19.10, "Buvim <b>sham</b> yoqdi."],
-  [19.24, 21.85, "Biz <b>uch soat</b> gaplashdik."],
-  [21.99, 24.10, "Dadamning yoshligini <b>birinchi marta</b> eshitdim."],
-  [24.23, 25.05, "Svet yondi."],
-  [25.17, 25.90, "Va men ko'rdim:"],
-  [25.99, 27.30, "shitok yonida — <b>buvim</b>."],
-  [27.41, 28.30, "Ko'z qisib turibdi."],
-  [28.37, 30.10, "Endi biz <b>har kuni</b> birga ovqatlanamiz."],
-  [30.22, 31.50, "Telefonlar esa — <b>savatda</b>."],
-];
+let SUB = [];
 let TV = [];
 const TV0 = 24.0 - 0.9;               // output time = TV0 + source time (clip 5, 1x speed)
-window.ready = fetch('build/tv.json').then(r => r.json()).then(j => TV = j).catch(() => {});
+window.ready = Promise.all([fetch('build/tv.json').then(r => r.json()).then(j => TV = j), fetch('build/subs.json').then(r => r.json()).then(j => SUB = j)]);
 let lastSub = -1;
 window.render = function (t) {
   const T = 36.0;
