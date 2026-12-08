@@ -17,7 +17,7 @@ inp, fc, labels = [], [], []
 for i, (c, a, b, s, e) in enumerate(SEG):
     inp += ['-i', f'clips/c{c}.mp4']
     k = (b - a) / (e - s)
-    fc.append(f"[{i}:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{k:.5f},minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,"
+    fc.append(f"[{i}:v]trim={a}:{b},setpts=(PTS-STARTPTS)/{k:.5f},minterpolate=fps=60:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,tpad=stop_mode=clone:stop_duration=0.3,"
               f"trim=0:{e - s:.4f},setpts=PTS-STARTPTS,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5,setsar=1,format=yuv420p[s{i}]")
     labels.append(f'[s{i}]')
 n = len(SEG)
