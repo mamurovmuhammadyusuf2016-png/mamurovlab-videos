@@ -1,0 +1,231 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff}
+canvas{position:absolute;left:0;top:0}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;pointer-events:none}
+#hud>*{position:absolute;opacity:0;will-change:transform,opacity}
+.big{left:0;right:0;text-align:center;font:900 128px/1 "Inter Display";white-space:nowrap;color:#fff;text-shadow:0 0 36px rgba(255,196,64,.35),0 10px 34px rgba(0,0,0,.85)}
+.big.g{color:#ffc93c}.big.m{font-size:100px}.big.s{font-size:78px;line-height:1.08}
+.big small{display:block;font:800 32px "Inter Display";letter-spacing:7px;color:#e6eaf5;margin-bottom:16px;text-shadow:0 4px 16px rgba(0,0,0,.9)}
+.chip{border-radius:20px;padding:12px 24px;white-space:nowrap;background:rgba(8,12,28,.8);border:2px solid rgba(255,255,255,.22);box-shadow:0 14px 34px rgba(0,0,0,.5);font:900 40px "Inter Display";letter-spacing:1.5px}
+.chip small{display:block;font:700 22px "Inter Display";color:#b5bfd8;letter-spacing:3px;margin-bottom:2px}
+.chip.gold{background:#ffc93c;color:#141007;border-color:#ffc93c}.chip.gold small{color:#5c4400}
+.chip.red{background:#e8323c;border-color:#e8323c}.chip.red small{color:#ffd9dc}
+.mid{left:0;right:0;margin:auto;width:max-content}
+#zero{top:1060px}
+#zero .n{font-size:300px;line-height:.9;color:#ffc93c}
+#zero .n.red{color:#ff5a61}
+.dm{right:60px;padding:22px 30px;border-radius:34px 34px 8px 34px;background:#fff;color:#14141c;font:800 42px "Inter Display";box-shadow:0 18px 40px rgba(0,0,0,.5);display:flex;align-items:center;gap:18px}
+.dm i{flex:none;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#ffc93c,#ff6a3c)}
+.dm small{display:block;font:700 22px "Inter Display";color:#7a7f92;letter-spacing:1px}
+#subs{top:300px}
+#subs b{display:block;font:900 150px/1 "Inter Display";color:#fff;text-shadow:0 0 40px rgba(255,201,60,.5),0 10px 30px #000}
+#endc{left:70px;right:70px;top:430px;border-radius:44px;padding:60px 50px 56px;background:rgba(10,12,24,.82);border:2px solid rgba(255,201,60,.55);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(255,201,60,.18);text-align:center}
+#endc .h{display:inline-block;padding:12px 28px;border-radius:40px;background:#fff;color:#0a1022;font:900 40px "Inter Display";letter-spacing:1px}
+#endc .t{margin-top:44px;font:900 118px/1 "Inter Display";color:#ffc93c;text-shadow:0 0 40px rgba(255,201,60,.4)}
+#endc .t span{display:block;font-size:64px;color:#fff;margin-top:16px}
+#endc .nm{margin-top:40px;font:800 46px "Inter Display";color:#e6eaf5}
+#endc .nm small{display:block;font:700 26px "Inter Display";letter-spacing:5px;color:#9aa1b8;margin-bottom:10px}
+#cta{left:150px;right:150px;top:1330px;padding:26px 0;border-radius:28px;text-align:center;background:linear-gradient(90deg,#ffc93c,#ff8a3c);color:#160d00;font:900 48px "Inter Display";letter-spacing:1px;box-shadow:0 18px 40px rgba(255,160,60,.35)}
+#credit{left:0;right:0;top:1620px;text-align:center;font:700 24px "Inter Display";letter-spacing:3px;color:rgba(255,255,255,.55)}
+</style></head><body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<div class="L" id="hud">
+  <div class="big" id="zero"><small id="zl">MILLIONER · OBUNACHILAR</small><span class="n red" id="zn">0</span></div>
+  <div class="big s" id="hech" style="top:1460px">HECH KIM<br><span style="color:#ff5a61">TANIMAYDI</span></div>
+  <div class="chip red mid" id="raq" style="top:1240px;font-size:52px"><small>MIJOZLAR</small>RAQOBATCHIDA →</div>
+  <div class="chip gold" id="hafta" style="left:60px;top:300px"><small>HAR HAFTA</small>1 ROLIK</div>
+  <div class="big" id="subs" style="top:1240px"><small>OBUNACHILAR</small><b id="subn">0</b></div>
+  <div class="chip" id="yil" style="left:60px;top:300px"><small>1 YILDAN KEYIN</small>MIJOZLAR O'ZI YOZADI</div>
+  <div class="dm" id="dm1" style="top:820px"><i></i><div><small>Direct · hozir</small>Narxi qancha?</div></div>
+  <div class="dm" id="dm2" style="top:990px"><i></i><div><small>Direct · hozir</small>Uchrashsak bo'ladimi?</div></div>
+  <div class="dm" id="dm3" style="top:1160px"><i></i><div><small>Direct · hozir</small>Hamkorlik qilamizmi?</div></div>
+  <div class="big m" id="brend" style="top:1150px"><small>SHAXSIY BREND</small><span style="color:#ffc93c">ENG KUCHLI</span><br>REKLAMA</div>
+  <div id="endc"><div class="h">@abdulla_shayx</div><div class="t">SHAXSIY<span>BRENDINGIZNI QURING</span></div><div class="nm"><small>BIRGA</small>Abdullo Nasullaev</div></div>
+  <div id="cta">DIRECT'GA YOZING ➜</div>
+  <div id="credit">VIDEO · @MAMUROVLAB</div>
+</div>
+<script src="cues.js"></script>
+<script>
+const W = 1080, H = 1920, C = window.CUES, S = C.sub, TOT = C.total;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eio = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const eo = p => 1 - Math.pow(1 - p, 3);
+const back = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+const IMGS = ['07_s0_millioner', '06_s0_phone', '19_s10_oyna', '18_s9_katta_ofis', '16_s8_kompaniya'];
+const I = {};
+function load(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(src); im.src = src; }); }
+async function img(n) { if (!I[n]) I[n] = await load(n === '06_phone_cut' ? 'img/06_phone_cut.png' : `img/${n}.jpg`); return I[n]; }
+
+let shake = { x: 0, y: 0 };
+function xf(im, cx, cy, z, o = {}) {
+  const s = Math.max(W / im.width, H / im.height) * z;
+  const hw = W / 2 / (im.width * s), hh = H / 2 / (im.height * s);
+  cx = clamp(cx, hw, 1 - hw); cy = clamp(cy, hh, 1 - hh);
+  return { s, ox: W / 2 + (o.dx || 0) + shake.x - cx * im.width * s, oy: H / 2 + (o.dy || 0) + shake.y - cy * im.height * s };
+}
+function drawImg(im, cx, cy, z, o = {}) {
+  const T = xf(im, cx, cy, z, o);
+  ctx.save(); ctx.globalAlpha = o.alpha ?? 1; if (o.filter) ctx.filter = o.filter;
+  ctx.drawImage(im, T.ox, T.oy, im.width * T.s, im.height * T.s); ctx.restore(); return T;
+}
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
+
+// ---- overlays ----
+const sprite = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; })();
+const MOTES = (() => { const r = rng(7); return Array.from({ length: 60 }, () => ({ x: r(), y: r(), d: .15 + r() * .85, ph: r() * 6.28, sp: .3 + r() })); })();
+function motes(t, zrate, tint, amt) {
+  ctx.save(); ctx.globalCompositeOperation = 'screen';
+  for (const m of MOTES) {
+    const k = 1 + zrate * m.d * 2.2;
+    let x = (m.x + Math.sin(t * .23 * m.sp + m.ph) * .03 + t * .004 * m.sp) % 1, y = (m.y - t * .012 * m.sp + 10) % 1;
+    x = W / 2 + (x * W - W / 2) * k; y = H / 2 + (y * H - H / 2) * k;
+    const sz = 4 + m.d * m.d * 46; ctx.globalAlpha = clamp(amt * (m.d > .8 ? .18 : .5) * (.6 + .4 * Math.sin(t * 2 * m.sp + m.ph)));
+    ctx.drawImage(sprite, x - sz / 2, y - sz / 2, sz, sz);
+  }
+  ctx.globalAlpha = .22 * amt; ctx.fillStyle = tint; ctx.globalCompositeOperation = 'soft-light'; ctx.fillRect(0, 0, W, H); ctx.restore();
+}
+const GRAIN = Array.from({ length: 4 }, (_, k) => { const c = document.createElement('canvas'); c.width = 360; c.height = 640; const g = c.getContext('2d'); const d = g.createImageData(360, 640); const r = rng(99 + k); for (let i = 0; i < d.data.length; i += 4) { const v = r() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+function finish(t, fi, dark) {
+  ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .07; ctx.drawImage(GRAIN[fi % 4], 0, 0, W, H); ctx.restore();
+  const g = ctx.createRadialGradient(W / 2, H * .48, H * .28, W / 2, H * .48, H * .72); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const tg = ctx.createLinearGradient(0, 0, 0, 700); tg.addColorStop(0, `rgba(0,0,0,${.6 + dark})`); tg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, 700);
+  const bg = ctx.createLinearGradient(0, H - 900, 0, H); bg.addColorStop(0, 'rgba(0,0,0,0)'); bg.addColorStop(1, 'rgba(0,0,0,.6)'); ctx.fillStyle = bg; ctx.fillRect(0, H - 900, W, 900);
+}
+function leak(t, a, col) { ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = a; const x = W * (.2 + .6 * (.5 + .5 * Math.sin(t * .35))); const g = ctx.createRadialGradient(x, -100, 0, x, -100, 1300); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+
+// ---- phone ----
+const P_HEART = new Path2D('M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.8 5c2.2 0 3.6 1.2 4.2 2.3h4c.6-1.1 2-2.3 4.2-2.3 3.5 0 5.4 3.6 3.8 6.7C19.5 16.4 12 21 12 21z');
+const P_COM = new Path2D('M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z');
+const P_SEND = new Path2D('M22 3L2 11l7 3 3 7z');
+function icon(p, x, y, k, fill) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-12, -12); if (fill) { ctx.fillStyle = fill; ctx.fill(p); } else { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(p); } ctx.restore(); }
+const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
+function reelsUI(x0, y0, w, h, t, likes) {
+  const k = w / 640; ctx.save(); ctx.beginPath(); ctx.rect(x0, y0, w, h); ctx.clip();
+  const g = ctx.createLinearGradient(0, y0 + h * .6, 0, y0 + h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h);
+  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8 * k;
+  ctx.font = `800 ${34 * k}px "Inter Display"`; ctx.fillText('Reels', x0 + 28 * k, y0 + 70 * k);
+  const cx = x0 + w - 56 * k; let y = y0 + h * .55;
+  for (const [p, f, n] of [[P_HEART, '#ff3040', fmt(likes)], [P_COM, null, fmt(likes * .06)], [P_SEND, null, fmt(likes * .2)]]) { icon(p, cx, y, 2.1 * k, f); ctx.font = `700 ${22 * k}px "Inter Display"`; ctx.textAlign = 'center'; ctx.fillText(n, cx, y + 50 * k); ctx.textAlign = 'left'; y += 120 * k; }
+  const by = y0 + h - 170 * k;
+  ctx.fillStyle = '#ffc93c'; ctx.beginPath(); ctx.arc(x0 + 52 * k, by, 24 * k, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = `800 ${28 * k}px "Inter Display"`; ctx.fillText('@sizning.brendingiz', x0 + 90 * k, by + 10 * k);
+  ctx.font = `500 ${25 * k}px "Inter Display"`; ctx.fillText('Biznesim qanday boshlangan…', x0 + 28 * k, by + 66 * k);
+  ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(x0, y0 + h - 6 * k, w, 4 * k);
+  ctx.fillStyle = '#fff'; ctx.fillRect(x0, y0 + h - 6 * k, w * ((t / 3) % 1), 4 * k);
+  ctx.restore();
+}
+const SCR = { x: 437, y: 634, w: 638, h: 1426 };
+const HEARTS = (() => { const r = rng(3); return Array.from({ length: 26 }, (_, i) => ({ t: i * .12 + r() * .1, x: r(), s: .8 + r() * .9, w: r() * 6 })); })();
+async function phone(cx, cy, z, t, o = {}) {
+  const bg = await img('06_s0_phone'), cut = await img('06_phone_cut');
+  const T = drawImg(bg, cx, cy, z, { ...o, filter: 'blur(3px) brightness(.75)' });
+  const x = T.ox + SCR.x * T.s, y = T.oy + SCR.y * T.s, w = SCR.w * T.s, h = SCR.h * T.s;
+  ctx.save(); rr(x - 4, y - 4, w + 8, h + 8, 46 * T.s); ctx.clip(); ctx.fillStyle = '#000'; ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+  const m = await img('07_s0_millioner'); const s = Math.max(w / m.width, h / m.height) * 1.05;
+  ctx.drawImage(m, x + (w - m.width * s) / 2, y + (h - m.height * s) / 2, m.width * s, m.height * s);
+  const lp = eo(prog(t, S.s3 + .3, S.s4 - .2)); reelsUI(x, y, w, h, t, lerp(12, 48000, lp));
+  ctx.restore();
+  drawImg(cut, cx, cy, z, o);
+  // floating hearts from the like button
+  const k = w / 640, hx = x + w - 56 * k, hy = y + h * .55;
+  for (const hh of HEARTS) { const d = t - S.s3 - .4 - hh.t; if (d < 0 || d > 1.6) continue;
+    ctx.save(); ctx.globalAlpha = clamp(1.6 - d) * clamp(d * 6); icon(P_HEART, hx - 40 * k + Math.sin(d * 5 + hh.w) * 50 * k - d * 120 * k * hh.x, hy - d * 520 * k, (1.6 + hh.s) * k * (1 + d * .6), '#ff3040'); ctx.restore(); }
+}
+
+// ---- shots ----
+const SH = []; const shot = (a, b, f, tr) => SH.push({ a, b, f, tr });
+shot(0, S.s2, async (t, o) => { const p = eio(prog(t, 0, S.s2)); drawImg(await img('07_s0_millioner'), .45, lerp(.42, .46, p), lerp(1.08, 1.26, p), { ...o, filter: `saturate(${lerp(1, .55, p)})` }); });
+shot(S.s2, S.s3, async (t, o, a, b) => { const p = eio(prog(t, a, b)); drawImg(await img('18_s9_katta_ofis'), lerp(.42, .55, p), .5, 1.1 + .06 * p, o); }, 'whipL');
+shot(S.s3, S.s4, async (t, o, a, b) => { const p = eio(prog(t, a, b)); await phone(.5, lerp(.5, .47, p), 1.1 + .12 * p, t, o); }, 'zoomIn');
+shot(S.s4, S.s5, async (t, o, a, b) => { const p = eio(prog(t, a, b)); drawImg(await img('19_s10_oyna'), lerp(.4, .5, p), .5, 1.06 + .1 * p, o); }, 'whipU');
+shot(S.s5, S.s6, async (t, o, a, b) => { const p = eio(prog(t, a, b)); drawImg(await img('07_s0_millioner'), .42, lerp(.5, .44, p), lerp(1.5, 1.32, p), o); }, 'flashIn');
+shot(S.s6, TOT + 1, async (t, o, a, b) => { const p = eio(prog(t, a, TOT)); drawImg(await img('19_s10_oyna'), .55, .5, 1.25 + .1 * p, { ...o, filter: 'blur(10px) brightness(.55)' }); }, 'zoomOut');
+const TRD = { whipL: .32, whipU: .32, zoomIn: .36, zoomOut: .4, flashIn: .3 };
+async function drawShot(i, t, o = {}) { const s = SH[i]; return s.f(t, o, s.a, s.b); }
+async function drawMB(i, t, o, vx, vy, n = 5) { for (let k = 0; k < n; k++) { const f = k / (n - 1) - .5; await drawShot(i, t, { ...o, dx: (o.dx || 0) + vx * f, dy: (o.dy || 0) + vy * f, alpha: k === 0 ? 1 : 1 / (k + 1) }); } }
+const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const tctx = tmp.getContext('2d');
+function zoomBlur(k, blur) { tctx.clearRect(0, 0, W, H); tctx.drawImage(cv, 0, 0); ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.filter = `blur(${blur.toFixed(1)}px)`; ctx.drawImage(tmp, -W / 2, -H / 2); ctx.restore(); }
+async function scene(t) {
+  let i = SH.findIndex(s => t >= s.a && t < s.b); if (i < 0) i = SH.length - 1;
+  const cur = SH[i], nxt = SH[i + 1]; let tr = null;
+  if (nxt && TRD[nxt.tr] && t > nxt.a - TRD[nxt.tr] / 2) tr = { type: nxt.tr, d: TRD[nxt.tr], b: nxt.a, from: i, to: i + 1 };
+  else if (TRD[cur.tr] && t < cur.a + TRD[cur.tr] / 2 && i > 0) tr = { type: cur.tr, d: TRD[cur.tr], b: cur.a, from: i - 1, to: i };
+  if (!tr) return drawShot(i, t);
+  const p = prog(t, tr.b - tr.d / 2, tr.b + tr.d / 2), e = eio(p), out = t < tr.b;
+  const ta = out ? t : Math.min(t, SH[tr.from].b - 1e-3), tb = out ? Math.max(t, SH[tr.to].a) : t;
+  if (tr.type === 'whipU' || tr.type === 'whipL') {
+    const v = Math.sin(p * Math.PI) * 420, dir = tr.type === 'whipU' ? [0, -1] : [-1, 0], D = tr.type === 'whipU' ? H : W, sh = e * D;
+    await drawMB(tr.from, ta, { dx: dir[0] * sh, dy: dir[1] * sh }, dir[0] * v, dir[1] * v);
+    await drawMB(tr.to, tb, { dx: dir[0] * (sh - D), dy: dir[1] * (sh - D) }, dir[0] * v, dir[1] * v);
+  } else if (tr.type === 'zoomIn' || tr.type === 'zoomOut') {
+    const zi = tr.type === 'zoomIn';
+    if (out) { await drawShot(tr.from, ta); zoomBlur(1 + e * (zi ? .35 : -.2), e * 10); }
+    else { await drawShot(tr.to, tb); zoomBlur(1 + (1 - e) * (zi ? -.2 : .3), (1 - e) * 10); }
+    ctx.fillStyle = `rgba(255,255,255,${.22 * Math.sin(p * Math.PI)})`; ctx.fillRect(0, 0, W, H);
+  } else if (tr.type === 'flashIn') {
+    await drawShot(out ? tr.from : tr.to, out ? ta : tb); ctx.fillStyle = `rgba(255,255,255,${Math.pow(Math.sin(p * Math.PI), 1.5)})`; ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// ---- HUD ----
+const TX = []; const tx = (id, tin, tout, anim = 'pop') => TX.push({ el: $(id), tin, tout, anim });
+tx('zero', 0, S.s2 - .15, 'hold');
+tx('hech', 1.95, S.s2 - .15, 'slam');
+tx('raq', S.s2 + .25, S.s3 - .12, 'pop');
+tx('hafta', S.s3 + .3, S.s4 - .12, 'left');
+tx('subs', S.s3 + .5, S.s4 - .12, 'rise');
+tx('yil', S.s4 + .2, S.s5 - .12, 'left');
+tx('dm1', S.s4 + 1.1, S.s5 - .12, 'drop'); tx('dm2', S.s4 + 1.5, S.s5 - .12, 'drop'); tx('dm3', S.s4 + 1.9, S.s5 - .12, 'drop');
+tx('brend', S.s5 + .1, S.s6 - .15, 'slam');
+tx('endc', S.s6 + .15, TOT + 1, 'pop');
+tx('cta', S.s6 + 1.6, TOT + 1, 'pop');
+tx('credit', S.s6 + 2.2, TOT + 1, 'rise');
+function hud(t) {
+  for (const e of TX) {
+    const st = e.el.style;
+    if (t < e.tin - .01 || t > e.tout + .3) { st.opacity = 0; continue; }
+    const po = prog(t, e.tout, e.tout + .25); let op = 1 - po, tr = '', fl = '';
+    if (e.anim === 'pop') { const p = prog(t, e.tin, e.tin + .38); op *= clamp(p * 3); tr = `scale(${(.65 + .35 * back(p)) * (1 - .08 * po)})`; fl = p < 1 ? `blur(${(1 - p) * 12}px)` : ''; }
+    else if (e.anim === 'slam') { const p = prog(t, e.tin, e.tin + .2); op *= clamp(p * 4); tr = `scale(${(1 + 1.4 * (1 - eo(p))) * (1 + .03 * prog(t, e.tin, e.tout))})`; fl = p < 1 ? `blur(${(1 - p) * 8}px)` : ''; }
+    else if (e.anim === 'rise') { const p = eo(prog(t, e.tin, e.tin + .45)); op *= p; tr = `translateY(${(1 - p) * 60}px)`; }
+    else if (e.anim === 'left') { const p = eo(prog(t, e.tin, e.tin + .4)); op *= p; tr = `translateX(${(1 - p) * -90}px)`; }
+    else if (e.anim === 'drop') { const p = prog(t, e.tin, e.tin + .45); op *= clamp(p * 3); tr = `translateY(${(1 - back(p)) * -200}px) scale(${.9 + .1 * clamp(p * 2)})`; }
+    st.opacity = op; st.transform = tr; st.filter = fl;
+  }
+  const sp = eo(prog(t, S.s3 + .6, S.s4 - .25)); $('subn').textContent = fmt(lerp(0, 120000, sp));
+  // CTA pulse
+  if (t > S.s6 + 2) $('cta').style.transform = `scale(${1 + .035 * Math.sin((t - S.s6) * 7)})`;
+  // loop: last 0.35 s fades back to the hook text
+  if (t > TOT - .35) { const p = prog(t, TOT - .35, TOT); $('zero').style.opacity = p; $('zero').style.transform = ''; $('zero').style.filter = ''; for (const id of ['endc', 'cta', 'credit']) $(id).style.opacity = 1 - p; }
+  $('hud').style.transform = `translate(${shake.x * .6}px,${shake.y * .6}px)`;
+}
+const HITS = [[0.02, 12], [1.95, 14], [S.s2, 8], [S.s5 + .1, 16], [S.s6 + .15, 8]];
+function doShake(t) { let x = 0, y = 0; for (const [ti, A] of HITS) { const d = t - ti; if (d < 0 || d > .6) continue; const k = A * Math.exp(-d * 9); x += k * Math.sin(d * 71); y += k * Math.cos(d * 53); } shake = { x, y }; }
+
+const OFF = +((location.search.match(/off=([\d.]+)/) || [0, 0])[1]);
+window.render = async function (t0) {
+  const t = t0 + OFF, fi = Math.round(t * 60);
+  doShake(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  await scene(t);
+  if (t < S.s2) { motes(t, .15, '#5a8cff', .45); }
+  else if (t >= S.s4 && t < S.s5) { motes(t, .2, '#ffb347', .8); leak(t, .2, 'rgba(255,170,80,.9)'); }
+  else if (t >= S.s5) { motes(t, .25, '#ffc93c', .7); leak(t, .16, 'rgba(255,190,90,.9)'); }
+  if (t > TOT - .35) { tctx.clearRect(0, 0, W, H); tctx.drawImage(cv, 0, 0); await SH[0].f(0, {}); ctx.save(); ctx.globalAlpha = 1 - prog(t, TOT - .35, TOT); ctx.drawImage(tmp, 0, 0); ctx.restore(); }
+  finish(t, fi, t < S.s2 ? .15 : 0);
+  hud(t);
+};
+window.ready = async () => { for (const n of IMGS) await img(n); await img('06_phone_cut'); await document.fonts.ready; };
+(async () => { await window.ready(); })();
+</script>
+</body></html>
