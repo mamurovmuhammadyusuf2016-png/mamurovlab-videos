@@ -1,128 +1,159 @@
-# 53 — «Tesla Pi: 199 $ va internet bepul?»
+# 53 — «Tesla Pi: Mask telefoni nima qila oladi?»
 
-Тема пользователя (13.12): телефон Маска, которому «не нужен интернет». Проверка показала, что **Tesla Pi не существует**:
-- Маск сам написал «We are not developing a phone»;
-- все «распаковки» за 179 / 199 / 789 $ — рендеры с кликбейт-сайтов, AFP разбирал этот фейк;
-- реальная технология — **Starlink Mobile** (раньше Direct to Cell): спутник подключается к ОБЫЧНОМУ LTE-телефону, новый не нужен. В США уже работают SMS и часть данных через T-Mobile, голос и полноценные данные — со спутниками V2 (~2027).
+Тема пользователя (13.12): Маск хочет выпустить свой телефон, которому не нужен интернет/оператор. Подача — «он хочет выпустить такой телефон, вот все его возможности».
 
-Поэтому ролик — разоблачение с твистом:
-1. Хайп: «вот он, телефон мечты».
-2. Улики: «почему его никто не купил?»
-3. «Его НЕТ».
-4. Неожиданный поворот: «а ваш старый телефон уже умеет ловить спутник».
+**Статус фактов (для меня, в ролик идёт аккуратно):**
+- Официального телефона нет.
+- Маск: телефон «не исключён когда-нибудь» (янв. 2026), но позже — «we are not developing a phone».
+- В 2022-м обещал сделать свой телефон, если Apple/Google уберут Twitter.
+- Возможности ниже — из слухов и концептов «Tesla Pi». Поэтому в ролике формулировки «istisno qilmayapti» и «mish-mishlarga ko'ra», а в углу плашка «KONSEPT».
 
 - **Хронометраж:** ~30 с.
 - **Живые кадры:** 2 клипа Flow (делает пользователь), остальное — движок (3D, кинетическая типографика).
 - **Герой:** Jasur (лист `49_jasur2026.png`), голос Fenrir.
 
+## Возможности (что говорят слухи и что есть на самом деле)
+| № | Возможность | На чём основано |
+|---|---|---|
+| 1 | Интернет со спутника Starlink, без SIM и оператора | Реально: Starlink Mobile уже подключается к обычным телефонам (в США — SMS и часть данных) |
+| 2 | Зарядка от солнца (солнечная панель на корпусе) | Слух; солнечные панели на телефоне дают мало энергии |
+| 3 | Управление мыслями через Neuralink | Neuralink реально есть у пациентов (курсор силой мысли), в телефоне — фантазия |
+| 4 | ИИ Grok внутри вместо Siri | Логично: Grok уже есть у Маска (xAI), в Tesla-машинах тоже |
+| 5 | Камера для съёмки звёзд и планет | Слух из концептов |
+| 6 | Связь с Марса | Фантазия; сигнал Марс–Земля идёт 3–22 минуты |
+| + | Титановый корпус, батарея на дни, своя ОС без Apple/Google, крипта «MarsCoin», управление Tesla | Слухи; управление Tesla — уже в приложении |
+| + | Цена 179 / 199 / 789 $ | Слухи, официальной цены нет |
+
 ## Главное (по плану канала)
-- **Первый кадр — число без заставки:** «199 $» бьёт в экран.
-- **Повод переслать:** «Tesla Pi'ni kutayotgan do'stingizga yuboring».
-- **Ответ** («YO'Q») — ближе к концу, твист — в последние секунды.
-- **Петля:** финальный кадр — та же коробка «199 $», что и в начале.
-- **Вопрос с ответом одним словом:** «Ishongan edingizmi? HA / YO'Q».
+- **Первый кадр — число без заставки:** «0 SO'M» — интернет без оплаты.
+- **Повод переслать:** «iPhone ishqibozi do'stingizga yuboring».
+- **Вопрос с ответом одним числом:** «Qaysi imkoniyat eng zo'r? Raqamini yozing: 1–6».
+- **Ответ в последние 3 с:** слуховая цена «199 $?» с вопросом «olasizmi?».
+- **Петля:** камера влетает в «0», и ролик начинается сначала.
 
 ## Озвучка (voice.txt, числа словами)
-1. Bir yuz to'qson to'qqiz dollar. Internet — bepul. SIM-karta — kerak emas.
-2. Zaryadka — quyoshdan. Aloqa — to'g'ridan-to'g'ri kosmosdan.
-3. Tesla Pi. Bu videolar butun internetni aylanib chiqdi.
-4. Lekin nega hali hech kim uni sotib ololmadi?
-5. Chunki bunday telefon yo'q. Ilon Maskning o'zi yozdi: «Biz telefon qilmayapmiz». Videolardagisi — kompyuter grafikasi.
-6. Eng qizig'i esa boshqa: yangi telefon kerak emas. Starlink sputniklari oddiy telefonga ulanadi. Amerikada bu allaqachon ishlayapti.
-7. Siz Tesla Pi'ga ishongan edingizmi? Ha yoki yo'q — yozing. Kutayotgan do'stingizga yuboring.
+1. Oyiga nol so'm internet. SIM-kartasiz. Operatorsiz.
+2. Ilon Mask o'z telefonini chiqarishni istisno qilmayapti. Internet uni allaqachon Tesla Pi deb atadi.
+3. Mish-mishlarga ko'ra, bir: internet to'g'ridan-to'g'ri Starlink sputnigidan. Tog'da ham, sahroda ham.
+4. Ikki: zaryadka — quyoshdan.
+5. Uch: Neuralink orqali telefonni fikr bilan boshqarish.
+6. To'rt: ichida Grok sun'iy intellekti. Besh: yulduzlarni suratga oladigan kamera.
+7. Olti: hatto Marsdan ham aloqa.
+8. Qaysi biri eng zo'r? Raqamini yozing. iPhone ishqibozi do'stingizga yuboring.
+9. Narxi esa — bir yuz to'qson to'qqiz dollar bo'lishi mumkin. Olasizmi?
 
-≈ 75 слов → ~30 с после atempo 1.2.
+≈ 80 слов → ~30 с после atempo 1.2.
 
 ## Раскадровка
 
-### Сцена 0 · 0–3 с · Хук «199 $»
+### Сцена 0 · 0–2,5 с · Хук «0 SO'M»
 - **Варианты:**
-  - ⭐ «199 $» из хрома влетает в камеру и разбивает стекло экрана, за ним в глубине — чёрная коробка с π;
-  - ценник падает на ладонь;
-  - счётчик 789 → 199 $ крутится как в слоте;
-  - лицо Jasur в отражении экрана.
-- **Выбор:** ⭐ 3D-цифры 199 $ с инерцией и motion blur; трещины стекла — частицы. Камера тянется назад и открывает коробку.
-- **Текст:** «199 $», ниже по одному стучат «INTERNET — BEPUL», «SIM — YO'Q».
-- **Звук:** саб-удар + стекло, 2 тика.
-- **Выход:** камера ныряет в щель приоткрытой коробки → свет → клип A.
+  - ⭐ огромный хромовый «0» влетает в камеру, внутри «0» — Земля и орбита спутника;
+  - счётчик оплаты за интернет крутится вниз до 0;
+  - SIM-карта ломается пополам;
+  - вышка сотовой связи падает.
+- **Выбор:** ⭐ «0»-орбита: число и космос в одном кадре, и это же даёт петлю.
+- **Текст:** «0 SO'M», затем по одному «SIM — YO'Q», «OPERATOR — YO'Q».
+- **Звук:** саб-удар + стеклянный «дзинь», 2 тика на подписи.
 
-### Сцена 1 · 3–9 с · Мечта (Flow, клип A)
+### Сцена 1 · 2,5–6 с · «Tesla Pi»
 - **Варианты:**
-  - ⭐ Jasur распаковывает телефон ночью на крыше в Ташкенте и поднимает его к небу, от экрана к спутнику — луч;
-  - рекламный ролик в стиле Apple;
-  - телефон заряжается от солнца на подоконнике;
-  - звонок с Марса.
-- **Выбор:** ⭐ крыша и луч к спутнику: одна картинка объясняет «интернет из космоса».
-- **Движок поверх:** иконки-«фичи» вылетают из экрана на 3D-карточках с параллаксом — ☀ QUYOSHDAN ZARYAD · 🛰 KOSMOSDAN ALOQA (иконки свои, не эмодзи). В конце плашка «TESLA Pi».
-- **Звук:** восторженный синт-подъём, «вжух» на каждую карточку.
+  - ⭐ из тьмы на камеру выплывает 3D-телефон с символом π, свет скользит по титановой грани, крупная надпись TESLA Pi собирается из букв-пластин;
+  - коробка открывается;
+  - силуэт телефона на фоне ракеты;
+  - заголовки новостей вихрем.
+- **Выбор:** ⭐ рекламный «hero-shot» телефона: облёт 3D-модели, DOF по грани.
+- **Текст:** TESLA Pi. В углу маленькая плашка «KONSEPT» (остаётся до сцены 5).
+- **Звук:** синт-подъём, «вжух» металла.
 
-### Сцена 2 · 9–13 с · Улики
+### Сцена 2 · 6–12 с · ① Starlink (Flow, клип A)
 - **Варианты:**
-  - ⭐ «детективная доска»: 4 карточки улик на нитях, камера проезжает между ними — «NARXI: 179 $? 199 $? 789 $?», «SAYTDA YO'Q», «SANASI YO'Q», «DO'KONDA YO'Q»;
-  - пустая витрина магазина;
-  - корзина интернет-магазина «Нет в наличии»;
-  - таймер «Ожидание: 5 лет».
-- **Выбор:** ⭐ доска — динамичная, в глубине, три разные цены сразу выдают фейк.
-- **Камера:** диагональный облёт, DOF переходит с карточки на карточку.
-- **Звук:** музыка резко срывается на напряжённый пульс, щелчки булавок.
-
-### Сцена 3 · 13–19 с · «Bunday telefon YO'Q» (Flow, клип B)
-- **Варианты:**
-  - ⭐ телефон в руке Jasur рассыпается в пиксели, а под ним — его старый обычный телефон;
-  - коробка открывается, а внутри пусто;
-  - на экране всплывает «RENDER»;
-  - Маск-аватар (нельзя: реальный человек).
-- **Выбор:** ⭐ распад в пиксели — визуальная метафора «это была графика».
-- **Движок поверх:**
-  - красный штамп **«FEYK»** с ударом;
-  - затем цитата на карточке: «Biz telefon qilmayapmiz» — Ilon Mask (только текст, без фото);
-  - буквы цитаты собираются из того же пиксельного пепла.
-- **Звук:** глитч, падение тона, штамп-удар, тишина 0,3 с.
-
-### Сцена 4 · 19–26 с · Твист: старый телефон ловит спутник
-- **Варианты:**
-  - ⭐ камера взлетает с ладони Jasur вверх сквозь облака на орбиту, там сеть спутников, один луч бьёт вниз в его ОБЫЧНЫЙ телефон;
-  - карта Земли с покрытием;
+  - ⭐ Jasur в горах/на крыше поднимает телефон, луч к спутнику, полная сеть;
+  - карта покрытия Земли;
   - сравнение «вышка vs спутник»;
-  - SMS-пузырь, летящий в космос.
-- **Выбор:** ⭐ один непрерывный пролёт земля → космос → земля (3D-движок): глубина, параллакс облаков, motion blur на взлёте. На экране телефона — иконка спутника и SMS «Salom 👋» (иконка своя).
-- **Текст:** «YANGI TELEFON KERAK EMAS» → «STARLINK + ODDIY TELEFON» → маленькая плашка «AQSh: ALLAQACHON ISHLAYAPTI».
-- **Звук:** подъём, «дзинь» SMS на попадании луча.
+  - телефон в пустыне без людей.
+- **Выбор:** ⭐ клип A — живой человек и понятная «магия».
+- **Движок поверх:** крупная цифра «1», карточка «STARLINK · SIM KERAK EMAS», иконка спутника (своя).
+- **Звук:** «пинг» на соединении луча.
 
-### Сцена 5 · 26–30 с · Вопрос + петля
+### Сцена 3 · 12–14,5 с · ② Солнце
 - **Варианты:**
-  - ⭐ две большие 3D-кнопки HA / YO'Q на фоне коробки «199 $»;
-  - опрос-шкала;
+  - ⭐ телефон на 3D-подоконнике, солнечный луч скользит по задней панели, батарея 12% → 100%;
+  - телефон на пляже;
+  - солнце в виде зарядки-штекера;
+  - таймлапс день-ночь.
+- **Выбор:** ⭐ свет «заливает» батарею, motion blur на счётчике.
+- **Текст:** «2 · QUYOSHDAN ZARYAD».
+
+### Сцена 4 · 14,5–20 с · ③ Neuralink (Flow, клип B)
+- **Варианты:**
+  - ⭐ Jasur смотрит на телефон, руки опущены, от виска к экрану бегут светящиеся нити, приложения открываются сами;
+  - мозг-голограмма над телефоном;
+  - чип на ладони;
+  - текст сам печатается.
+- **Выбор:** ⭐ клип B — самый «вау»-кадр ролика.
+- **Движок поверх:** «3 · FIKR BILAN BOSHQARISH».
+- **Звук:** электрический шёпот, мягкие «тики» открытия приложений.
+
+### Сцена 5 · 20–24 с · ④ Grok + ⑤ камера
+- **Варианты:**
+  - ⭐ одна непрерывная камера: экран телефона с пульсирующим ИИ-кругом и подписью «4 · GROK ICHIDA», затем телефон разворачивается, объектив крупно, камера ныряет в линзу, а там звёздное небо и Сатурн, «5 · YULDUZLARNI SURATGA OLADI»;
+  - два отдельных кадра;
+  - сплит-экран;
+  - чат с ИИ.
+- **Выбор:** ⭐ сквозной пролёт через линзу связывает две фичи одним движением.
+- **Звук:** бит ускоряется, «шух» на ныряние.
+
+### Сцена 6 · 24–26 с · ⑥ Марс
+- **Варианты:**
+  - ⭐ из звёзд выплывает Марс, на поверхности маленький купол, от него луч к Земле, на экране телефона SMS «Salom, Yer!»;
+  - астронавт звонит маме;
+  - ракета;
+  - таймер задержки сигнала.
+- **Выбор:** ⭐ Марс и SMS — эпичный финал списка.
+- **Текст:** «6 · MARSDAN ALOQA».
+
+### Сцена 7 · 26–30 с · Вопрос + цена + петля
+- **Варианты:**
+  - ⭐ шесть карточек-фич выстраиваются в сетку 2×3 с номерами, затем в центр падает ценник «199 $?» и кнопки «OLASIZMI? HA / YO'Q»;
+  - только ценник;
   - Jasur смотрит в камеру;
-  - чёрный экран с вопросом.
-- **Выбор:** ⭐ кнопки HA / YO'Q, под ними «DO'STINGIZGA YUBORING». Последние 0,5 с — камера влетает обратно в «199 $», кадр совпадает с первым → петля.
-- **Звук:** финальный аккорд обрывается на ударе, тот же удар открывает ролик.
+  - голосование шкалой.
+- **Выбор:** ⭐ сетка 1–6 визуально подсказывает «ответ — числом», а цена — финальный удар.
+- **Текст:** «ENG ZO'RI QAYSI? RAQAM YOZING 👇», «DO'STINGIZGA YUBORING».
+- **Выход:** «0» от «199 $?» оживает, камера влетает в него, кадр совпадает с первым — петля.
+- **Звук:** аккорд обрывается на ударе, тот же удар открывает ролик.
 
 ## Таблица (для timeline.py)
 
 | # | Время | Источник | Текст на экране | Строки озвучки |
 |---|---|---|---|---|
-| 0 | 0–3 | движок | 199 $ · INTERNET — BEPUL · SIM — YO'Q | 1 |
-| 1 | 3–9 | Flow A + движок | QUYOSHDAN ZARYAD · KOSMOSDAN ALOQA · TESLA Pi | 2–3 |
-| 2 | 9–13 | движок | 179 $? 199 $? 789 $? · SAYTDA YO'Q · SANASI YO'Q | 4 |
-| 3 | 13–19 | Flow B + движок | FEYK · «Biz telefon qilmayapmiz» | 5 |
-| 4 | 19–26 | движок | YANGI TELEFON KERAK EMAS · STARLINK + ODDIY TELEFON | 6 |
-| 5 | 26–30 | движок | HA / YO'Q · DO'STINGIZGA YUBORING | 7 |
+| 0 | 0–2,5 | движок | 0 SO'M · SIM — YO'Q · OPERATOR — YO'Q | 1 |
+| 1 | 2,5–6 | движок | TESLA Pi · KONSEPT | 2 |
+| 2 | 6–12 | Flow A + движок | 1 · STARLINK | 3 |
+| 3 | 12–14,5 | движок | 2 · QUYOSHDAN ZARYAD | 4 |
+| 4 | 14,5–20 | Flow B + движок | 3 · FIKR BILAN BOSHQARISH | 5 |
+| 5 | 20–24 | движок | 4 · GROK ICHIDA · 5 · YULDUZ KAMERASI | 6 |
+| 6 | 24–26 | движок | 6 · MARSDAN ALOQA | 7 |
+| 7 | 26–30 | движок | 1–6 · 199 $? · HA / YO'Q | 8–9 |
 
 ## Проверить фактами (перед озвучкой)
-- **Цитата Маска «We are not developing a phone».** Найти оригинальный пост на X и дату (по источникам — опровержение отчёта о «Starlink phone»).
-- **Starlink Mobile в США.** Уточнить, что именно работает сейчас (T-Mobile T-Satellite: SMS + часть данных) — в тексте только «ishlayapti», без деталей.
-- **В Узбекистане Starlink Mobile нет.** В ролике это не утверждаем, если спросят в комментариях — так и ответить.
+- **Слова Маска.** Пост Маска, где телефон «не исключён», — дата и формулировка. В текст идёт только «istisno qilmayapti».
+- **Starlink Mobile.** Что сейчас работает на обычных телефонах.
 
 ## Подпись
-199 $, internet bepul, SIM-karta kerak emas… Tesla Pi'ni siz ham kutayotgan edingizmi? 📱🛰 Haqiqatni bilib oling — oxirigacha ko'ring. Siz ishongan edingizmi? HA yoki YO'Q 👇 Hali ham kutayotgan do'stingizga yuboring!
+Oyiga 0 so'm internet, SIM-kartasiz va operatorsiz 📱🛰 Ilon Mask o'z telefonini chiqarishni istisno qilmayapti — internet uni allaqachon Tesla Pi deb atadi. Starlink, quyosh zaryadi, Neuralink, Grok, yulduz kamerasi va hatto Mars! Qaysi biri eng zo'r? Raqamini yozing 👇 iPhone ishqibozi do'stingizga yuboring!
 
 #teslapi #ilonmask #starlink #texnologiya #mamurovlab
 
 ## Первый комментарий
-Ishongan edingizmi? 👇
-HA — ishonganman 😅
-YO'Q — bilardim 😎
+Qaysi imkoniyat eng zo'r? 👇
+1 — Starlink internet
+2 — Quyosh zaryadi
+3 — Fikr bilan boshqarish
+4 — Grok
+5 — Yulduz kamerasi
+6 — Marsdan aloqa
 
 ---
 
@@ -131,18 +162,18 @@ YO'Q — bilardim 😎
 ## Flow — 2 клипа (9:16, 8 с)
 - Режим: **Frames to video** со стартовыми кадрами ниже.
 - Если персонаж «поплыл», добавить в Ingredients лист `49_jasur2026.png`.
-- Без логотипа Tesla: на коробке и телефоне только символ π.
+- Без логотипа Tesla: на телефоне только символ π.
 - Сохранить как `53_clipA.mp4` и `53_clipB.mp4` в Google Drive, папка «mamurovlab tesla pi».
-- Текст, иконки, голос, музыку и обрезку делаю я.
+- Цифры, текст, иконки, голос, музыку и обрезку делаю я.
 
-**Клип A — мечта** (старт `53_A.png`)
+**Клип A — Starlink** (старт `53_A.png`)
 ```
-Night rooftop in Tashkent, city lights below. Jasur opens a sleek matte-black box, lifts out a thin futuristic titanium smartphone with a small silver π symbol on the back, its screen glows. He grins in amazement, slowly raises the phone toward the starry sky; a thin bright beam of light shoots from the phone up to a small satellite gliding across the stars, the screen lights up with full signal. Camera: low angle, slow push-in then tilt up following the beam. No dialogue, no speech, no subtitles, no text. Sound: soft wind, rising electronic hum, a bright chime when the beam connects. Stylized 3D, smooth clay-like render, cinematic lighting.
+Night mountain ridge above the clouds, a starry sky. Jasur holds a thin futuristic titanium smartphone with a small silver π symbol on the back. He looks at the screen showing no signal, smiles, and slowly raises the phone toward the sky; a thin bright beam of light shoots from the phone up to a small satellite gliding across the stars, and the screen lights up with full signal. He grins in amazement. Camera: low angle, slow push-in, then tilt up following the beam to the satellite. No dialogue, no speech, no subtitles, no text. Sound: mountain wind, rising electronic hum, a bright chime when the beam connects. Stylized 3D, smooth clay-like render, cinematic lighting.
 ```
 
-**Клип B — фейк** (старт `53_B.png`)
+**Клип B — Neuralink** (старт `53_B.png`)
 ```
-Same rooftop at night. Close-up of Jasur's hand holding the futuristic titanium π phone. The phone flickers, glitches, and dissolves into glowing digital pixels that blow away in the wind like sand. Underneath, his hand is holding his own old ordinary smartphone with a cracked corner. Rack focus to his face: disappointed, he sighs and looks down. Then the old phone's screen lights up by itself with a small satellite icon; his eyebrows rise, a surprised smile. Camera: slow handheld push from the hand to the face and back to the phone. No dialogue, no speech, no subtitles, no text. Sound: digital glitch, wind, a soft message chime at the end. Stylized 3D, smooth clay-like render, cinematic lighting.
+Cozy dim room at night. Jasur sits relaxed, hands resting on his knees, looking at the futuristic titanium π smartphone floating slightly in front of him. Thin glowing blue threads of light flow from his temple to the phone. Without touching it, the apps on the screen open one after another, a photo gallery scrolls by itself, a message types itself. He raises his eyebrows and smiles in disbelief. Camera: slow orbit from behind his shoulder to a three-quarter view of his face, rack focus from the phone to his eyes. No dialogue, no speech, no subtitles, no readable text. Sound: soft electric whisper, light UI ticks. Stylized 3D, smooth clay-like render, cinematic lighting.
 ```
 
 ## Gemini — стартовые кадры и обложка
@@ -150,15 +181,15 @@ Same rooftop at night. Close-up of Jasur's hand holding the futuristic titanium 
 
 **`53_A.png`**
 ```
-Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, cinematic night lighting, shallow depth of field. The man from the attached image, Jasur, 30, in a black hoodie, sits on a rooftop in Tashkent at night, city lights glowing below, a starry sky above. He holds a half-opened sleek matte-black box on his knees; a soft white light glows from inside the box onto his amazed face. A small silver π symbol on the box lid. Keep the top fifth of the frame calm dark sky for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, cinematic night lighting, shallow depth of field. The man from the attached image, Jasur, 30, in a dark puffer jacket, stands on a rocky mountain ridge above a sea of clouds at night under a starry sky, holding a thin futuristic titanium smartphone with a small silver π symbol on the back, the screen lighting his curious face. Keep the top fifth of the frame calm starry sky for a title. No text, no letters, no logos, no watermarks.
 ```
 
 **`53_B.png`**
 ```
-Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, cinematic night lighting, shallow depth of field. Same rooftop at night. Close-up: the hand of the man from the attached image, Jasur, holding a thin futuristic titanium smartphone with a glowing screen and a small silver π symbol on the back; his face is softly blurred behind it, looking at the phone with excitement. City lights bokeh. No text, no letters, no logos, no watermarks.
+Vertical 9:16 frame, original stylized 3D illustration, smooth clay-like render, moody blue and warm lamp lighting, shallow depth of field. The man from the attached image, Jasur, 30, in a black hoodie, sits relaxed in an armchair in a cozy dim room at night, hands on his knees, looking with concentration at a thin futuristic titanium smartphone with a small silver π symbol floating in the air in front of him, faint glowing blue threads of light between his temple and the phone. Keep the top fifth calm for a title. No text, no letters, no logos, no watermarks.
 ```
 
-**`53_cover.png`** (обложка; заголовок «TESLA Pi — FEYK?» ставлю сам)
+**`53_cover.png`** (обложка; заголовок «MASK TELEFONI: 6 IMKONIYAT» ставлю сам)
 ```
-Vertical 9:16 cover image, original stylized 3D illustration, smooth clay-like render, dramatic lighting. A thin futuristic titanium smartphone with a small silver π symbol floats in the center, half of it intact and glowing, the other half breaking apart into glowing digital pixels. Behind it, a dark starry sky with a satellite and a thin light beam. The man from the attached image, Jasur, on the right side looks at it with a suspicious raised eyebrow. Leave the lower third darker and empty for a title. No text, no letters, no logos, no watermarks.
+Vertical 9:16 cover image, original stylized 3D illustration, smooth clay-like render, dramatic cinematic lighting. A thin futuristic titanium smartphone with a small silver π symbol floats in the center, glowing; around it orbit small glowing icons: a satellite, the sun, a brain, a camera lens, the planet Mars. Behind it a dark starry sky with a beam of light from a satellite. The man from the attached image, Jasur, on the right side looks at the phone in amazement. Leave the lower third darker and empty for a title. No text, no letters, no logos, no watermarks.
 ```
