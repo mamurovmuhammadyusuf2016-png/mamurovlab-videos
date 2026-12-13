@@ -1,0 +1,2 @@
+Freesound, CC0. Previews (-hq.mp3) converted to 48 kHz WAV; WAVs not committed (size).
+music: 545459 Epic Synth/Orchestral Music; music2: 814843 Wonders; imp3 754422, imp4 754423, riser 685256, wh1 848212, whfast 877978, glitch 856168, data 511418, shimmer 632344, chime 879797, click 851556, sparkle 880771, ping 700332, subdrop 879281, sent 879792, swipe 877976, cash 209578 (cdn.freesound.org/previews/<id>_...-hq.mp3)
