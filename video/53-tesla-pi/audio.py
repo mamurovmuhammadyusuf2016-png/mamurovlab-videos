@@ -1,11 +1,11 @@
 # Reel 53 mix: voice + CC0 music bed (ducked) + SFX on scene events -> build/mix.wav (-14 LUFS)
 import json, subprocess, os, numpy as np
-SR = 48000; TOT = 34.30
+SR = 48000; K = 1.2; TOT = 34.30 * K
 def load(p, ss=0, t=None):
     a = ['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(ss)] + (['-t', str(t)] if t else []) + ['-i', p, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']
     return np.frombuffer(subprocess.run(a, capture_output=True).stdout, np.float32).reshape(-1, 2).copy()
 n = int(TOT * SR); mix = np.zeros((n, 2), np.float32)
-voice = load('voice/v2.wav'); vl = min(len(voice), n); f = int(.03 * SR); voice[vl - f:vl] *= np.linspace(1, 0, f)[:, None]
+voice = load('voice/v3.wav'); vl = min(len(voice), n); f = int(.03 * SR); voice[vl - f:vl] *= np.linspace(1, 0, f)[:, None]
 m = load('sfx/music.wav', float(os.environ.get('MOFF', '0')), TOT + 1)[:n]
 if len(m) < n: m = np.pad(m, ((0, n - len(m)), (0, 0)))
 env = np.abs(voice[:vl, 0]); k = int(.08 * SR)
@@ -13,7 +13,7 @@ env = np.convolve(env, np.ones(k) / k, 'same'); env = np.convolve(env, np.ones(k
 env = np.pad(env / (env.max() + 1e-9), (0, n - vl))
 duck = 1 - .6 * np.clip(env * 3.2, 0, 1)
 tt = np.arange(n) / SR
-g = np.interp(tt, [0, .05, 21.45, 21.55, 21.9, TOT - .5, TOT], [.0, 1, 1, .35, 1, 1, .8])
+g = np.interp(tt, [0, .05, 21.45 * K, 21.55 * K, 21.9 * K, TOT - .5, TOT], [.0, 1, 1, .35, 1, 1, .8])
 mix += m * (10 ** (-11 / 20)) * (duck * g)[:, None]
 mix[:vl] += voice[:vl]
 cache = {}
@@ -22,7 +22,7 @@ def sfx(name, t, db=0, align='onset', dur=None, fadeout=.4):
     a = cache[name]
     if dur: a = a[:int(dur * SR)].copy(); fo = int(min(fadeout, dur) * SR); a[-fo:] *= np.linspace(1, 0, fo)[:, None]
     lv = np.abs(a[:, 0]); off = int(np.argmax(lv > lv.max() * (.8 if align == 'peak' else .05)))
-    s = int(t * SR) - off
+    s = int(t * K * SR) - off
     if s < 0: a = a[-s:]; s = 0
     e = min(n, s + len(a))
     if e > s: mix[s:e] += a[:e - s] * 10 ** (db / 20)
@@ -48,7 +48,7 @@ E = [
     ('ping', 29.07, -16), ('sent', 29.84, -13),
     ('whfast', 31.25, -14, 'peak'), ('imp4', 31.33, -10, 'peak', 2.5, 1), ('cash', 31.5, -18, 'onset', 1.5, .5),
     ('click', 33.43, -14), ('click', 33.55, -14),
-    ('whfast', TOT - .12, -13, 'peak'),
+    ('whfast', 34.30 - .1, -13, 'peak'),
 ]
 for e in E: sfx(*e)
 mix = np.clip(mix, -1, 1)
