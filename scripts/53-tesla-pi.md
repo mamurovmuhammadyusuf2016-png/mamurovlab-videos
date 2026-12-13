@@ -31,18 +31,28 @@
 - **Ответ в последние 3 с:** слуховая цена «199 $?» с вопросом «olasizmi?».
 - **Петля:** камера влетает в «0», и ролик начинается сначала.
 
-## Озвучка (voice.txt, числа словами)
+## Озвучка (voice.txt, числа словами) — версия 13.12 с функцией №7
 1. Oyiga nol so'm internet. SIM-kartasiz. Operatorsiz.
-2. Ilon Mask o'z telefonini chiqarishni istisno qilmayapti. Internet uni allaqachon Tesla Pi deb atadi.
-3. Mish-mishlarga ko'ra, bir: internet to'g'ridan-to'g'ri Starlink sputnigidan. Tog'da ham, sahroda ham.
+2. Ilon Mask Apple'ga aytgan: «Boshqa yo'l qolmasa, o'z telefonimni chiqaraman». Internet uni Tesla Pi deb atadi.
+3. Bir: internet to'g'ridan-to'g'ri Starlink sputnigidan.
 4. Ikki: zaryadka — quyoshdan.
-5. Uch: Neuralink orqali telefonni fikr bilan boshqarish.
-6. To'rt: ichida Grok sun'iy intellekti. Besh: yulduzlarni suratga oladigan kamera.
-7. Olti: hatto Marsdan ham aloqa.
-8. Qaysi biri eng zo'r? Raqamini yozing. iPhone ishqibozi do'stingizga yuboring.
-9. Narxi esa — bir yuz to'qson to'qqiz dollar bo'lishi mumkin. Olasizmi?
+5. Uch: Neuralink bilan telefonni fikr bilan boshqarish. Odamlar buni allaqachon qilyapti.
+6. To'rt: ichida Grok. Besh: yulduz kamerasi. Olti: Marsdan aloqa.
+7. Yetti — buni Mask hali aytmagan, lekin aynan shu kerak: qo'ng'iroqda Grok gapingizni koreyschaga tarjima qiladi. O'z ovozingiz bilan.
+8. Qaysi biri eng zo'r? Raqamini yozing. Koreyadagi do'stingizga yuboring.
+9. Narxi — bir yuz to'qson to'qqiz dollar bo'lishi mumkin. Olasizmi?
 
-≈ 80 слов → ~30 с после atempo 1.2.
+≈ 85 слов → ~33 с после atempo 1.2. Цитата Маска — ответ в X, ноябрь 2022 («if there is no other choice, I will make an alternative phone»).
+
+### Сцена 6б · ⑦ Перевод звонков (движок, ~27–31 с)
+- **Варианты:**
+  - ⭐ сплит-экран: слева Jasur говорит по-узбекски, справа его корейский начальник слышит корейский, между ними по проводу-лучу летят слова и на полпути меняют алфавит (латиница → хангыль), волна голоса одного цвета — «тот же голос»;
+  - субтитры на экране звонка;
+  - Grok-круг в центре «переваривает» слова;
+  - карта Ташкент–Сеул с дугой звонка.
+- **Выбор:** ⭐ слова-частицы, меняющие алфавит в полёте: кинетическая типографика, понятно без слов.
+- **Текст:** «7 · JONLI TARJIMA — O'Z OVOZINGIZ BILAN», плашка «MAMUROVLAB G'OYASI».
+- **Звук:** гудок звонка, «вжух» слов, мягкий «дзинь» на смене алфавита.
 
 ## Раскадровка
 
@@ -135,14 +145,15 @@
 | 4 | 14,5–20 | Flow B + движок | 3 · FIKR BILAN BOSHQARISH | 5 |
 | 5 | 20–24 | движок | 4 · GROK ICHIDA · 5 · YULDUZ KAMERASI | 6 |
 | 6 | 24–26 | движок | 6 · MARSDAN ALOQA | 7 |
-| 7 | 26–30 | движок | 1–6 · 199 $? · HA / YO'Q | 8–9 |
+| 6б | 26–30 | движок | 7 · JONLI TARJIMA | 7 |
+| 7 | 30–33 | движок | 1–7 · 199 $? · OLASIZMI? | 8–9 |
 
 ## Проверить фактами (перед озвучкой)
 - **Слова Маска.** Пост Маска, где телефон «не исключён», — дата и формулировка. В текст идёт только «istisno qilmayapti».
 - **Starlink Mobile.** Что сейчас работает на обычных телефонах.
 
 ## Подпись
-Oyiga 0 so'm internet, SIM-kartasiz va operatorsiz 📱🛰 Ilon Mask o'z telefonini chiqarishni istisno qilmayapti — internet uni allaqachon Tesla Pi deb atadi. Starlink, quyosh zaryadi, Neuralink, Grok, yulduz kamerasi va hatto Mars! Qaysi biri eng zo'r? Raqamini yozing 👇 iPhone ishqibozi do'stingizga yuboring!
+Oyiga 0 so'm internet, SIM-kartasiz va operatorsiz 📱🛰 Ilon Mask o'z telefonini chiqarishni istisno qilmayapti — internet uni allaqachon Tesla Pi deb atadi. Starlink, quyosh zaryadi, Neuralink, Grok, yulduz kamerasi va hatto Mars! Qaysi biri eng zo'r? Siz uchun eng zo'ri qaysi? 1 dan 7 gacha raqam yozing 👇 Koreyadagi do'stingizga yuboring!
 
 #teslapi #ilonmask #starlink #texnologiya #mamurovlab
 
@@ -154,6 +165,7 @@ Qaysi imkoniyat eng zo'r? 👇
 4 — Grok
 5 — Yulduz kamerasi
 6 — Marsdan aloqa
+7 — Jonli tarjima
 
 ---
 
