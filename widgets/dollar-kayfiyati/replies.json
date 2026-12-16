@@ -1,0 +1,17 @@
+{
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12213.08","Diff":"14.5","Date":"16.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-04/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12057.03","Diff":"11.06","Date":"04.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-05/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12084.47","Diff":"27.44","Date":"05.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-06/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12084.47","Diff":"27.44","Date":"05.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-07/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12084.47","Diff":"27.44","Date":"05.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-08/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12101.96","Diff":"17.49","Date":"08.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-09/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12101.96","Diff":"17.49","Date":"08.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-10/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12121.40","Diff":"19.44","Date":"10.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-11/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12147.71","Diff":"26.31","Date":"11.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-12/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12172.12","Diff":"24.41","Date":"12.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-13/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12185.77","Diff":"13.65","Date":"13.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-14/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12185.77","Diff":"13.65","Date":"13.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-15/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12198.58","Diff":"12.81","Date":"15.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/2026-12-16/": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12213.08","Diff":"14.5","Date":"16.12.2026"}],
+  "https://cbu.uz/uz/arkhiv-kursov-valyut/json/USD/*": [{"id":1,"Code":"840","Ccy":"USD","CcyNm_UZ":"AQSH dollari","CcyNm_EN":"US Dollar","Nominal":"1","Rate":"12043.20","Diff":"9.87","Date":"03.12.2026"}]
+}

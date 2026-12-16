@@ -1,0 +1,15 @@
+{
+  "level": 4,
+  "use": "personal",
+  "core": "USD to UZS rate today (CBU), change since yesterday, a coin character whose mood shows if the som got stronger or weaker",
+  "asked": "kurs dollara v vide zhivogo sushchestva: moneta ili kupyura reagiruet na kurs sum/dollar za den; sum krepnet - dovolnyy, sum padaet - plachet i poteet; cifra kursa vnizu",
+  "theme": null,
+  "manner": "a living coin character with a face that changes mood by the rate",
+  "build": "rates",
+  "ideas": [
+    {"name": "Kayfiyatli tanga", "body": "count layout: a big flat dollar coin with a face beside the rate", "move": "symbol", "holds": "face shows the day's change (happy, calm, crying), number shows the rate, line shows the change", "own": false, "ground": "#E6F4D7, #CDE9B4, #2E7D32, #F2C94C, dark #13261A", "rows": "none", "fit": 5, "calm": false},
+    {"name": "Kayfiyat chizig'i", "body": "level layout: a line of 14 days, the coin face sits on the last point", "move": "curve", "holds": "line shows the rate over 2 weeks, face shows today", "own": false, "ground": "#FFF6DA, #F7E3A1, #8A5A00, dark #2A2210", "rows": "none", "fit": 4, "calm": false},
+    {"name": "Narx yorlig'i", "body": "count layout: a price tag hanging, its color by mood", "move": "tag", "holds": "tag shows the rate, its tint the direction", "own": false, "ground": "#EAF1FF, #CFDDFB, #1F4FA8, dark #101C33", "rows": "none", "fit": 3, "calm": false},
+    {"name": "Faqat raqam", "body": "count layout: the rate in big digits and the change under it", "move": "digits", "holds": "digits show the rate, small line the change", "own": false, "ground": "#F3F4F1, #E2E5DE, #2E7D32, dark #161816", "rows": "none", "fit": 3, "calm": true}
+  ]
+}

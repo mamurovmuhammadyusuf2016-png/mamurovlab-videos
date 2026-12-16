@@ -1,0 +1,17 @@
+{"harness": "2.0", "platform": "android", 
+  "name": "Dollar kayfiyati",
+  "prompt": "Dollar kayfiyati: kurs dollara v vide zhivogo personazha. Malenkiy 3D-personazh (moneta ili kupyura) reagiruet na kurs sum/dollar za den: sum ukreplyaetsya - dovolnyy i zagorelyy, sum padaet - plachet i poteet. Cifra kursa vnizu.",
+  "look": {
+    "level": 4,
+    "style": "Kayfiyatli tanga",
+    "manner": true,
+    "idea": "How the so'm feels about the dollar today",
+    "hero": "A coin face with a mood, and the USD rate in so'm",
+    "archetype": "picture",
+    "palette": "ground by mood: green when the so'm gains, sand when calm, rose when it falls; gold coin",
+    "type": "default, hero ExtraBold by autoSize, 15 for words"
+  },
+  "hosts": ["cbu.uz"],
+  "connector": null,
+  "updates": [{"kind": "poll", "origin": "inferred", "minutes": 180}]
+}
