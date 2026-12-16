@@ -1,0 +1,235 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lilita;src:url(fonts/LilitaOne-Regular.ttf)}
+@font-face{font-family:Anton;src:url(fonts/Anton-Regular.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+body{font-family:Lilita,sans-serif;color:#fff;position:relative}
+#cam{position:absolute;inset:0;transform-origin:50% 40%}
+.el{position:absolute;opacity:0;will-change:transform}
+.c{left:0;right:0;text-align:center}
+/* chunky 3D extrusion */
+.x3{text-shadow:0 2px 0 #c44d00,0 4px 0 #b44400,0 6px 0 #a33c00,0 8px 0 #923400,0 10px 0 #812d00,0 12px 0 #702600,0 22px 30px rgba(0,0,0,.55)}
+.w3{text-shadow:0 2px 0 #d9d2c6,0 4px 0 #cfc6b8,0 6px 0 #c3b8a8,0 8px 0 #b5a995,0 10px 0 #a89b85,0 20px 28px rgba(0,0,0,.55)}
+.r3{text-shadow:0 2px 0 #b01d2a,0 4px 0 #9c1824,0 6px 0 #88131e,0 8px 0 #741018,0 18px 26px rgba(0,0,0,.5)}
+#topgrad{position:absolute;left:0;top:0;width:1080px;height:820px;background:linear-gradient(rgba(20,10,0,.55),rgba(20,10,0,.2) 60%,rgba(0,0,0,0));opacity:0}
+#botgrad{position:absolute;left:0;bottom:0;width:1080px;height:700px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.42) 50%,rgba(0,0,0,.55));opacity:.9}
+/* hook */
+#big5{left:40px;width:480px;top:110px;text-align:center;font-size:600px;line-height:1;color:#ff7a1a;transform-origin:50% 55%}
+#soniya{left:20px;width:520px;text-align:center;top:720px;font-size:130px;letter-spacing:3px;color:#fff}
+/* idea pill + 5s ring */
+#idea{left:90px;top:300px;display:flex;align-items:center;gap:22px;background:#fff;color:#1d1d1d;font-size:76px;padding:22px 40px 22px 26px;border-radius:999px;box-shadow:0 16px 40px rgba(0,0,0,.35);transform-origin:20% 50%}
+#idea .bulb{width:86px;height:86px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6b0,#ffd23f 45%,#ff9f1a);box-shadow:0 0 40px #ffd23f}
+#idea .strike{position:absolute;left:20px;right:20px;top:50%;height:14px;background:#ff3b4a;border-radius:8px;transform-origin:0 50%;transform:scaleX(0)}
+#ring{left:690px;top:560px;width:300px;height:300px}
+#ring .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Anton;font-size:170px;color:#fff;text-shadow:0 8px 24px rgba(0,0,0,.6)}
+/* excuses */
+.card{font-size:96px;padding:18px 44px;border-radius:28px;background:#fff;color:#222;box-shadow:0 18px 40px rgba(0,0,0,.4);white-space:nowrap}
+#e1{left:80px;top:250px}#e2{left:300px;top:430px}#e3{left:130px;top:610px}
+#stamp{left:170px;top:380px;font-size:190px;color:#ff3b4a;border:16px solid #ff3b4a;border-radius:34px;padding:0 40px;background:rgba(255,255,255,.12);letter-spacing:6px;transform-origin:50% 50%}
+/* mountain */
+#gap{top:230px;font-size:120px;line-height:1.02}
+#gap b{color:#ff3b4a;font-weight:normal}
+#miya{top:220px}
+#miya .s{font-size:64px;letter-spacing:3px;color:#ffe2c4}
+#miya .b{font-size:250px;line-height:1;color:#c9d4e0}
+#zina{top:220px}
+#zina .s{font-size:64px;letter-spacing:3px;color:#ffe2c4}
+#zina .b{font-size:150px;line-height:1;color:#ffd23f}
+#tag{font-size:66px;background:#ff7a1a;color:#fff;padding:12px 30px;border-radius:24px;box-shadow:0 12px 30px rgba(255,122,26,.55);white-space:nowrap}
+#tag:after{content:"";position:absolute;left:50%;bottom:-26px;margin-left:-18px;border:18px solid transparent;border-top:18px solid #ff7a1a;border-bottom:0}
+/* countdown */
+#tesk{top:190px;font-size:76px;letter-spacing:4px;color:#ffe2c4}
+.n{left:0;width:560px;top:250px;text-align:center;font-family:Anton;font-size:500px;line-height:1;color:#ffd23f;transform-origin:50% 50%}
+#turing{top:260px;font-size:250px;color:#ff7a1a;transform-origin:50% 50%}
+#flash{position:absolute;inset:0;background:#fff7e0;opacity:0}
+/* 2 minutes */
+#timer{left:70px;top:230px;display:flex;align-items:center;gap:26px;background:rgba(255,255,255,.94);color:#222;border-radius:40px;padding:22px 40px 22px 26px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+#timer svg{width:130px;height:130px}
+#timer .t{font-family:Anton;font-size:120px;line-height:1;font-variant-numeric:tabular-nums}
+#bar{left:70px;right:70px;top:460px;background:rgba(255,255,255,.94);border-radius:36px;padding:26px 34px;color:#222;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+#bar .l{font-size:52px;display:flex;justify-content:space-between}
+#bar .track{margin-top:16px;height:44px;border-radius:22px;background:#e6e0d6;overflow:hidden}
+#bar .fill{height:100%;width:0;border-radius:22px;background:linear-gradient(90deg,#ff9f1a,#ff7a1a)}
+/* share + question */
+#share{left:0;right:0;top:250px;text-align:center}
+#share .p{display:inline-flex;align-items:center;gap:22px;background:#2f8cff;color:#fff;font-size:70px;padding:24px 44px;border-radius:999px;box-shadow:0 14px 40px rgba(47,140,255,.55)}
+#q{top:210px}
+#q .m{font-size:104px;line-height:1.02}
+#q .m b{color:#ffd23f;font-weight:normal}
+#chips{display:flex;justify-content:center;gap:30px;margin-top:40px}
+#chips span{font-family:Anton;font-size:110px;background:#fff;color:#222;width:210px;padding:6px 0;border-radius:36px;opacity:0;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+/* subtitles */
+#sub{position:absolute;left:80px;right:80px;top:1330px;text-align:center;font-size:66px;line-height:1.1;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.6),0 6px 24px rgba(0,0,0,.8)}
+#sub b{color:#ffd23f;font-weight:normal}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+ <filter id="mb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter>
+ <filter id="mb2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur id="mbg2" stdDeviation="0 0"/></filter>
+</defs></svg>
+<div id="topgrad"></div><div id="botgrad"></div>
+<div id="cam">
+ <div id="big5" class="el x3">5</div>
+ <div id="soniya" class="el w3">SONIYA</div>
+ <div id="idea" class="el"><div class="bulb"></div><span>SPORT QILAMAN</span><div class="strike"></div></div>
+ <div id="ring" class="el"><svg viewBox="0 0 300 300" width="300" height="300"><circle cx="150" cy="150" r="128" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.25)" stroke-width="22"/><circle id="arc" cx="150" cy="150" r="128" fill="none" stroke="#ffd23f" stroke-width="22" stroke-linecap="round" transform="rotate(-90 150 150)" stroke-dasharray="804" stroke-dashoffset="0"/></svg><div class="num" id="rnum">5</div></div>
+ <div id="e1" class="el card">ERTAGA</div>
+ <div id="e2" class="el card">CHARCHADIM</div>
+ <div id="e3" class="el card">VAQT YO'Q</div>
+ <div id="stamp" class="el">BAHONA</div>
+ <div id="gap" class="el c w3">GAP DANGASALIKDA<br><b class="r3">EMAS</b></div>
+ <div id="miya" class="el c"><div class="s">MIYA KO'RADI:</div><div class="b w3">TOG'</div></div>
+ <div id="zina" class="el c"><div class="s">ASLIDA ESA:</div><div class="b x3">BIRINCHI<br>ZINA</div></div>
+ <div id="tag" class="el">2 DAQIQA</div>
+ <div id="tesk" class="el c">TESKARI SANANG</div>
+ <div id="n5" class="el n x3">5</div><div id="n4" class="el n x3">4</div><div id="n3" class="el n x3">3</div><div id="n2" class="el n x3">2</div><div id="n1" class="el n x3">1</div>
+ <div id="turing" class="el c w3">TURING!</div>
+ <div id="timer" class="el"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="none" stroke="#e6e0d6" stroke-width="16"/><circle id="tarc" cx="65" cy="65" r="52" fill="none" stroke="#ff7a1a" stroke-width="16" stroke-linecap="round" transform="rotate(-90 65 65)" stroke-dasharray="327" stroke-dashoffset="0"/></svg><div class="t" id="tt">2:00</div></div>
+ <div id="bar" class="el"><div class="l"><span>BOSHLANGAN ISH</span><span id="pct">0%</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+ <div id="share" class="el"><div class="p"><svg width="70" height="70" viewBox="0 0 24 24"><path d="M2 11.5 21 3l-5.5 18-4.2-7.3L2 11.5z" fill="#fff"/><path d="M11.3 13.7 21 3" stroke="#2f8cff" stroke-width="1.6"/></svg>DANGASA DO'STINGIZGA<br>YUBORING</div></div>
+ <div id="q" class="el c"><div class="m w3">MIYA NECHA <b>SONIYADA</b><br>BAHONA TOPADI?</div><div id="chips"><span id="ch5">5</span><span>10</span><span>60</span></div></div>
+</div>
+<div id="sub"></div>
+<div id="flash"></div>
+<script>
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const ei = x => Math.pow(cl(x), 3);
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const elastic = x => { x = cl(x); return x === 0 || x === 1 ? x : Math.pow(2, -10 * x) * Math.sin((x * 10 - .75) * (2 * Math.PI / 3)) + 1; };
+const T = 35.4;
+let V = {};
+window.ready = fetch('build/vo.json').then(r => r.json()).then(j => V = j);
+const S = (id, o) => { const el = $(id); el.style.opacity = o.op ?? 1; el.style.transform = o.tf || 'none'; el.style.filter = o.blur ? o.blur : 'none'; };
+const hide = id => { $(id).style.opacity = 0; };
+// pop in (overshoot + blur), hold, out (shrink/fade). returns 0..1 visibility
+function pop(id, t, a, b, o = {}) {
+  const el = $(id), i = o.in ?? .3, out = o.out ?? .18;
+  if (t < a || t > b + out) { el.style.opacity = 0; return 0; }
+  const p = (t - a) / i, q = cl((b + out - t) / out);
+  const s = (o.from ?? .4) + (1 - (o.from ?? .4)) * back(p);
+  const bl = 16 * (1 - eo(p * 1.3));
+  const dy = (o.dy ?? 60) * (1 - eo(p)), rot = (o.rot ?? 0) * (1 - eo(p)) + (o.tilt ?? 0);
+  const fl = o.float ? Math.sin(t * 2.1 + (o.ph || 0)) * 6 : 0;
+  el.style.opacity = Math.min(eo(p * 2.2), q);
+  el.style.transform = `translateY(${dy + fl}px) rotate(${rot}deg) scale(${s * (q < 1 ? .85 + .15 * q : 1)})`;
+  el.style.filter = bl > .3 ? `blur(${bl}px)` : 'none';
+  return el.style.opacity;
+}
+let lastSub = '';
+const SUBS = [
+  ['g1', "<b>5 soniya</b> — va miya sizni yana <b>divanga</b> yotqizadi"],
+  ['sport', "Fikr keladi: <b>sport qilaman</b>"], ['agar', "Agar <b>5 soniyada</b> qimirlamasangiz,"],
+  ['bahona', "miya <b>bahona</b> topadi:"],
+  ['gap', "Gap <b>dangasalikda</b> emas"], ['tog', "Miya ishni <b>tog'dek</b> katta ko'radi va undan qochadi"],
+  ['zina', "Tog'ni emas — <b>birinchi zinani</b> ko'ring"],
+  ['faqat', "Faqat <b>2 daqiqa</b> qiling"], ['boshlangan', "Boshlangan ish miyada <b>tugallanmagan</b> bo'lib qoladi va sizni <b>o'ziga qaytaradi</b>"],
+];
+window.render = function (t) {
+  const vis = [];
+  const cam = $('cam');
+  // camera shake on hits
+  let sh = 0;
+  for (const [h, a] of [[10.35, 26], [22.88, 34], [0, 0], [34.5, 18]]) if (t >= h && t < h + .35) sh = Math.max(sh, a * (1 - (t - h) / .35));
+  cam.style.transform = sh ? `translate(${Math.sin(t * 93) * sh}px,${Math.cos(t * 71) * sh}px) rotate(${Math.sin(t * 57) * sh * .03}deg)` : 'none';
+
+  // ---------- HOOK: giant 5 (frame 0 fully visible) + loop return ----------
+  const b5 = $('big5');
+  const outP = (t - 3.15) / .32;               // flies past the camera
+  const endP = (t - 34.5) / .9;                // answer: grows back for the loop
+  if (t < 3.47) {
+    const breathe = 1 + .02 * Math.sin(t * 3.1), sway = Math.sin(t * 1.7) * 3;
+    const s = breathe * (1 + 2.6 * ei(outP)), bl = 30 * ei(outP);
+    b5.style.opacity = 1 - ei(outP); b5.style.transform = `rotate(${sway}deg) scale(${s})`;
+    b5.style.filter = bl > .3 ? `blur(${bl}px)` : 'none';
+    // tick ring segments: the 5 jolts on each second-ish beat
+    vis.push(1);
+  } else if (t >= 34.5) {
+    const p = eo(endP), s = .25 + .75 * back(endP);
+    b5.style.opacity = cl(endP * 3); b5.style.transform = `rotate(${Math.sin(t * 1.7) * 3}deg) scale(${s})`; b5.style.filter = 'none';
+    vis.push(1);
+  } else b5.style.opacity = 0;
+  const sp = t < 3.3 ? 1 - ei((t - 2.95) / .3) : cl((t - 34.9) / .3);
+  $('soniya').style.opacity = sp; $('soniya').style.transform = `translateY(${t < 3.3 ? 40 * ei((t - 2.95) / .3) : 30 * (1 - eo((t - 34.9) / .3))}px)`;
+
+  // ---------- idea pill + 5 second ring ----------
+  const ia = V.sport ? V.sport[0] : 3.55;
+  vis.push(pop('idea', t, ia + .25, 7.0, { from: .2, rot: -8, tilt: -3, float: 1 }));
+  const st = cl((t - 6.55) / .25); $('idea').querySelector('.strike').style.transform = `scaleX(${eo(st)})`;
+  if (t > 6.55) $('idea').style.filter = `grayscale(${eo(st)})`;
+  const ra = V.agar ? V.agar[0] : 5.25, rb = ra + 1.55;
+  pop('ring', t, ra, rb + .3, { from: .3, dy: 0 });
+  const rp = cl((t - ra) / (rb - ra));
+  $('arc').setAttribute('stroke-dashoffset', 804 * rp);
+  $('arc').setAttribute('stroke', rp > .8 ? '#ff3b4a' : '#ffd23f');
+  $('rnum').textContent = Math.max(0, 5 - Math.floor(rp * 5));
+
+  // ---------- excuses + stamp ----------
+  vis.push(pop('e1', t, V.ertaga[0] - .05, 10.65, { from: .3, rot: -14, tilt: -6, dy: -80, float: 1 }));
+  pop('e2', t, V.charchadim[0] - .05, 10.65, { from: .3, rot: 12, tilt: 5, dy: -80, float: 1, ph: 1 });
+  pop('e3', t, V.vaqt[0] - .05, 10.65, { from: .3, rot: -10, tilt: -3, dy: -80, float: 1, ph: 2 });
+  { const a = 10.35, el = $('stamp');
+    if (t >= a && t < 10.83) { const p = (t - a) / .14; el.style.opacity = Math.min(1, cl(p * 2), cl((10.83 - t) / .15)); el.style.transform = `rotate(-12deg) scale(${2.4 - 1.4 * eo(p)})`; el.style.filter = p < 1 ? `blur(${8 * (1 - p)}px)` : 'none'; }
+    else el.style.opacity = 0; }
+
+  // ---------- mountain ----------
+  vis.push(pop('gap', t, V.gap[0] - .05, V.gap[1] + .1, { from: .5 }));
+  { const v = pop('miya', t, V.tog[0] + .5, V.tog[1], { from: .5, dy: -40 }); vis.push(v);
+    if (v > 0) $('miya').querySelector('.b').style.transform = `translate(${Math.sin(t * 40) * 3}px,${Math.cos(t * 33) * 2}px)`; }
+  vis.push(pop('zina', t, V.zina[0] + .1, 17.15, { from: .3 }));
+  { // tag pinned over the first step (wide end frame of clip 3: doormat area)
+    const v = pop('tag', t, V.zina[0] + .75, 17.15, { from: .2, dy: -50, float: 1 });
+    $('tag').style.left = '560px'; $('tag').style.top = '1060px'; }
+
+  // ---------- countdown ----------
+  vis.push(pop('tesk', t, V.teskari[0] - .05, 22.2, { from: .6, dy: 30 }));
+  const ns = ['n5', 'n4', 'n3', 'n2', 'n1'];
+  ns.forEach((id, i) => {
+    const a = V[id][0] - .04, b = i < 4 ? V[ns[i + 1]][0] - .04 : V.turing[0] - .05, el = $(id);
+    if (t < a || t > b + .22) { el.style.opacity = 0; return; }
+    const p = (t - a) / .2;                     // flies in from depth
+    const q = (t - b) / .22;                    // flies past the camera
+    let s, op, bl;
+    if (t < b) { s = .15 + .85 * back(p); op = eo(p * 2); bl = 22 * (1 - eo(p)); }
+    else { s = 1 + 3.2 * ei(q); op = 1 - eo(q); bl = 26 * eo(q); }
+    const wob = Math.sin((t - a) * 9) * 2.5;
+    el.style.opacity = op; el.style.transform = `rotate(${wob}deg) scale(${s})`; el.style.filter = bl > .3 ? `blur(${bl}px)` : 'none';
+    if (op > 0) vis.push(1);
+  });
+  { const a = V.turing[0], el = $('turing');
+    if (t >= a && t < 24.6) { const p = (t - a) / .22, q = cl((24.6 - t) / .3);
+      el.style.opacity = Math.min(cl(p * 2), q); el.style.transform = `rotate(${-4 + 4 * eo(p)}deg) scale(${(2.2 - 1.2 * eo(p)) * (t > 22.88 ? 1 + .12 * Math.exp(-(t - 22.88) * 6) : 1)})`;
+      el.style.filter = p < 1 ? `blur(${10 * (1 - p)}px)` : 'none'; vis.push(1); }
+    else el.style.opacity = 0; }
+  $('flash').style.opacity = t > 22.88 && t < 23.25 ? .6 * (1 - eo((t - 22.88) / .37)) : 0;
+
+  // ---------- 2 minutes ----------
+  vis.push(pop('timer', t, V.faqat[0] - .1, 30.3, { from: .3, rot: -6, float: 1 }));
+  { const p = cl((t - (V.faqat[1] - .2)) / (30.1 - V.faqat[1])), secs = Math.round(120 * (1 - eo(p)));
+    $('tt').textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
+    $('tarc').setAttribute('stroke-dashoffset', 327 * (1 - secs / 120)); }
+  vis.push(pop('bar', t, V.boshlangan[0] + .05, 30.3, { from: .5, dy: 50 }));
+  { const p = cl((t - V.boshlangan[0] - .3) / (V.boshlangan[1] - V.boshlangan[0] - .1)), f = .08 + .92 * eo(p) * (p < 1 ? 1 : 1);
+    $('fill').style.width = (f * 100).toFixed(1) + '%'; $('pct').textContent = Math.round(f * 100) + '%'; }
+
+  // ---------- share + question ----------
+  vis.push(pop('share', t, V.yubor[0] - .05, V.savol[0] - .15, { from: .3, dy: 40 }));
+  if (t > V.yubor[0] && t < V.savol[0]) { $('share').querySelector('.p').style.transform = `scale(${1 + .035 * Math.sin(t * 8)})`; }
+  vis.push(pop('q', t, V.savol[0] - .05, 34.45, { from: .5, out: .15 }));
+  [...$('chips').children].forEach((c, i) => { const p = (t - V.savol[0] - .5 - i * .15) / .25; c.style.opacity = cl(p); c.style.transform = `translateY(${30 * (1 - eo(p))}px) scale(${.6 + .4 * back(p)})`; });
+  { const p = cl((t - V.javob[0]) / .3); $('ch5').style.background = p > 0 ? `rgb(${255 - 200 * p},${255 - 40 * p},${255 - 120 * p})` : '#fff'; $('ch5').style.color = p > .5 ? '#fff' : '#222'; }
+
+  // ---------- subtitles ----------
+  let cur = '';
+  for (const [k, txt] of SUBS) if (V[k] && t >= V[k][0] && t < V[k][1] + .25) cur = txt;
+  const sub = $('sub');
+  if (cur !== lastSub) { sub.innerHTML = cur; lastSub = cur; }
+  const sk = SUBS.find(([k]) => V[k] && t >= V[k][0] && t < V[k][1] + .25);
+  if (sk) { const p = (t - V[sk[0]][0]) / .14, q = cl((V[sk[0]][1] + .25 - t) / .1); sub.style.opacity = Math.min(cl(p), q); sub.style.transform = `translateY(${16 * (1 - eo(p))}px)`; }
+  else sub.style.opacity = 0;
+
+  $('topgrad').style.opacity = Math.max(0, ...vis.map(Number)) * .9;
+  $('botgrad').style.opacity = sub.style.opacity > 0 ? .9 : .5;
+};
+</script></body></html>
