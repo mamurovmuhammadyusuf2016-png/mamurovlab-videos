@@ -87,7 +87,7 @@ The sofa comes alive in a playful way: the puffy cushions slowly inflate and wra
 
 **Клип 3** (Frames to video: первый кадр `53_03`, последний `53_04`)
 ```
-Jasur peeks over the back of the sofa at the gigantic misty mountain behind the open front door, gulps and ducks down. The camera glides past him over the sofa, through the doorway and flies toward the mountain; the fog parts and warm sunrise light reveals that the mountain is a gigantic staircase; the camera tilts down and lands close on the very first small step at the doormat with the orange sneakers on it. Smooth continuous flight, depth and parallax of fog layers. No dialogue, no speech, no subtitles, no text on screen. Sound: low wind, a rising whoosh, a soft chime when the stairs appear. Stylized 3D, smooth clay-like render.
+Jasur peeks over the back of the sofa at the dark misty mountain behind the open front door, his eyes widen, he gulps and slowly ducks down out of sight behind the sofa. The camera slowly rises and pulls back to a wide view of the sunny room. In the doorway the fog clears and warm sunrise light breaks through: the dark mountain transforms into a sunlit staircase of warm stone steps, the first step right at the doormat next to the orange sneakers. Smooth continuous camera move, soft drifting fog. No dialogue, no speech, no subtitles, no text on screen. Sound: low wind, a rising whoosh, a soft chime when the stairs appear. Stylized 3D, smooth clay-like render.
 ```
 
 **Клип 4** (кадр `53_05`)
@@ -102,5 +102,5 @@ Fast energetic sequence: Jasur runs up the giant warm-stone staircase into the s
 
 **Клип 6** (кадр `53_07`)
 ```
-Jasur, happy and a bit sweaty, leans over his lazy friend Bobur lying wrapped in a blanket on the sofa and shows him something on his phone; Bobur looks, rolls his eyes and sighs. Jasur laughs, turns straight to the camera, raises one open hand with five fingers spread toward the lens and winks. The camera slowly pushes in until the open hand fills the frame. No dialogue, no speech, no subtitles, no text on screen. Sound: a short laugh, Bobur's sigh. Stylized 3D, smooth clay-like render.
+Jasur, happy and a bit sweaty, lowers his hand, turns to his lazy friend Bobur lying wrapped in a blanket on the sofa and shows him something on his phone; Bobur glances, rolls his eyes and sighs. Jasur laughs, turns straight to the camera, raises one open hand with five fingers spread toward the lens and winks. The camera slowly pushes in until the open hand fills the frame. No dialogue, no speech, no subtitles, no text on screen. Sound: a short laugh, Bobur's sigh. Stylized 3D, smooth clay-like render.
 ```
