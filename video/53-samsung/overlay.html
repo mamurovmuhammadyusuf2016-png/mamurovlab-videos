@@ -1,0 +1,265 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transparent}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff;position:relative}
+.shot{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 960px;opacity:0;will-change:transform,opacity}
+.shot img{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.paint{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#3a2210;font-weight:900;text-align:center;mix-blend-mode:multiply;filter:blur(.5px)}
+.bill{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(135deg,#ff8a1e,#ff5a00);color:#fff;font-weight:900;text-align:center}
+.tag{position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:46px;letter-spacing:1px;background:#fff;color:#14213d;padding:10px 22px;border-radius:18px;box-shadow:0 8px 26px rgba(0,0,0,.4);white-space:nowrap;opacity:0}
+.tag:after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-14px;border:14px solid transparent;border-bottom:0;border-top-color:#fff}
+#fx{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#topgrad{position:absolute;left:0;top:0;width:1080px;height:820px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.22) 55%,rgba(0,0,0,0));opacity:0}
+#botgrad{position:absolute;left:0;bottom:0;width:1080px;height:820px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.45) 45%,rgba(0,0,0,.62));opacity:.85}
+.abs{position:absolute;left:0;right:0;text-align:center}
+.h{font-weight:900;letter-spacing:-2px;line-height:.95;text-shadow:0 6px 30px rgba(0,0,0,.6);opacity:0}
+.h b{color:#ffd23a}
+.h small{display:block;font-size:.5em;letter-spacing:0;margin-top:14px;color:#ffd23a}
+#hook{top:230px}
+#hook .s{font-size:64px;font-weight:900;letter-spacing:8px;color:#ffd23a}
+#hook .a{font-size:170px;margin-top:4px}
+#hook .b{font-size:116px;color:#ffd23a;margin-top:6px}
+#big{top:250px;font-size:124px}
+#yr{position:absolute;left:56px;top:170px;opacity:0;text-align:left}
+#yr .n{font-weight:900;font-size:150px;letter-spacing:-4px;line-height:.9;color:#ffd23a;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+#yr .l{display:inline-block;margin-top:10px;font-weight:900;font-size:36px;letter-spacing:4px;background:#fff;color:#14213d;padding:8px 18px;border-radius:12px}
+#stamp{position:absolute;left:0;right:0;top:560px;text-align:center;opacity:0}
+#stamp span{display:inline-block;font-weight:900;font-size:120px;letter-spacing:4px;color:#ff2d3d;border:12px solid #ff2d3d;border-radius:26px;padding:6px 36px;background:rgba(255,255,255,.12);text-shadow:0 4px 20px rgba(0,0,0,.35);box-shadow:0 0 0 4px rgba(255,45,61,.25)}
+#quote{top:210px;font-size:96px;line-height:1.02}
+#quote span{display:inline-block;opacity:0;margin:0 12px}
+#quote span.y{color:#ffd23a}
+#count{top:250px}
+#count .n{font-size:190px;font-variant-numeric:tabular-nums;color:#ffd23a;text-shadow:0 0 50px rgba(255,140,20,.7),0 6px 30px rgba(0,0,0,.6)}
+#count .l{font-size:84px;margin-top:6px}
+#chips2{position:absolute;left:0;top:0}
+#q{top:200px}
+#q .m{font-size:120px}
+#cta{position:absolute;left:0;right:0;top:1560px;text-align:center;opacity:0}
+#cta span{display:inline-block;font-weight:900;font-size:50px;background:#ff6a00;padding:20px 38px;border-radius:28px;box-shadow:0 10px 30px rgba(255,106,0,.55)}
+#sub{position:absolute;left:70px;right:70px;top:1330px;text-align:center;font-weight:800;font-size:58px;line-height:1.12;text-shadow:0 3px 0 rgba(0,0,0,.55),0 4px 22px rgba(0,0,0,.85)}
+#sub b{color:#ffd23a}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+</style></head><body>
+<div id="shots"></div>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div id="topgrad"></div><div id="botgrad"></div>
+<div id="hook" class="abs h"><div class="s">1938</div><div class="a">SAMSUNG</div><div class="b">BALIQ SOTGAN?</div></div>
+<div id="big" class="abs h"></div>
+<div id="yr"><div class="n"></div><div class="l"></div></div>
+<div id="stamp"><span></span></div>
+<div id="quote" class="abs h"><span>XOTINING</span><span>VA</span><span>BOLALARINGDAN</span><br><span>BOSHQA</span><br><span class="y">HAMMASINI</span><br><span class="y">O'ZGARTIR!</span></div>
+<div id="count" class="abs h"><div class="n" id="cn">0</div><div class="l" id="cl">TELEFON</div></div>
+<div id="q" class="abs h"><div class="m">SIZDA QAYSI?</div></div>
+<div id="cta"><span>IZOHDA 1 SO'Z · DO'STINGGA YUBOR ➜</span></div>
+<div id="sub"></div>
+<div id="flash"></div>
+<script>
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const sm = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const K = 1080 / 1449;                       // display coords (1449 wide previews) -> 1080 space
+function slam(el, t, a, b, o = {}) {
+  const i = o.in ?? .22, out = o.out ?? .18;
+  if (t < a - .01 || t > b + out) { el.style.opacity = 0; return 0; }
+  const p = (t - a) / i, q = cl((b + out - t) / out);
+  const inst = o.instant && t < a + .02;
+  const s = inst ? 1 : (o.soft ? 1 + .06 * (1 - eo(p)) : 1.6 - .6 * back(p));
+  const blur = inst || o.soft ? 0 : 14 * (1 - eo(p));
+  const op = Math.min(inst ? 1 : eo(p * 1.6), q);
+  el.style.opacity = op;
+  el.style.transform = `${o.rot ? `rotate(${o.rot}deg) ` : ''}scale(${s + .012 * Math.sin(t * 2.2)})`;
+  el.style.filter = blur > .1 ? `blur(${blur}px)` : 'none';
+  return op;
+}
+// homography: map a w x h box onto 4 corners (TL,TR,BR,BL) -> CSS matrix3d
+function homo(w, h, q) {
+  const [x0, y0, x1, y1, x2, y2, x3, y3] = q.flat();
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, hh = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, c = x0, d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3, f = y0;
+  return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${hh / h},0,0,1,0,${c},${f},0,1)`;
+}
+let CU, CL, T, SUB = [], SH = [];
+const c = i => CU[i][0], ce = i => CU[i][1], sp = (i, raw) => CU[i][0] + (raw - CU[i][2]) / 1.2;
+const P = (x, y) => [x * K, y * K];          // point from preview coords
+window.ready = Promise.all([fetch('build/cues.json').then(r => r.json()), fetch('build/clips.json').then(r => r.json()), fetch('build/subs.json').then(r => r.json())])
+  .then(([a, b, s]) => { CU = a.cues; T = a.total; CL = b; SUB = s; build(); return Promise.all([...document.images].map(i => i.decode().catch(() => 0))); });
+let NM, UY, TS, SHK, HN, OQ, LK, Q;
+function build() {
+  NM = sp(6, 15.25); UY = sp(6, 17.15); TS = sp(8, 24.05); SHK = sp(8, 25.35); HN = sp(8, 28.3); OQ = sp(9, 34.65); LK = sp(23, 71.6);
+  const A1 = CL.A1, B0 = CL.B0, B1 = CL.B1;
+  // cam keys: [time, scale, focusX, focusY (1080 space), rot]
+  SH = [
+    { id: 'i03_market', t0: A1, t1: NM, fx: 'dust', k: [[A1, 1.26, 780, 560, 0], [c(5), 1.18, 560, 720, 0], [NM, 1.13, 400, 900, 0]], fin: .12 },
+    { id: 'i04_stars', t0: NM, t1: ce(7) + .15, fx: 'dust', k: [[NM, 1.3, 537, 430, 0], [UY + .3, 1.18, 537, 560, 0], [c(7) + .2, 1.14, 600, 1000, 0], [ce(7) + .15, 1.24, 590, 1260, 0]] },
+    { id: 'i05_ruin', t0: ce(7) + .15, t1: TS, fx: 'ash', k: [[ce(7) + .15, 1.08, 540, 960, -.7], [TS, 1.22, 560, 1010, .4]], shake: [ce(7) + .15, 14], tone: 'grayscale(.45) brightness(.92)' },
+    { id: 'i06_grow', t0: TS, t1: ce(8) + .2, fx: 'dust', k: [[TS, 1.26, 360, 880, 0], [SHK, 1.16, 480, 760, 0], [HN, 1.05, 560, 900, 0], [ce(8) + .2, 1.08, 540, 930, 0]] },
+    { id: 'i07_tv', t0: ce(8) + .2, t1: ce(11) + .2, k: [[ce(8) + .2, 1.05, 540, 1000, 0], [ce(11) + .2, 1.24, 430, 1060, 0]], shake: [c(11) + .9, 10] },
+    { id: 'i08_hall', t0: ce(11) + .2, t1: c(14), fx: 'bokeh', k: [[ce(11) + .2, 1.0, 540, 960, 0], [c(14), 1.62, 794, 880, 0]], shake: [ce(13) - .2, 9] },
+    { id: 'i09_scared', t0: c(14), t1: c(15) - .05, k: [[c(14), 1.22, 540, 900, 0], [c(15) - .05, 1.06, 540, 960, 0]], tremble: 1 },
+    { id: 'i10_pile', t0: c(15) - .05, t1: B0, fx: 'sparks', k: [[c(15) - .05, 1.03, 540, 960, 0], [B0, 1.2, 540, 880, 0]], fout: .12 },
+    { id: 'i12_race', t0: B1, t1: c(22), fx: 'speed', k: [[B1, 1.28, 700, 1450, -1], [c(21), 1.14, 600, 1200, 0], [c(22), 1.08, 560, 1100, .6]], fin: .12, shake: [B1, 8] },
+    { id: 'i13_giant', t0: c(22), t1: c(23), fx: 'speed', k: [[c(22), 1.22, 720, 1050, .5], [c(23), 1.08, 620, 1000, 0]] },
+    { id: 'i14_smoke', t0: c(23), t1: c(24) - .05, fx: 'smoke', k: [[c(23), 1.1, 540, 1150, 0], [c(24) - .05, 1.26, 470, 1150, 0]] },
+    { id: 'i15_ship', t0: c(24) - .05, t1: c(25), fx: 'glints', k: [[c(24) - .05, 1.32, 540, 1150, 1.6], [c(25), 1.08, 540, 960, 0]] },
+    { id: 'i16_tower', t0: c(25), t1: c(26), k: [[c(25), 1.16, 540, 1420, 0], [c(25) + .9, 1.15, 540, 1300, 0], [c(26), 1.12, 540, 560, 0]] },
+    { id: 'i17_coin', t0: c(26), t1: c(28), fx: 'glints', k: [[c(26), 1.16, 430, 1000, 0], [c(28), 1.05, 580, 1020, 0]] },
+    { id: 'i18_ring', t0: c(28), t1: c(31), fx: 'bokeh', k: [[c(28), 1.26, 540, 1120, 0], [c(31), 1.06, 540, 1000, 0]] },
+    { id: 'i01_phone', t0: c(31), t1: T + .1, k: [[c(31), 1.14, 540, 1080, 0], [T - .3, 1.0, 540, 960, 0], [T + .1, 1.0, 540, 960, 0]], still: 1 },
+  ];
+  const root = $('shots');
+  for (const s of SH) {
+    const d = document.createElement('div'); d.className = 'shot'; d.innerHTML = `<img src="img/${s.id}.jpg">`; root.appendChild(d); s.el = d;
+  }
+  const add = (s, html) => { const id = SH.find(x => x.id === s); id.el.insertAdjacentHTML('beforeend', html); return id.el.lastElementChild; };
+  // market signs: shop sign + neighbour's ad board
+  const ms = add('i03_market', `<div class="paint" style="width:420px;height:190px;font-size:64px;line-height:1">BALIQ<span style="font-size:40px;letter-spacing:3px">LAG'MON · SABZAVOT</span></div>`);
+  ms.style.transform = homo(420, 190, [P(236, 722), P(816, 722), P(816, 1000), P(236, 1000)]);
+  const ad = add('i03_market', `<div class="paint" style="width:420px;height:300px;font-size:70px;line-height:.95">REKLAMA<br>UCHUN JOY<span style="font-size:40px;margin-top:12px">@mamurovlab</span></div>`);
+  ad.style.transform = homo(420, 300, [P(1030, 590), P(1420, 372), P(1424, 676), P(1034, 812)]);
+  // billboard at the tower
+  const bb = add('i16_tower', `<div class="bill" style="width:720px;height:540px;font-size:120px;line-height:.92">REKLAMA<br>UCHUN JOY<span style="font-size:58px;margin-top:18px;font-weight:800">@mamurovlab</span></div>`);
+  bb.style.transform = homo(720, 540, [P(382, 1912), P(1066, 1912), P(1066, 2432), P(382, 2432)]);
+  // TV static
+  const tv = add('i07_tv', `<canvas width="140" height="150" style="position:absolute;opacity:.55;mix-blend-mode:screen;border-radius:26px"></canvas>`);
+  const [tx0, ty0] = P(222, 1355), [tx1, ty1] = P(560, 1755);
+  Object.assign(tv.style, { left: tx0 + 'px', top: ty0 + 'px', width: (tx1 - tx0) + 'px', height: (ty1 - ty0) + 'px' });
+  SH.find(x => x.id === 'i07_tv').noise = tv;
+  // anchored tags
+  const tag = (s, x, y, txt, t0, t1) => { const e = add(s, `<div class="tag">${txt}</div>`); Object.assign(e.style, { left: x * K + 'px', top: y * K + 'px' }); TAGS.push({ e, t0, t1 }); };
+  tag('i06_grow', 180, 470, 'SHAKAR', SHK, 99); tag('i06_grow', 1000, 1220, 'MATO', SHK + .85, 99); tag('i06_grow', 1180, 560, "SUG'URTA", SHK + 1.7, 99);
+  tag('i08_hall', 1070, 1060, 'YANGI BOSHLIQ', c(13), 99);
+  tag('i13_giant', 1060, 440, 'NOKIA', c(22) + .3, 99);
+  tag('i18_ring', 400, 960, 'SAMSUNG', c(28) + .15, 99); tag('i18_ring', 1060, 960, 'IPHONE', c(29), 99);
+  // headlines
+  BIG = [[NM, UY, 'SAMSUNG'], [UY, ce(7) + .05, 'SAMSUNG<small>三星 = UCHTA YULDUZ</small>', { soft: 1 }],
+    [HN, ce(8) + .1, 'PUL KELTIRADIGAN<br><b>HAMMA NARSA</b>'],
+    [OQ, c(10), 'OQ-QORA'], [c(10), c(11) + .8, 'OQ-QORA<br><b>ARZON</b>', { soft: 1 }],
+    [c(20), c(21), "QUVIB<br><b>O'TADI</b>"], [c(21), c(22), 'XOTIRA CHIPLARI<br><b>DUNYODA №1</b>'],
+    [c(24), c(25), '<b>KEMALAR</b>'], [c(25), c(26), 'BURJ<br><b>XALIFA</b>'], [c(26), c(27), '<b>IPHONE</b> EKRANLARI'],
+    [c(27), c(28), 'IPHONE OLSANGIZ HAM —<br><b>SAMSUNG PUL ISHLAYDI</b>']];
+  YR = [[c(3), ce(5), '1938', 'KOREYA'], [ce(7) + .2, TS, '1950', 'URUSH'], [c(9), OQ, '1970', 'BIRINCHI TELEVIZOR'],
+    [c(12), c(14), '1993', 'FRANKFURT'], [c(15), B0 + .3, '1995', 'SOVG\'A TELEFONLAR'], [c(22), c(23), '2012', 'SOTUVDA №1']];
+  STAMP = [[c(7) + .35, ce(7) + .15, 'KAMTARONA', -8], [c(11) + .85, ce(11) + .2, 'SIFATSIZ', -9], [c(15) + 1.1, B0, 'BUZUQ', 8], [LK, c(24) - .05, 'BOSHQA HIKOYA', -6]];
+  Q = c(28);
+}
+let BIG = [], YR = [], STAMP = [], TAGS = [];
+function camAt(s, t) {
+  const k = s.k; let a = k[0], b = k[k.length - 1];
+  for (let i = 0; i < k.length - 1; i++) if (t >= k[i][0] && t <= k[i + 1][0]) { a = k[i]; b = k[i + 1]; break; }
+  if (t < k[0][0]) b = a; if (t > b[0]) a = b;
+  const u = a === b ? 0 : sm((t - a[0]) / (b[0] - a[0]));
+  const L = i => a[i] + (b[i] - a[i]) * u;
+  let S = L(1), fx = L(2), fy = L(3), r = L(4);
+  let x = (540 - fx) * S, y = (960 - fy) * S;
+  if (!s.still) { x += 5 * Math.sin(t * .9 + s.t0) ; y += 4 * Math.sin(t * .7 + 2 * s.t0); r += .15 * Math.sin(t * .5 + s.t0); }
+  if (s.shake) { const d = t - s.shake[0]; if (d > 0 && d < .45) { const A = s.shake[1] * (1 - d / .45); x += A * Math.sin(d * 70); y += A * Math.cos(d * 55); } }
+  if (s.tremble) { x += 3 * Math.sin(t * 41); y += 2 * Math.sin(t * 37); }
+  const m = Math.abs(r) * 18;
+  x = cl(x, -(540 * (S - 1) - m), 540 * (S - 1) - m); y = cl(y, -(960 * (S - 1) - m), 960 * (S - 1) - m);
+  return [S, x, y, r];
+}
+// deterministic particles
+function rnd(i) { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+function drawFx(ctx, type, t, a) {
+  if (!type || a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a;
+  const N = { dust: 70, ash: 90, sparks: 60, bokeh: 26, speed: 34, glints: 40, smoke: 0 }[type] || 0;
+  for (let i = 0; i < N; i++) {
+    const r1 = rnd(i), r2 = rnd(i + 99), r3 = rnd(i + 199), r4 = rnd(i + 299);
+    if (type === 'dust') {
+      const x = (r1 * 1180 + 18 * t * (r3 - .3) + 30 * Math.sin(t * .6 + i)) % 1180 - 50, y = (r2 * 2000 - 22 * t * (.4 + r4)) % 2000; const yy = y < 0 ? y + 2000 : y;
+      const z = .4 + r3 * 1.6; ctx.fillStyle = `rgba(255,226,170,${.18 + .35 * r4})`; ctx.beginPath(); ctx.arc(x, yy - 40, 1.5 * z + (z > 1.6 ? 3 : 0), 0, 7); ctx.fill();
+    } else if (type === 'ash') {
+      const y = (r2 * 2000 + 70 * t * (.5 + r4)) % 2000 - 40, x = r1 * 1080 + 40 * Math.sin(t * 1.2 + i * 3);
+      ctx.fillStyle = `rgba(200,200,200,${.25 + .4 * r3})`; ctx.fillRect(x, y, 3 + 4 * r3, 3 + 4 * r3);
+    } else if (type === 'sparks') {
+      const life = (t * (.4 + r4 * .5) + r1) % 1, x = 300 + r2 * 480 + 80 * Math.sin(life * 6 + i), y = 1250 - life * (900 + 500 * r3);
+      ctx.fillStyle = `rgba(255,${150 + 80 * r3 | 0},60,${(1 - life) * .9})`; ctx.beginPath(); ctx.arc(x, y, 2 + 3 * r4 * (1 - life), 0, 7); ctx.fill();
+    } else if (type === 'bokeh') {
+      const x = r1 * 1080 + 20 * Math.sin(t * .4 + i), y = r2 * 1920 + 15 * Math.cos(t * .3 + i), R = 18 + 50 * r3;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(255,230,180,${.12 + .12 * r4})`); g.addColorStop(1, 'rgba(255,230,180,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+    } else if (type === 'speed') {
+      const y = r2 * 1920, len = 200 + 500 * r3, x = 1200 - ((t * (1800 + 1400 * r4) + r1 * 3000) % 2600);
+      ctx.strokeStyle = `rgba(255,255,255,${.12 + .25 * r4})`; ctx.lineWidth = 2 + 3 * r3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y - len * .08); ctx.stroke();
+    } else if (type === 'glints') {
+      const ph = (t * (1.2 + r4) + r1 * 5) % 1, x = r2 * 1080, y = r3 * 1920, s = Math.sin(ph * Math.PI) * (6 + 10 * r4);
+      ctx.fillStyle = `rgba(255,255,255,${Math.sin(ph * Math.PI) * .8})`; ctx.fillRect(x - s, y - 1, 2 * s, 2); ctx.fillRect(x - 1, y - s, 2, 2 * s);
+    }
+  }
+  ctx.restore();
+}
+let lastSub = -1, lastBig = -1, lastYr = -1, lastSt = -1;
+window.render = function (t) {
+  const fx = $('fx').getContext('2d'); fx.clearRect(0, 0, 1080, 1920);
+  // shots: incoming fades in over XF on top of the previous one
+  const XF = .16;
+  for (const s of SH) {
+    const fin = s.fin ?? XF, fout = s.fout ?? 0;
+    let op = cl((t - s.t0) / fin + (fin === 0 ? 1 : 0));
+    if (fout) op = Math.min(op, cl((s.t1 - t) / fout));
+    else op = t > s.t1 + XF + .02 ? 0 : op;
+    if (t < s.t0) op = 0;
+    if (op <= 0) { s.el.style.opacity = 0; continue; }
+    let [S, x, y, r] = camAt(s, t);
+    const p = (t - s.t0) / .22; const punch = 1 + .06 * (1 - eo(p)), bl = 9 * (1 - eo(p));
+    s.el.style.opacity = op;
+    s.el.style.transform = `translate(${x}px,${y}px) scale(${S * punch}) rotate(${r}deg)`;
+    s.el.style.filter = [s.tone || '', bl > .3 ? `blur(${bl}px)` : ''].join(' ').trim() || 'none';
+    if (t >= s.t0 && t < s.t1 + .01) drawFx(fx, s.fx, t, op * cl((s.t1 + .05 - t) / .2));
+    if (s.noise) { const n = s.noise.getContext('2d'), im = n.createImageData(140, 150); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255 | 0; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } n.putImageData(im, 0, 0); }
+  }
+  for (const g of TAGS) { const p = (t - g.t0) / .25; g.e.style.opacity = cl(p * 2); g.e.style.transform = `translate(-50%,-100%) translateY(${-30 * (1 - eo(p))}px) scale(${.6 + .4 * back(p)})`; }
+  const vis = [];
+  // hook: on frame 0 and again for the loop at the end
+  const hk = t < CL.A1 ? Math.min(1, cl((CL.A1 - .35 - t) / .3)) : cl((t - (T - 1.15)) / .3);
+  $('hook').style.opacity = hk; $('hook').style.transform = `scale(${1 + .012 * Math.sin(t * 2.2)})`; vis.push(hk);
+  // headline
+  const bi = BIG.findIndex(b => t >= b[0] - .01 && t < b[1] + .18);
+  if (bi !== lastBig) { if (bi >= 0) $('big').innerHTML = BIG[bi][2]; lastBig = bi; }
+  vis.push(bi >= 0 ? slam($('big'), t, BIG[bi][0], BIG[bi][1], BIG[bi][3] || {}) : ($('big').style.opacity = 0));
+  // year badge
+  const yi = YR.findIndex(b => t >= b[0] - .01 && t < b[1] + .18), yr = $('yr');
+  if (yi !== lastYr) { if (yi >= 0) { yr.children[0].textContent = YR[yi][2]; yr.children[1].textContent = YR[yi][3]; } lastYr = yi; }
+  if (yi >= 0) { const [a, b] = YR[yi], p = (t - a) / .3, q = cl((b + .18 - t) / .18); yr.style.opacity = Math.min(cl(p * 2), q); yr.style.transform = `translateX(${-60 * (1 - eo(p))}px)`; vis.push(yr.style.opacity * .7); } else yr.style.opacity = 0;
+  // stamp
+  const si2 = STAMP.findIndex(b => t >= b[0] - .01 && t < b[1] + .18), st = $('stamp');
+  if (si2 !== lastSt) { if (si2 >= 0) st.children[0].textContent = STAMP[si2][2]; lastSt = si2; }
+  if (si2 >= 0) { const [a, b, , rot] = STAMP[si2], p = (t - a) / .16, q = cl((b + .18 - t) / .18); st.style.opacity = Math.min(cl(p * 3), q); st.style.transform = `rotate(${rot}deg) scale(${2.2 - 1.2 * eo(p)})`; } else st.style.opacity = 0;
+  // quote, word by word
+  const q0 = c(14), q1 = ce(14), ws = [...$('quote').querySelectorAll('span')];
+  if (t >= q0 - .05 && t < c(15) + .1) {
+    $('quote').style.opacity = cl((c(15) + .05 - t) / .15); $('quote').style.transform = 'none'; vis.push(1);
+    ws.forEach((w, i) => { const a = q0 + (q1 - q0) * (i / ws.length) * .92, p = (t - a) / .16; w.style.opacity = cl(p * 2); w.style.transform = `scale(${1.8 - .8 * back(p)})`; });
+  } else $('quote').style.opacity = 0;
+  // bonfire counters
+  const cn = $('cn'), cln = $('cl'), co = $('count');
+  let cv = 0;
+  if (t >= c(16) && t < ce(19) + .2) {
+    cn.style.fontSize = '';
+    if (t < c(17)) { const p = eo((t - c(16) - .1) / 1.3); cn.textContent = Math.round(p * 150000).toLocaleString('ru-RU'); cln.textContent = 'TELEFON'; cv = slam(co, t, c(16), c(17) - .05, { soft: 1, out: .1 }); }
+    else if (t < c(18)) { cn.textContent = '2 000'; cln.textContent = 'ISHCHI OLDIDA'; cv = slam(co, t, c(17), c(18) - .05, { out: .1 }); }
+    else if (t < c(19)) { const burn = t > ce(18) - .45; cn.textContent = burn ? 'KUL' : '$50 000 000'; cn.style.fontSize = burn ? '' : '150px'; cln.textContent = burn ? '$50 000 000 →' : 'KULGA AYLANDI'; cv = slam(co, t, c(18), c(19) - .05, { out: .1 }); }
+    else { cn.textContent = 'ENG QIMMAT'; cln.textContent = 'GULXAN'; cv = slam(co, t, c(19), ce(19) + .1, { out: .2 }); }
+  } else co.style.opacity = 0;
+  vis.push(cv);
+  // question + CTA
+  vis.push(slam($('q'), t, Q, c(31) - .1, { soft: 1, out: .2 }));
+  const cp = (t - c(30)) / .25, cta = $('cta');
+  cta.style.opacity = t < c(31) + .2 ? cl(cp) * cl((c(31) + .2 - t) / .2) : 0; cta.style.transform = `scale(${(.7 + .3 * back(cp)) * (1 + .035 * Math.sin(t * 9))})`;
+  $('topgrad').style.opacity = Math.max(...vis.map(Number), 0);
+  // subtitles
+  const si = SUB.findIndex(s => t >= s[0] && t < s[1]), sub = $('sub');
+  if (si !== lastSub) { sub.innerHTML = si >= 0 ? SUB[si][2] : ''; lastSub = si; }
+  if (si >= 0) { const p = (t - SUB[si][0]) / .14, q = cl((SUB[si][1] - t) / .1); sub.style.opacity = Math.min(cl(p), q); sub.style.transform = `translateY(${16 * (1 - eo(p))}px)`; }
+  else sub.style.opacity = 0;
+  sub.style.top = (t >= c(25) && t < c(26)) ? '1120px' : '1330px';
+  // flashes: race start, ring
+  const fl = [[CL.B1, .45], [Q, .3]]; let f = 0; for (const [a, k] of fl) if (t > a && t < a + .35) f = Math.max(f, k * (1 - eo((t - a) / .35)));
+  $('flash').style.opacity = f;
+};
+</script></body></html>
