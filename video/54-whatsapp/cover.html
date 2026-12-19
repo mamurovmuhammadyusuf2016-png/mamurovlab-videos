@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0a4fb8;font-family:"Inter Display",Inter,sans-serif}
+img{position:absolute;inset:0;width:1080px;height:1920px}
+.sign{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;justify-content:center;align-items:center;font-weight:900;text-align:center}
+.g{position:absolute;left:0;top:0;width:1080px;height:900px;background:linear-gradient(rgba(0,20,60,.55),rgba(0,20,60,0))}
+.t{position:absolute;left:0;right:0;top:245px;text-align:center;color:#fff;font-weight:900;letter-spacing:-3px;line-height:.92;text-shadow:0 8px 34px rgba(0,30,90,.6)}
+.k{display:inline-block;font-size:52px;font-weight:900;color:#0b3d2e;background:#25d366;padding:10px 26px;border-radius:18px;margin-bottom:26px;letter-spacing:3px;text-shadow:none}
+.a{font-size:112px}.b{font-size:128px;color:#ffd23a;margin-top:6px}
+</style></head><body><img src="img/cover_bg.jpg"><div class="g"></div>
+<div id="s" class="sign" style="width:520px;height:300px;font-size:120px;letter-spacing:-3px;color:#fff;font-family:Helvetica,Arial,sans-serif">facebook</div>
+<div id="c" class="sign" style="width:760px;height:340px;color:#5a3d00"><div style="font-size:44px;letter-spacing:6px">TO'LOV</div><div style="font-size:96px;letter-spacing:-3px;line-height:1;white-space:nowrap">$19 000 000 000</div></div>
+<div class="t"><div class="k">WHATSAPP TARIXI</div><div class="a">FACEBOOK UNI</div><div class="b">ISHGA OLMADI</div></div>
+<script>
+const K=1080/1449,P=(x,y)=>[x*K,y*K];
+function homo(w,h,q){const[x0,y0,x1,y1,x2,y2,x3,y3]=q.flat();const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;const den=dx1*dy2-dx2*dy1,g=(dx3*dy2-dx2*dy3)/den,hh=(dx1*dy3-dx3*dy1)/den;const a=x1-x0+g*x1,b=x3-x0+hh*x3,c=x0,d=y1-y0+g*y1,e=y3-y0+hh*y3,f=y0;return`matrix3d(${a/w},${d/w},0,${g/w},${b/h},${e/h},0,${hh/h},0,0,1,0,${c},${f},0,1)`}
+document.getElementById('s').style.transform=homo(520,300,[P(853,805),P(1391,790),P(1395,1130),P(853,1160)]);
+document.getElementById('c').style.transform=homo(760,340,[P(345,1425),P(1100,1365),P(1104,1720),P(350,1785)]);
+</script></body></html>
