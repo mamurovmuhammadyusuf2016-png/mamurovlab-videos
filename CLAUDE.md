@@ -66,3 +66,12 @@
 1. `media_get_media_presigned_url` → `PUT` файла на `uploadUrl` (видео и обложку отдельно).
 2. `call_tool` → `posts_create_post` с `media_items: [{type: "video", url, instagramThumbnail: <url обложки>}]`, `platforms: [{platform: "instagram", accountId: "6aff20925d6d88607ad9d5c6"}]`, `publish_now: true`.
 3. Обложку Reels нельзя поменять после публикации — задавать сразу.
+
+## Сайт заказов (site/)
+- Адрес: https://mamurovlab.vercel.app (админка — `/admin`). Проект Vercel `mamurovlab` (team `muhammadyusuf-websites`, project id `prj_1P1Kt31lrhPpQThhL9HLHB0lPfpL`), Root Directory = `site`.
+- Публичная страница на узбекском: портфолио (`site/works.js` + `site/media/NN.mp4|jpg` — веб-копии 540×960), форма заявки. Ролик 31 «Nvidia» в портфолио НЕ ставить (просьба пользователя).
+- Админка на русском: заявки (статусы, заметки) + статистика посещений. Пароль — env `ADMIN_PASSWORD` в Vercel (в репозиторий не класть).
+- Данные — приватный Vercel Blob `mamurovlab-data`: `orders/*.json`, сырые события `e/<день>/…` (сворачиваются в `s/<день>.json` при открытии статистики).
+- Деплой: push в ветку даёт только preview (production-ветка репо — другая). В production — `create_deployment` с `gitSource` (org/repo/ref/sha) и `target: "production"`.
+- Новый ролик в портфолио: `ffmpeg … scale=540:960,fps=30 crf 27 +faststart` → `site/media/NN.mp4`, кадр → `NN.jpg`, строка в `site/works.js`.
+- Уведомления в Telegram (необязательно): env `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`.

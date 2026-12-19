@@ -137,5 +137,14 @@
   }
   $('#again').addEventListener('click', () => { done.hidden = true; form.hidden = false; form.elements.name.focus(); });
 
+  // showreel: some mobile browsers skip the autoplay attribute — start it manually
+  const reel = $('.reel video');
+  if (reel) {
+    reel.muted = true;
+    const kick = () => { if (reel.paused) reel.play().catch(() => {}); };
+    kick(); reel.addEventListener('canplay', kick, { once: true });
+    ['touchstart', 'scroll', 'pointerdown'].forEach((ev) => addEventListener(ev, kick, { once: true, passive: true }));
+  }
+
   $('#year').textContent = new Date().getFullYear();
 })();
