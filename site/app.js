@@ -4,7 +4,6 @@
 
   const $ = (s, el = document) => el.querySelector(s);
   const fmtDur = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const fmtViews = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.0', '').replace('.', ',')} ming` : String(n));
 
   /* ---------- analytics ---------- */
   const vid = (() => {
@@ -39,7 +38,7 @@
         <span class="card-play" aria-hidden="true"></span>
       </div>
       <h3>${w.title}</h3>
-      <p class="card-meta"><span>${fmtDur(w.dur)}</span><span>${w.cat}</span>${w.views >= 1000 ? `<b>${fmtViews(w.views)} ko‘rish</b>` : ''}</p>
+      <p class="card-meta"><span>${fmtDur(w.dur)}</span><span>${w.cat}</span></p>
     </li>`).join('');
 
   grid.addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) openPlayer(+c.dataset.i); });
@@ -81,7 +80,7 @@
     pv.poster = `/media/${w.id}.jpg`;
     $('#playerN').textContent = `№${w.id} · ${w.cat}`;
     $('#playerTitle').textContent = w.title;
-    $('#playerMeta').textContent = [fmtDur(w.dur), w.views >= 1000 ? `${fmtViews(w.views)} ko‘rish Instagram’da` : ''].filter(Boolean).join(' · ');
+    $('#playerMeta').textContent = fmtDur(w.dur);
     $('#playerIg').href = IG + w.ig;
     dlg.showModal();
     pv.play().catch(() => {});
@@ -145,6 +144,14 @@
     kick(); reel.addEventListener('canplay', kick, { once: true });
     ['touchstart', 'scroll', 'pointerdown'].forEach((ev) => addEventListener(ev, kick, { once: true, passive: true }));
   }
+
+  // theme toggle (light: white/blue/black, dark: black/blue)
+  $('#themeBtn').addEventListener('click', () => {
+    const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    $('#themeColor')?.setAttribute('content', t === 'dark' ? '#05060c' : '#ffffff');
+    try { localStorage.setItem('ml_theme', t); } catch { /* private mode */ }
+  });
 
   $('#year').textContent = new Date().getFullYear();
 })();
