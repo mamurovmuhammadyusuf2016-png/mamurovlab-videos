@@ -1,0 +1,141 @@
+(() => {
+  const IG = 'https://www.instagram.com/';
+  const WORKS = (window.WORKS || []).map((w) => ({ ...w, title: w.title.replace(/(\d) (?=\d)/g, '$1\u00a0').replace(/ (\$|so‘m)/g, '\u00a0$1') }));
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const fmtDur = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const fmtViews = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.0', '').replace('.', ',')} ming` : String(n));
+
+  /* ---------- analytics ---------- */
+  const vid = (() => {
+    try {
+      let v = localStorage.getItem('ml_v');
+      if (!v) { v = Math.random().toString(36).slice(2, 12); localStorage.setItem('ml_v', v); }
+      return v;
+    } catch { return 'anon'; }
+  })();
+  const params = new URLSearchParams(location.search);
+  const utm = params.get('utm_source') || params.get('src') || '';
+  function track(t, extra = {}) {
+    const body = JSON.stringify({ t, v: vid, p: location.pathname, r: document.referrer, u: utm, ...extra });
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'text/plain' }))) return;
+    } catch { /* fall through */ }
+    fetch('/api/track', { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'application/json' } }).catch(() => {});
+  }
+  try {
+    if (!sessionStorage.getItem('ml_pv')) { sessionStorage.setItem('ml_pv', '1'); track('pv'); }
+  } catch { track('pv'); }
+  const played = new Set();
+
+  /* ---------- grid ---------- */
+  const grid = $('#grid');
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  grid.innerHTML = WORKS.map((w, i) => `
+    <li class="card" tabindex="0" data-i="${i}" data-cat="${w.cat}" aria-label="${w.title}">
+      <div class="card-media">
+        <img src="/media/${w.id}.jpg" alt="" loading="${i < 4 ? 'eager' : 'lazy'}" width="540" height="960">
+        <span class="card-n">№${w.id}</span>
+        <span class="card-play" aria-hidden="true"></span>
+      </div>
+      <h3>${w.title}</h3>
+      <p class="card-meta"><span>${fmtDur(w.dur)}</span><span>${w.cat}</span>${w.views >= 1000 ? `<b>${fmtViews(w.views)} ko‘rish</b>` : ''}</p>
+    </li>`).join('');
+
+  grid.addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) openPlayer(+c.dataset.i); });
+  grid.addEventListener('keydown', (e) => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('card')) { e.preventDefault(); openPlayer(+e.target.dataset.i); }
+  });
+
+  // muted hover preview on desktop
+  if (canHover) {
+    grid.querySelectorAll('.card').forEach((card) => {
+      let v, t;
+      card.addEventListener('mouseenter', () => {
+        t = setTimeout(() => {
+          if (!v) {
+            v = document.createElement('video');
+            Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' });
+            v.src = `/media/${WORKS[+card.dataset.i].id}.mp4#t=2`;
+            $('.card-media', card).insertBefore(v, $('.card-n', card));
+          }
+          v.play().then(() => card.classList.add('is-preview')).catch(() => {});
+        }, 180);
+      });
+      card.addEventListener('mouseleave', () => { clearTimeout(t); if (v) { v.pause(); card.classList.remove('is-preview'); } });
+    });
+  }
+
+  // filters
+  document.querySelectorAll('.filters .chip').forEach((chip) => chip.addEventListener('click', () => {
+    document.querySelectorAll('.filters .chip').forEach((c) => c.classList.toggle('is-on', c === chip));
+    const cat = chip.dataset.cat;
+    grid.querySelectorAll('.card').forEach((c) => { c.hidden = cat !== 'all' && c.dataset.cat !== cat; });
+  }));
+
+  /* ---------- player ---------- */
+  const dlg = $('#player'), pv = $('#playerVideo');
+  function openPlayer(i) {
+    const w = WORKS[i];
+    pv.src = `/media/${w.id}.mp4`;
+    pv.poster = `/media/${w.id}.jpg`;
+    $('#playerN').textContent = `№${w.id} · ${w.cat}`;
+    $('#playerTitle').textContent = w.title;
+    $('#playerMeta').textContent = [fmtDur(w.dur), w.views >= 1000 ? `${fmtViews(w.views)} ko‘rish Instagram’da` : ''].filter(Boolean).join(' · ');
+    $('#playerIg').href = IG + w.ig;
+    dlg.showModal();
+    pv.play().catch(() => {});
+    if (!played.has(w.id)) { played.add(w.id); track('play', { w: w.id }); }
+  }
+  function closePlayer() { pv.pause(); pv.removeAttribute('src'); pv.load(); if (dlg.open) dlg.close(); }
+  $('#playerClose').addEventListener('click', closePlayer);
+  $('#playerOrder').addEventListener('click', closePlayer);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.classList.contains('player-in')) closePlayer(); });
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); closePlayer(); });
+
+  /* ---------- order form ---------- */
+  const form = $('#form'), msg = $('#formMsg'), done = $('#done');
+  const started = Date.now();
+  form.addEventListener('input', (e) => e.target.closest('.field')?.classList.remove('err'));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msg.textContent = '';
+    const fd = new FormData(form);
+    const data = {
+      name: fd.get('name'), contact: fd.get('contact'), type: fd.get('type') || '', platforms: fd.getAll('platforms'),
+      duration: fd.get('duration') || '', details: fd.get('details'), budget: fd.get('budget'), deadline: fd.get('deadline'),
+      reference: fd.get('reference'), website: fd.get('website'), elapsed: Date.now() - started, ref: document.referrer, utm,
+    };
+    const errs = {};
+    if (String(data.name).trim().length < 2) errs.name = 1;
+    const c = String(data.contact).trim();
+    if (c.replace(/\D/g, '').length < 7 && !/@\w{3,}/.test(c)) errs.contact = 1;
+    if (String(data.details).trim().length < 10) errs.details = 1;
+    if (Object.keys(errs).length) return showErrors(errs);
+
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        $('#doneName').textContent = `, ${String(data.name).trim().split(' ')[0]}`;
+        form.hidden = true; done.hidden = false;
+        done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        form.reset();
+      } else if (j.errors) showErrors(j.errors);
+      else msg.textContent = r.status === 429 ? 'Juda ko‘p urinish. Birozdan keyin qayta yuboring.' : 'Yuborilmadi. Qayta urinib ko‘ring yoki Instagram’da yozing.';
+    } catch {
+      msg.textContent = 'Internet bilan muammo. Qayta urinib ko‘ring.';
+    } finally { btn.disabled = false; }
+  });
+  function showErrors(errs) {
+    for (const k of Object.keys(errs)) form.elements[k]?.closest('.field')?.classList.add('err');
+    const map = { name: 'ismingizni', contact: 'telefon yoki Telegram’ni', details: 'video haqida bir-ikki gapni' };
+    msg.textContent = 'Iltimos, ' + Object.keys(errs).map((k) => map[k]).filter(Boolean).join(', ') + ' yozing.';
+    form.elements[Object.keys(errs)[0]]?.focus();
+  }
+  $('#again').addEventListener('click', () => { done.hidden = true; form.hidden = false; form.elements.name.focus(); });
+
+  $('#year').textContent = new Date().getFullYear();
+})();

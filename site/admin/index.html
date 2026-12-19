@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка · mamurovlab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23121212'/%3E%3Crect x='7' y='7' width='18' height='18' fill='%23ffd60a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --paper:#f1ede4; --paper-2:#e8e3d7; --card:#fbf9f4; --ink:#121212; --ink-2:#3b3934; --mute:#6f6a60; --yel:#ffd60a; --red:#e5381e; --green:#1f7a3a; --blue:#1f4fa8;
+  --sans:'IBM Plex Sans', system-ui, sans-serif; --mono:'IBM Plex Mono', ui-monospace, monospace; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:400 15px/1.5 var(--sans); -webkit-font-smoothing:antialiased; }
+button, input, select, textarea { font:inherit; color:inherit; }
+a { color:inherit; }
+.mono { font-family:var(--mono); }
+[hidden] { display:none !important; }
+
+/* login */
+.login { min-height:100vh; display:grid; place-items:center; padding:24px; }
+.login form { width:min(380px,100%); border:2px solid var(--ink); background:var(--card); padding:32px; box-shadow:8px 8px 0 var(--yel), 8px 8px 0 2px var(--ink); }
+.login h1 { margin:0 0 4px; font:600 20px/1.2 var(--mono); }
+.login h1 span, .brand span { color:var(--red); }
+.login p { margin:0 0 24px; color:var(--mute); font-size:14px; }
+.login input { width:100%; border:0; border-bottom:2px solid var(--ink); background:transparent; padding:10px 0; font-size:18px; outline:none; }
+.login .err { color:var(--red); font:400 13px var(--mono); min-height:20px; margin:10px 0 0; }
+
+.btn { display:inline-flex; align-items:center; gap:8px; border:1.5px solid var(--ink); background:transparent; padding:9px 13px; font:500 13px/1 var(--mono); cursor:pointer; text-decoration:none; }
+.btn:hover { background:var(--paper-2); }
+.btn-ink { background:var(--ink); color:var(--paper); }
+.btn-ink:hover { background:#000; }
+.btn-full { width:100%; justify-content:center; padding:14px; margin-top:12px; font-size:14px; }
+
+/* shell */
+.bar { position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:18px; padding:10px 24px; background:var(--ink); color:var(--paper); }
+.brand { font:600 15px/1 var(--mono); margin-right:10px; text-decoration:none; }
+.tabs { display:flex; gap:4px; }
+.tab { border:0; background:transparent; color:#b9b3a6; padding:9px 12px; font:500 14px/1 var(--mono); cursor:pointer; display:flex; gap:8px; align-items:center; }
+.tab.on { color:var(--ink); background:var(--paper); }
+.badge { background:var(--yel); color:var(--ink); font:600 11px/1 var(--mono); padding:3px 6px; }
+.badge:empty { display:none; }
+.bar .sp { flex:1; }
+.bar .btn { border-color:#4a4741; color:var(--paper); }
+.bar .btn:hover { background:#24221f; }
+.upd { font:400 12px var(--mono); color:#8b867b; }
+main { max-width:1180px; margin:0 auto; padding:28px 24px 80px; }
+h2 { font:600 26px/1.1 var(--sans); margin:0; letter-spacing:-.01em; }
+.head { display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; padding-bottom:14px; border-bottom:2px solid var(--ink); margin-bottom:18px; }
+.chips { display:flex; gap:6px; flex-wrap:wrap; }
+.chip { border:1.5px solid var(--ink); background:transparent; padding:7px 11px; font:500 13px/1 var(--mono); cursor:pointer; }
+.chip.on { background:var(--ink); color:var(--paper); }
+.chip i { font-style:normal; opacity:.6; margin-left:4px; }
+
+/* orders */
+.orders { display:grid; gap:14px; }
+.order { background:var(--card); border:1.5px solid var(--ink); display:grid; grid-template-columns: 1fr 260px; }
+.order.st-new { box-shadow:6px 6px 0 var(--yel), 6px 6px 0 1.5px var(--ink); }
+.o-main { padding:18px 20px; min-width:0; }
+.o-top { display:flex; gap:12px; align-items:baseline; flex-wrap:wrap; }
+.o-name { font:600 19px/1.2 var(--sans); }
+.o-date { font:400 12px var(--mono); color:var(--mute); }
+.o-contact { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 12px; }
+.o-contact a { font:500 13px/1 var(--mono); padding:7px 10px; background:var(--ink); color:var(--paper); text-decoration:none; }
+.o-contact a.alt { background:transparent; color:var(--ink); border:1.5px solid var(--ink); }
+.tags { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.tag { font:400 12px/1 var(--mono); padding:5px 8px; background:var(--paper-2); }
+.o-details { white-space:pre-wrap; word-wrap:break-word; margin:0; font-size:15px; }
+.o-extra { margin:12px 0 0; display:grid; gap:4px; font:400 13px var(--mono); color:var(--ink-2); }
+.o-extra a { word-break:break-all; }
+.o-side { border-left:1.5px solid var(--ink); padding:16px; display:grid; gap:10px; align-content:start; background:rgba(0,0,0,.015); }
+.o-side label { font:500 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--mute); }
+.o-side select, .o-side textarea { width:100%; border:1.5px solid var(--ink); background:var(--card); padding:8px; border-radius:0; }
+.o-side textarea { min-height:70px; resize:vertical; font-size:14px; }
+.o-side .row { display:flex; gap:8px; justify-content:space-between; align-items:center; }
+.del { color:var(--red); border-color:var(--red); }
+.saved { font:400 12px var(--mono); color:var(--green); }
+.empty { padding:56px 20px; text-align:center; border:1.5px dashed var(--ink-2); color:var(--mute); font-family:var(--mono); }
+
+/* stats */
+.kpis { display:grid; grid-template-columns:repeat(5, 1fr); border:1.5px solid var(--ink); background:var(--card); margin-bottom:22px; }
+.kpi { padding:16px 18px; }
+.kpi + .kpi { border-left:1px solid var(--ink); }
+.kpi dt { font:500 11px/1.2 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--mute); }
+.kpi dd { margin:8px 0 0; font:600 34px/1 var(--sans); letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.kpi small { display:block; font:400 12px/1.3 var(--mono); color:var(--mute); margin-top:6px; }
+.panel { border:1.5px solid var(--ink); background:var(--card); padding:18px 20px; }
+.panel h3 { margin:0 0 2px; font:600 15px/1.2 var(--sans); }
+.panel .sub { margin:0 0 14px; font:400 12px var(--mono); color:var(--mute); }
+.chart-wrap { position:relative; }
+.chart { width:100%; height:240px; display:block; }
+.chart .grid line { stroke:#d9d3c6; stroke-width:1; }
+.chart .axis text { font:400 11px var(--mono); fill:var(--mute); }
+.chart .bar-r { fill:var(--ink); }
+.chart .hit { fill:transparent; cursor:crosshair; }
+.chart .hit:hover + .bar-r, .chart g.col:hover .bar-r { fill:#3b3934; }
+.chart g.col.today .bar-r { fill:var(--ink); }
+.tip { position:absolute; pointer-events:none; background:var(--ink); color:var(--paper); padding:9px 11px; font:400 12px/1.5 var(--mono); white-space:nowrap; transform:translate(-50%, calc(-100% - 10px)); z-index:3; }
+.tip b { color:var(--yel); font-weight:600; }
+.cols { display:grid; grid-template-columns:repeat(2, 1fr); gap:18px; margin-top:18px; }
+.rank { list-style:none; margin:0; padding:0; display:grid; gap:9px; }
+.rank li { display:grid; grid-template-columns: minmax(0,1fr) auto; gap:4px 12px; align-items:center; font-size:14px; }
+.rank .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rank .vl { font:500 13px var(--mono); font-variant-numeric:tabular-nums; }
+.rank .tr { grid-column:1 / -1; height:6px; background:var(--paper-2); }
+.rank .tr i { display:block; height:100%; background:var(--ink); border-radius:0 3px 3px 0; }
+.rank-empty { color:var(--mute); font:400 13px var(--mono); }
+.tbl-toggle { margin-top:12px; }
+table { width:100%; border-collapse:collapse; font:400 13px var(--mono); margin-top:12px; }
+th, td { text-align:right; padding:6px 8px; border-bottom:1px solid #d9d3c6; font-variant-numeric:tabular-nums; }
+th:first-child, td:first-child { text-align:left; }
+th { font-weight:600; color:var(--mute); }
+.note { margin-top:18px; font:400 12px/1.5 var(--mono); color:var(--mute); }
+
+@media (max-width: 860px) {
+  .bar { flex-wrap:wrap; padding:10px 14px; gap:10px; }
+  .bar .sp { display:none; }
+  main { padding:20px 14px 60px; }
+  .order { grid-template-columns:1fr; }
+  .o-side { border-left:0; border-top:1.5px solid var(--ink); }
+  .kpis { grid-template-columns:repeat(2, 1fr); }
+  .kpi + .kpi { border-left:0; }
+  .kpi { border-bottom:1px solid var(--ink); }
+  .kpi:nth-child(even) { border-left:1px solid var(--ink); }
+  .cols { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+  <form id="loginForm">
+    <h1>mamurov<span>/</span>lab</h1>
+    <p>Вход в админку</p>
+    <input type="password" name="password" placeholder="Пароль" autocomplete="current-password" autofocus>
+    <p class="err" id="loginErr"></p>
+    <button class="btn btn-ink btn-full" type="submit">Войти</button>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header class="bar">
+    <a class="brand" href="/" target="_blank">mamurov<span>/</span>lab</a>
+    <nav class="tabs">
+      <button class="tab on" data-tab="orders">Заявки <span class="badge" id="newBadge"></span></button>
+      <button class="tab" data-tab="stats">Статистика</button>
+    </nav>
+    <span class="sp"></span>
+    <span class="upd" id="upd"></span>
+    <button class="btn" id="refresh">Обновить</button>
+    <button class="btn" id="notif">Уведомления</button>
+    <button class="btn" id="logout">Выйти</button>
+  </header>
+
+  <main>
+    <section id="tab-orders">
+      <div class="head">
+        <h2>Заявки</h2>
+        <div class="chips" id="ofilters"></div>
+      </div>
+      <div class="orders" id="orders"></div>
+    </section>
+
+    <section id="tab-stats" hidden>
+      <div class="head">
+        <h2>Статистика сайта</h2>
+        <div class="chips" id="pfilters">
+          <button class="chip" data-p="d1">Сегодня</button>
+          <button class="chip on" data-p="d7">7 дней</button>
+          <button class="chip" data-p="d30">30 дней</button>
+        </div>
+      </div>
+      <dl class="kpis" id="kpis"></dl>
+      <div class="panel">
+        <h3>Визиты по дням</h3>
+        <p class="sub">последние 30 дней · наведите на столбец</p>
+        <div class="chart-wrap" id="chartWrap"></div>
+        <button class="btn tbl-toggle" id="tblToggle">Показать таблицей</button>
+        <div id="tbl" hidden></div>
+      </div>
+      <div class="cols">
+        <div class="panel"><h3>Откуда пришли</h3><p class="sub" data-psub></p><ul class="rank" id="rSrc"></ul></div>
+        <div class="panel"><h3>Какие ролики смотрят</h3><p class="sub" data-psub></p><ul class="rank" id="rVid"></ul></div>
+        <div class="panel"><h3>Устройства</h3><p class="sub" data-psub></p><ul class="rank" id="rDev"></ul></div>
+        <div class="panel"><h3>Страны</h3><p class="sub" data-psub></p><ul class="rank" id="rCc"></ul></div>
+      </div>
+      <p class="note">Визит — первый заход посетителя за сессию браузера. Уникальные — разные устройства. Боты и превью ссылок не считаются. Время — по Ташкенту.<br>Совет: в шапке Instagram ставьте ссылку с меткой <span class="mono">?utm_source=instagram</span>, в Telegram — <span class="mono">?utm_source=telegram</span>.</p>
+    </section>
+  </main>
+</div>
+
+<script src="/works.js"></script>
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nf = new Intl.NumberFormat('ru-RU');
+  const STATUS = { new: 'Новая', work: 'В работе', done: 'Готово', archive: 'Архив' };
+  const WT = Object.fromEntries((window.WORKS || []).map((w) => [w.id, w.title]));
+  let orders = [], stats = null, ofilter = 'all', period = 'd7', lastNewCount = null;
+
+  async function api(path, opts = {}) {
+    const r = await fetch(path, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, ...opts });
+    if (r.status === 401) { showLogin(); throw new Error('auth'); }
+    return r.json();
+  }
+
+  /* ---------- auth ---------- */
+  function showLogin() { $('#app').hidden = true; $('#login').hidden = false; $('#loginForm input').focus(); }
+  function showApp() { $('#login').hidden = true; $('#app').hidden = false; loadAll(); }
+  $('#loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('#loginErr').textContent = '';
+    const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: e.target.password.value }) });
+    if (r.ok) { e.target.reset(); showApp(); }
+    else $('#loginErr').textContent = r.status === 429 ? 'Слишком много попыток, подождите 15 минут' : 'Неверный пароль';
+  });
+  $('#logout').addEventListener('click', async () => { await fetch('/api/admin/login', { method: 'DELETE' }); showLogin(); });
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
+    $('#tab-orders').hidden = t.dataset.tab !== 'orders';
+    $('#tab-stats').hidden = t.dataset.tab !== 'stats';
+    if (t.dataset.tab === 'stats') loadStats();
+  }));
+  $('#refresh').addEventListener('click', loadAll);
+
+  async function loadAll() { await Promise.all([loadOrders(), $('#tab-stats').hidden ? null : loadStats()]); }
+
+  /* ---------- orders ---------- */
+  async function loadOrders(silent) {
+    const j = await api('/api/admin/orders').catch(() => null);
+    if (!j?.ok) return;
+    orders = j.orders;
+    const newCount = orders.filter((o) => o.status === 'new').length;
+    if (lastNewCount !== null && newCount > lastNewCount) alertNew(newCount - lastNewCount);
+    lastNewCount = newCount;
+    $('#newBadge').textContent = newCount || '';
+    document.title = (newCount ? `(${newCount}) ` : '') + 'Админка · mamurovlab';
+    $('#upd').textContent = 'обновлено ' + new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    renderOrders();
+  }
+
+  function renderOrders() {
+    const counts = { all: orders.length };
+    for (const o of orders) counts[o.status] = (counts[o.status] || 0) + 1;
+    $('#ofilters').innerHTML = [['all', 'Все'], ...Object.entries(STATUS)].map(([k, l]) =>
+      `<button class="chip ${ofilter === k ? 'on' : ''}" data-f="${k}">${l}<i>${counts[k] || 0}</i></button>`).join('');
+    const list = orders.filter((o) => ofilter === 'all' ? o.status !== 'archive' || false : o.status === ofilter)
+      .concat(ofilter === 'all' ? orders.filter((o) => o.status === 'archive') : []);
+    if (!list.length) {
+      $('#orders').innerHTML = `<div class="empty">${orders.length ? 'В этом разделе пусто' : 'Заявок пока нет. Как только кто-то заполнит форму на сайте — она появится здесь.'}</div>`;
+      return;
+    }
+    $('#orders').innerHTML = list.map(orderHtml).join('');
+  }
+
+  function contactLinks(c) {
+    const out = [];
+    const tg = c.match(/@([A-Za-z0-9_]{4,32})/) || c.match(/t\.me\/([A-Za-z0-9_]{4,32})/);
+    const digits = c.replace(/[^\d+]/g, '');
+    if (tg) out.push(`<a href="https://t.me/${tg[1]}" target="_blank" rel="noopener">Telegram @${esc(tg[1])}</a>`);
+    if (digits.replace(/\D/g, '').length >= 7) {
+      const tel = digits.startsWith('+') ? digits : (digits.length === 9 ? '+998' + digits : '+' + digits.replace(/^\+/, ''));
+      out.push(`<a href="tel:${tel}">Позвонить ${esc(c.replace(/@\S+/, '').trim() || tel)}</a>`);
+      out.push(`<a class="alt" href="https://t.me/${tel}" target="_blank" rel="noopener">Telegram по номеру</a>`);
+    }
+    if (!out.length) out.push(`<span class="tag">${esc(c)}</span>`);
+    return out.join('');
+  }
+
+  function orderHtml(o) {
+    const d = new Date(o.createdAt);
+    const when = d.toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tashkent' });
+    const tags = [o.type, o.duration, ...(o.platforms || [])].filter(Boolean).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+    const extra = [
+      o.budget && `Бюджет: ${esc(o.budget)}`,
+      o.deadline && `Срок: ${esc(o.deadline)}`,
+      o.reference && `Пример: ${/^https?:\/\//.test(o.reference) ? `<a href="${esc(o.reference)}" target="_blank" rel="noopener noreferrer">${esc(o.reference)}</a>` : esc(o.reference)}`,
+      o.meta && `Источник: ${esc(srcName(o.meta.source))} · ${esc(devName(o.meta.device))}${o.meta.country ? ' · ' + esc(ccName(o.meta.country)) : ''}`,
+    ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
+    return `<article class="order st-${o.status}" data-id="${esc(o.id)}">
+      <div class="o-main">
+        <div class="o-top"><span class="o-name">${esc(o.name)}</span><span class="o-date">${when}</span></div>
+        <div class="o-contact">${contactLinks(o.contact)}</div>
+        ${tags ? `<div class="tags">${tags}</div>` : ''}
+        <p class="o-details">${esc(o.details)}</p>
+        ${extra ? `<div class="o-extra">${extra}</div>` : ''}
+      </div>
+      <div class="o-side">
+        <label for="s-${esc(o.id)}">Статус</label>
+        <select id="s-${esc(o.id)}" data-act="status">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <label for="n-${esc(o.id)}">Заметка</label>
+        <textarea id="n-${esc(o.id)}" data-act="note" placeholder="Цена, договорённости…">${esc(o.note)}</textarea>
+        <div class="row"><button class="btn" data-act="save">Сохранить</button><span class="saved"></span><button class="btn del" data-act="del">Удалить</button></div>
+      </div>
+    </article>`;
+  }
+
+  $('#ofilters').addEventListener('click', (e) => { const b = e.target.closest('[data-f]'); if (b) { ofilter = b.dataset.f; renderOrders(); } });
+  $('#orders').addEventListener('change', (e) => { if (e.target.dataset.act === 'status') save(e.target.closest('.order')); });
+  $('#orders').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const card = b.closest('.order');
+    if (b.dataset.act === 'save') save(card);
+    if (b.dataset.act === 'del') {
+      if (!confirm('Удалить заявку навсегда?')) return;
+      await api('/api/admin/orders?id=' + encodeURIComponent(card.dataset.id), { method: 'DELETE' });
+      orders = orders.filter((o) => o.id !== card.dataset.id);
+      lastNewCount = orders.filter((o) => o.status === 'new').length;
+      $('#newBadge').textContent = lastNewCount || '';
+      renderOrders();
+    }
+  });
+  async function save(card) {
+    const id = card.dataset.id;
+    const j = await api('/api/admin/orders', { method: 'PATCH', body: JSON.stringify({ id, status: $('[data-act=status]', card).value, note: $('[data-act=note]', card).value }) });
+    if (!j.ok) return;
+    orders = orders.map((o) => (o.id === id ? j.order : o));
+    lastNewCount = orders.filter((o) => o.status === 'new').length;
+    $('#newBadge').textContent = lastNewCount || '';
+    document.title = (lastNewCount ? `(${lastNewCount}) ` : '') + 'Админка · mamurovlab';
+    card.className = `order st-${j.order.status}`;
+    const s = $('.saved', card); s.textContent = 'сохранено'; setTimeout(() => { s.textContent = ''; }, 1800);
+  }
+
+  /* ---------- notifications ---------- */
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [880, 1320].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(.0001, ctx.currentTime + i * .18);
+        g.gain.exponentialRampToValueAtTime(.2, ctx.currentTime + i * .18 + .02);
+        g.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + i * .18 + .16);
+        o.start(ctx.currentTime + i * .18); o.stop(ctx.currentTime + i * .18 + .17);
+      });
+    } catch { /* no audio */ }
+  }
+  function alertNew(n) {
+    beep();
+    if ('Notification' in window && Notification.permission === 'granted') new Notification('Новая заявка на видео', { body: n === 1 ? 'Пришла 1 новая заявка' : `Пришло новых заявок: ${n}` });
+  }
+  function notifLabel() {
+    const p = 'Notification' in window ? Notification.permission : 'denied';
+    $('#notif').textContent = p === 'granted' ? 'Уведомления: вкл' : 'Уведомления';
+  }
+  $('#notif').addEventListener('click', async () => { if ('Notification' in window) { await Notification.requestPermission(); notifLabel(); beep(); } });
+  notifLabel();
+  setInterval(() => { if (!$('#app').hidden) loadOrders(true); }, 60000);
+
+  /* ---------- stats ---------- */
+  const SRC = { instagram: 'Instagram', telegram: 'Telegram', direct: 'Прямые заходы', google: 'Google', yandex: 'Яндекс', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube' };
+  const DEV = { mobile: 'Телефон', desktop: 'Компьютер', tablet: 'Планшет' };
+  const srcName = (k) => SRC[k] || k;
+  const devName = (k) => DEV[k] || k;
+  let dn; try { dn = new Intl.DisplayNames(['ru'], { type: 'region' }); } catch { dn = null; }
+  const ccName = (k) => { if (!k || k === 'XX') return 'Неизвестно'; try { return dn ? dn.of(k) : k; } catch { return k; } };
+
+  async function loadStats() {
+    const j = await api('/api/admin/stats').catch(() => null);
+    if (!j?.ok) return;
+    stats = j; renderStats();
+  }
+
+  $('#pfilters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    period = b.dataset.p;
+    document.querySelectorAll('#pfilters .chip').forEach((c) => c.classList.toggle('on', c === b));
+    renderStats();
+  });
+
+  function renderStats() {
+    if (!stats) return;
+    const p = stats.periods[period];
+    const label = { d1: 'сегодня', d7: 'за 7 дней', d30: 'за 30 дней' }[period];
+    const conv = p.uv ? (p.orders / p.uv * 100) : 0;
+    $('#kpis').innerHTML = [
+      ['Визиты', nf.format(p.pv), label],
+      ['Уникальные', nf.format(p.uv), 'разных посетителей'],
+      ['Просмотры роликов', nf.format(p.plays), 'открыли видео'],
+      ['Заявки', nf.format(p.orders), `всего: ${nf.format(stats.totalOrders)}`],
+      ['Конверсия', p.uv ? conv.toFixed(1).replace('.', ',') + '%' : '—', 'заявки / уникальные'],
+    ].map(([t, v, s]) => `<div class="kpi"><dt>${t}</dt><dd>${v}</dd><small>${s}</small></div>`).join('');
+    document.querySelectorAll('[data-psub]').forEach((el) => { el.textContent = label; });
+    rank('#rSrc', p.src, srcName, 'Пока нет визитов');
+    rank('#rDev', p.dev, devName, 'Пока нет визитов');
+    rank('#rCc', p.cc, ccName, 'Пока нет визитов');
+    rank('#rVid', p.videos, (k) => WT[k] ? `№${k} ${WT[k]}` : `№${k}`, 'Ролики ещё не открывали');
+    renderChart(stats.series);
+    renderTable(stats.series);
+  }
+
+  function rank(sel, obj, name, empty) {
+    const rows = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    if (!rows.length) { $(sel).innerHTML = `<li class="rank-empty">${empty}</li>`; return; }
+    const total = rows.reduce((s, [, v]) => s + v, 0), max = rows[0][1];
+    $(sel).innerHTML = rows.map(([k, v]) => `<li><span class="nm">${esc(name(k))}</span><span class="vl">${nf.format(v)} · ${Math.round(v / total * 100)}%</span><span class="tr"><i style="width:${(v / max * 100).toFixed(1)}%"></i></span></li>`).join('');
+  }
+
+  function renderChart(series) {
+    const wrap = $('#chartWrap');
+    const W = Math.max(320, wrap.clientWidth), H = 240, L = 34, R = 6, T = 10, B = 26;
+    const max = Math.max(4, ...series.map((d) => d.pv));
+    const step = niceStep(max / 4), top = Math.ceil(max / step) * step;
+    const bw = (W - L - R) / series.length, gap = Math.min(6, bw * .28);
+    const y = (v) => T + (H - T - B) * (1 - v / top);
+    let g = '<g class="grid">';
+    for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>`;
+    g += '</g><g class="axis">';
+    for (let v = 0; v <= top; v += step) g += `<text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    series.forEach((d, i) => {
+      if (i % 5 === 4 || i === series.length - 1) {
+        const [, m, dd] = d.day.split('-');
+        g += `<text x="${L + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle">${+dd}.${m}</text>`;
+      }
+    });
+    g += '</g>';
+    let bars = '';
+    series.forEach((d, i) => {
+      const x = L + i * bw + gap / 2, w = Math.max(1, bw - gap), h = y(0) - y(d.pv), r = Math.min(4, w / 2, h);
+      const path = h > 0
+        ? `M${x},${y(0)} V${y(d.pv) + r} Q${x},${y(d.pv)} ${x + r},${y(d.pv)} H${x + w - r} Q${x + w},${y(d.pv)} ${x + w},${y(d.pv) + r} V${y(0)} Z`
+        : '';
+      bars += `<g class="col" data-i="${i}"><rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}"/>${path ? `<path class="bar-r" d="${path}"/>` : ''}</g>`;
+    });
+    wrap.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Визиты по дням за 30 дней">${g}${bars}</svg><div class="tip" hidden></div>`;
+    const tip = $('.tip', wrap);
+    wrap.querySelectorAll('g.col').forEach((c) => {
+      c.addEventListener('mouseenter', () => {
+        const d = series[+c.dataset.i];
+        const dt = new Date(d.day + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
+        tip.innerHTML = `${dt}<br>Визиты: <b>${d.pv}</b><br>Уникальные: ${d.uv}<br>Открыли ролики: ${d.plays}<br>Заявки: ${d.orders}`;
+        tip.style.left = Math.min(W - 90, Math.max(90, L + (+c.dataset.i + .5) * bw)) + 'px';
+        tip.style.top = y(d.pv) + 'px';
+        tip.hidden = false;
+      });
+      c.addEventListener('mouseleave', () => { tip.hidden = true; });
+    });
+  }
+  function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, x)))); const n = x / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+
+  function renderTable(series) {
+    $('#tbl').innerHTML = `<table><thead><tr><th>Дата</th><th>Визиты</th><th>Уникальные</th><th>Ролики</th><th>Заявки</th></tr></thead><tbody>${
+      series.slice().reverse().map((d) => `<tr><td>${d.day}</td><td>${d.pv}</td><td>${d.uv}</td><td>${d.plays}</td><td>${d.orders}</td></tr>`).join('')}</tbody></table>`;
+  }
+  $('#tblToggle').addEventListener('click', () => { const t = $('#tbl'); t.hidden = !t.hidden; $('#tblToggle').textContent = t.hidden ? 'Показать таблицей' : 'Скрыть таблицу'; });
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => stats && renderChart(stats.series), 150); });
+
+  /* ---------- boot ---------- */
+  fetch('/api/admin/login').then((r) => r.json()).then((j) => (j.ok ? showApp() : showLogin())).catch(showLogin);
+})();
+</script>
+</body>
+</html>
