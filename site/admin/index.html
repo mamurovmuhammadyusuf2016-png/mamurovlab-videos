@@ -82,7 +82,7 @@ h2 { font:600 26px/1.1 var(--sans); margin:0; letter-spacing:-.01em; }
 .empty { padding:56px 20px; text-align:center; border:1.5px dashed var(--ink-2); color:var(--mute); font-family:var(--mono); }
 
 /* stats */
-.kpis { display:grid; grid-template-columns:repeat(5, 1fr); border:1.5px solid var(--line); background:var(--card); margin-bottom:22px; }
+.kpis { display:grid; grid-template-columns:repeat(6, 1fr); border:1.5px solid var(--line); background:var(--card); margin-bottom:22px; }
 .kpi { padding:16px 18px; }
 .kpi + .kpi { border-left:1px solid var(--line); }
 .kpi dt { font:500 11px/1.2 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--mute); }
@@ -282,7 +282,8 @@ th { font-weight:600; color:var(--mute); }
   function orderHtml(o) {
     const d = new Date(o.createdAt);
     const when = d.toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tashkent' });
-    const tags = [o.duration, o.price ? nf.format(o.price) + ' сум' : '', o.type, ...(o.platforms || [])].filter(Boolean).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
+    const pack = String(o.duration || '').startsWith('Paket');
+    const tags = [o.lang === 'ru' ? 'RU' : '', o.duration, o.price ? nf.format(o.price) + (pack ? ' сум/мес' : ' сум') : '', o.type, ...(o.platforms || [])].filter(Boolean).map((t) => `<span class="tag">${esc(t)}</span>`).join('');
     const extra = [
       o.budget && `Бюджет: ${esc(o.budget)}`,
       o.deadline && `Срок: ${esc(o.deadline)}`,
@@ -391,6 +392,7 @@ th { font-weight:600; color:var(--mute); }
       ['Уникальные', nf.format(p.uv), 'разных посетителей'],
       ['Просмотры роликов', nf.format(p.plays), 'открыли видео'],
       ['Заявки', nf.format(p.orders), `всего: ${nf.format(stats.totalOrders)}`],
+      ['Telegram', nf.format(p.tg || 0), `кликов · RU-версия: ${nf.format((p.lang || {}).ru || 0)} виз.`],
       ['Конверсия', p.uv ? conv.toFixed(1).replace('.', ',') + '%' : '—', 'заявки / уникальные'],
     ].map(([t, v, s]) => `<div class="kpi"><dt>${t}</dt><dd>${v}</dd><small>${s}</small></div>`).join('');
     document.querySelectorAll('[data-psub]').forEach((el) => { el.textContent = label; });
@@ -441,7 +443,7 @@ th { font-weight:600; color:var(--mute); }
       c.addEventListener('mouseenter', () => {
         const d = series[+c.dataset.i];
         const dt = new Date(d.day + 'T00:00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
-        tip.innerHTML = `${dt}<br>Визиты: <b>${d.pv}</b><br>Уникальные: ${d.uv}<br>Открыли ролики: ${d.plays}<br>Заявки: ${d.orders}`;
+        tip.innerHTML = `${dt}<br>Визиты: <b>${d.pv}</b><br>Уникальные: ${d.uv}<br>Открыли ролики: ${d.plays}<br>Telegram: ${d.tg || 0}<br>Заявки: ${d.orders}`;
         tip.style.left = Math.min(W - 90, Math.max(90, L + (+c.dataset.i + .5) * bw)) + 'px';
         tip.style.top = y(d.pv) + 'px';
         tip.hidden = false;
@@ -452,8 +454,8 @@ th { font-weight:600; color:var(--mute); }
   function niceStep(x) { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, x)))); const n = x / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
 
   function renderTable(series) {
-    $('#tbl').innerHTML = `<table><thead><tr><th>Дата</th><th>Визиты</th><th>Уникальные</th><th>Ролики</th><th>Заявки</th></tr></thead><tbody>${
-      series.slice().reverse().map((d) => `<tr><td>${d.day}</td><td>${d.pv}</td><td>${d.uv}</td><td>${d.plays}</td><td>${d.orders}</td></tr>`).join('')}</tbody></table>`;
+    $('#tbl').innerHTML = `<table><thead><tr><th>Дата</th><th>Визиты</th><th>Уникальные</th><th>Ролики</th><th>Telegram</th><th>Заявки</th></tr></thead><tbody>${
+      series.slice().reverse().map((d) => `<tr><td>${d.day}</td><td>${d.pv}</td><td>${d.uv}</td><td>${d.plays}</td><td>${d.tg || 0}</td><td>${d.orders}</td></tr>`).join('')}</tbody></table>`;
   }
   $('#tblToggle').addEventListener('click', () => { const t = $('#tbl'); t.hidden = !t.hidden; $('#tblToggle').textContent = t.hidden ? 'Показать таблицей' : 'Скрыть таблицу'; });
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => stats && renderChart(stats.series), 150); });

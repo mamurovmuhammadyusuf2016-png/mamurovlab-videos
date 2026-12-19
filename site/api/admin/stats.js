@@ -4,7 +4,7 @@ import { send, isAdmin, readJson, listAll, dayOf } from '../../lib/common.js';
 const DAYS = 30;
 
 function emptyDay(day) {
-  return { day, pv: 0, visitors: [], src: {}, dev: {}, cc: {}, plays: {} };
+  return { day, pv: 0, visitors: [], src: {}, dev: {}, cc: {}, plays: {}, tg: 0, lang: {} };
 }
 
 function inc(obj, k, n = 1) { obj[k] = (obj[k] || 0) + n; }
@@ -22,15 +22,20 @@ function addEvent(agg, e, visitorSet) {
     agg.pv += 1;
     visitorSet.add(e.visitor);
     inc(agg.src, e.src); inc(agg.dev, e.dev); inc(agg.cc, e.cc.toUpperCase());
+    inc(agg.lang, e.video === 'ru' ? 'ru' : 'uz');
   } else if (e.type === 'play') {
     inc(agg.plays, e.video);
+  } else if (e.type === 'tg') {
+    agg.tg = (agg.tg || 0) + 1;
   }
 }
 
 function mergeInto(a, b) {
   a.pv += b.pv;
+  a.tg = (a.tg || 0) + (b.tg || 0);
+  a.lang = a.lang || {};
   a.visitors = [...new Set([...a.visitors, ...b.visitors])];
-  for (const k of ['src', 'dev', 'cc', 'plays']) for (const [x, n] of Object.entries(b[k] || {})) inc(a[k], x, n);
+  for (const k of ['src', 'dev', 'cc', 'plays', 'lang']) for (const [x, n] of Object.entries(b[k] || {})) inc(a[k], x, n);
   return a;
 }
 
@@ -90,18 +95,20 @@ export default async function handler(req, res) {
 
   const series = wanted.map((d) => {
     const x = days.get(d) || emptyDay(d);
-    return { day: d, pv: x.pv, uv: x.visitors.length, plays: Object.values(x.plays).reduce((s, n) => s + n, 0), orders: ordersByDay[d] || 0 };
+    return { day: d, pv: x.pv, uv: x.visitors.length, plays: Object.values(x.plays).reduce((s, n) => s + n, 0), tg: x.tg || 0, orders: ordersByDay[d] || 0 };
   });
 
   function period(n) {
     const ds = wanted.slice(-n);
     const vs = new Set();
-    const t = { pv: 0, uv: 0, plays: 0, orders: 0, src: {}, dev: {}, cc: {}, videos: {} };
+    const t = { pv: 0, uv: 0, plays: 0, tg: 0, orders: 0, src: {}, dev: {}, cc: {}, videos: {}, lang: {} };
     for (const d of ds) {
       const x = days.get(d);
       t.orders += ordersByDay[d] || 0;
       if (!x) continue;
       t.pv += x.pv;
+      t.tg += x.tg || 0;
+      for (const [k, v] of Object.entries(x.lang || {})) inc(t.lang, k, v);
       x.visitors.forEach((v) => vs.add(v));
       for (const [k, v] of Object.entries(x.src)) inc(t.src, k, v);
       for (const [k, v] of Object.entries(x.dev)) inc(t.dev, k, v);

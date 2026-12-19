@@ -1,7 +1,7 @@
 import { put } from '@vercel/blob';
 import { send, readBody, isBot, deviceOf, sourceOf, slug, dayOf, clientIp, rateLimited } from '../lib/common.js';
 
-const TYPES = new Set(['pv', 'play']);
+const TYPES = new Set(['pv', 'play', 'tg']);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { ok: false });
@@ -23,7 +23,8 @@ export default async function handler(req, res) {
     src,
     deviceOf(ua),
     slug(req.headers['x-vercel-ip-country'] || 'xx', 2),
-    t === 'play' ? slug(b.w, 8) : 'x',
+    // play: video id; pv/tg: page language
+    t === 'play' ? slug(b.w, 8) : (b.l === 'ru' ? 'ru' : 'uz'),
   ];
   await put(`e/${dayOf(now)}/${parts.join('.')}.txt`, '1', {
     access: 'private', addRandomSuffix: false, contentType: 'text/plain',

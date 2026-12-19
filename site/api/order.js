@@ -3,8 +3,11 @@ import { send, readBody, clientIp, rateLimited, isBot, deviceOf, sourceOf } from
 
 const TYPES = ['Reklama', 'Biznes / do\'kon', 'Blog', 'Tushuntiruvchi', 'Hikoya / multfilm', 'Boshqa'];
 const PLATFORMS = ['Instagram Reels', 'TikTok', 'YouTube Shorts', 'Telegram'];
-// duration tier -> price (so'm)
-const PRICES = { '30 s gacha': 50000, '45 s gacha': 70000, '60 s gacha': 100000, '60 s dan uzun': 150000 };
+// duration tier or monthly package -> price (so'm)
+const PRICES = {
+  '30 s gacha': 50000, '45 s gacha': 70000, '60 s gacha': 100000, '60 s dan uzun': 150000,
+  'Paket 8 Reels': 380000, 'Paket 20 Reels': 850000, 'Paket 30 Reels': 1200000,
+};
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
 
@@ -14,7 +17,8 @@ async function notifyTelegram(o) {
   const text = [
     '🎬 Новая заявка на видео',
     `Имя: ${o.name}`, `Контакт: ${o.contact}`,
-    `Длина: ${o.duration || '—'}${o.price ? ` · ${o.price.toLocaleString('ru-RU')} сум` : ''}`,
+    `${o.duration.startsWith('Paket') ? 'Пакет' : 'Длина'}: ${o.duration || '—'}${o.price ? ` · ${o.price.toLocaleString('ru-RU')} сум${o.duration.startsWith('Paket') ? '/мес' : ''}` : ''}`,
+    o.lang === 'ru' ? 'Язык: русский (с /ru)' : '',
     o.type ? `Тип: ${o.type}` : '',
     o.platforms.length ? `Платформы: ${o.platforms.join(', ')}` : '',
     o.budget ? `Бюджет: ${o.budget}` : '', o.deadline ? `Срок: ${o.deadline}` : '',
@@ -48,6 +52,7 @@ export default async function handler(req, res) {
     deadline: clean(b.deadline, 60),
     reference: clean(b.reference, 300),
     details: clean(b.details, 3000),
+    lang: b.lang === 'ru' ? 'ru' : 'uz',
   };
   const errors = {};
   if (o.name.length < 2) errors.name = 1;

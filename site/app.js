@@ -3,6 +3,21 @@
   const WORKS = (window.WORKS || []).map((w) => ({ ...w, title: w.title.replace(/(\d) (?=\d)/g, '$1\u00a0').replace(/ (\$|so‘m)/g, '\u00a0$1') }));
 
   const $ = (s, el = document) => el.querySelector(s);
+  const LANG = document.documentElement.lang === 'ru' ? 'ru' : 'uz';
+  const T = {
+    uz: {
+      price: 'Narxi:', sum: 'so‘m', month: ' / oy', please: 'Iltimos, ',
+      name: 'ismingizni yozing', contact: 'telefon yoki Telegram’ni yozing', duration: 'video uzunligini yoki paketni tanlang', details: 'video haqida bir-ikki gap yozing',
+      rate: 'Juda ko‘p urinish. Birozdan keyin qayta yuboring.', fail: 'Yuborilmadi. Qayta urinib ko‘ring yoki Telegram’da yozing: @mamurovlab.', net: 'Internet bilan muammo. Qayta urinib ko‘ring.',
+    },
+    ru: {
+      price: 'Цена:', sum: 'сум', month: ' / мес', please: 'Пожалуйста, ',
+      name: 'укажите имя', contact: 'укажите телефон или Telegram', duration: 'выберите длину ролика или пакет', details: 'опишите видео в паре предложений',
+      rate: 'Слишком много попыток. Попробуйте чуть позже.', fail: 'Не отправилось. Попробуйте ещё раз или напишите в Telegram: @mamurovlab.', net: 'Проблема с интернетом. Попробуйте ещё раз.',
+    },
+  }[LANG];
+  const CAT = LANG === 'ru' ? { Iqtisod: 'Экономика', Texnologiya: 'Технологии', Ilm: 'Наука', Hikoya: 'Истории' } : {};
+  const catName = (c) => CAT[c] || c;
   const fmtDur = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   /* ---------- analytics ---------- */
@@ -16,7 +31,7 @@
   const params = new URLSearchParams(location.search);
   const utm = params.get('utm_source') || params.get('src') || '';
   function track(t, extra = {}) {
-    const body = JSON.stringify({ t, v: vid, p: location.pathname, r: document.referrer, u: utm, ...extra });
+    const body = JSON.stringify({ t, v: vid, p: location.pathname, r: document.referrer, u: utm, l: LANG, ...extra });
     try {
       if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'text/plain' }))) return;
     } catch { /* fall through */ }
@@ -26,6 +41,8 @@
     if (!sessionStorage.getItem('ml_pv')) { sessionStorage.setItem('ml_pv', '1'); track('pv'); }
   } catch { track('pv'); }
   const played = new Set();
+  // Telegram link clicks (counted in the admin stats)
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-tg]')) track('tg'); });
 
   /* ---------- grid ---------- */
   const grid = $('#grid');
@@ -38,7 +55,7 @@
         <span class="card-play" aria-hidden="true"></span>
       </div>
       <h3>${w.title}</h3>
-      <p class="card-meta"><span>${fmtDur(w.dur)}</span><span>${w.cat}</span></p>
+      <p class="card-meta"><span>${fmtDur(w.dur)}</span><span>${catName(w.cat)}</span></p>
     </li>`).join('');
 
   grid.addEventListener('click', (e) => { const c = e.target.closest('.card'); if (c) openPlayer(+c.dataset.i); });
@@ -78,7 +95,7 @@
     const w = WORKS[i];
     pv.src = `/media/${w.id}.mp4`;
     pv.poster = `/media/${w.id}.jpg`;
-    $('#playerN').textContent = `№${w.id} · ${w.cat}`;
+    $('#playerN').textContent = `№${w.id} · ${catName(w.cat)}`;
     $('#playerTitle').textContent = w.title;
     $('#playerMeta').textContent = fmtDur(w.dur);
     $('#playerIg').href = IG + w.ig;
@@ -103,7 +120,7 @@
     const data = {
       name: fd.get('name'), contact: fd.get('contact'), type: fd.get('type') || '', platforms: fd.getAll('platforms'),
       duration: fd.get('duration') || '', details: fd.get('details'), deadline: fd.get('deadline'),
-      reference: fd.get('reference'), website: fd.get('website'), elapsed: Date.now() - started, ref: document.referrer, utm,
+      reference: fd.get('reference'), website: fd.get('website'), elapsed: Date.now() - started, ref: document.referrer, utm, lang: LANG,
     };
     const errs = {};
     if (String(data.name).trim().length < 2) errs.name = 1;
@@ -124,25 +141,33 @@
         done.scrollIntoView({ behavior: 'smooth', block: 'center' });
         form.reset(); showPrice();
       } else if (j.errors) showErrors(j.errors);
-      else msg.textContent = r.status === 429 ? 'Juda ko‘p urinish. Birozdan keyin qayta yuboring.' : 'Yuborilmadi. Qayta urinib ko‘ring yoki Instagram’da yozing.';
+      else msg.textContent = r.status === 429 ? T.rate : T.fail;
     } catch {
-      msg.textContent = 'Internet bilan muammo. Qayta urinib ko‘ring.';
+      msg.textContent = T.net;
     } finally { btn.disabled = false; }
   });
   function showErrors(errs) {
     const keys = Object.keys(errs);
     for (const k of keys) (k === 'duration' ? form.querySelector('.opts-dur') : form.elements[k])?.closest('.field')?.classList.add('err');
-    const map = { name: 'ismingizni yozing', contact: 'telefon yoki Telegram’ni yozing', duration: 'video uzunligini tanlang', details: 'video haqida bir-ikki gap yozing' };
-    msg.textContent = 'Iltimos, ' + keys.map((k) => map[k]).filter(Boolean).join(', ') + '.';
+    msg.textContent = T.please + keys.map((k) => T[k]).filter(Boolean).join(', ') + '.';
     (keys[0] === 'duration' ? form.querySelector('input[name=duration]') : form.elements[keys[0]])?.focus();
   }
   const priceNow = $('#priceNow');
   function showPrice() {
     const r = form.querySelector('input[name=duration]:checked');
-    priceNow.innerHTML = r ? `Narxi: <b>${r.dataset.price}\u00a0so‘m</b>` : '';
+    priceNow.innerHTML = r ? `${T.price} <b>${r.dataset.price}\u00a0${T.sum}${'month' in r.dataset ? T.month : ''}</b>` : '';
     if (r) r.closest('.field').classList.remove('err');
   }
   form.addEventListener('change', showPrice);
+  // "Tanlash" on a package card: pick it in the form and jump there
+  document.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+    const r = form.querySelector(`input[name=duration][value="${b.dataset.pick}"]`);
+    if (!r) return;
+    done.hidden = true; form.hidden = false;
+    r.checked = true; showPrice();
+    $('#buyurtma').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => form.elements.name.focus({ preventScroll: true }), 600);
+  }));
   $('#again').addEventListener('click', () => { done.hidden = true; form.hidden = false; form.elements.name.focus(); });
 
   // showreel: some mobile browsers skip the autoplay attribute — start it manually
