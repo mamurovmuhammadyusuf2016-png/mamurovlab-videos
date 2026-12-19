@@ -15,5 +15,4 @@ window.WORKS = [
   { id: '19', title: 'Toshkent 2050-yilda', cat: 'Ilm', dur: 27, ig: 'reel/DgRucIlu5N-/' },
   { id: '40', title: '200 000 000 $ lik mashina', cat: 'Texnologiya', dur: 41, ig: 'reel/DgkRUi1RZMC/' },
   { id: '45', title: 'Azon bir daqiqa ham to‘xtamaydi', cat: 'Ilm', dur: 63, ig: 'mamurovlab/' },
-  { id: '41', title: 'Ilon Mask hayoti 1 daqiqada', cat: 'Hikoya', dur: 60, ig: 'mamurovlab/' },
   ];

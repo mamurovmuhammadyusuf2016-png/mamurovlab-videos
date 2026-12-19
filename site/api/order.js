@@ -3,7 +3,8 @@ import { send, readBody, clientIp, rateLimited, isBot, deviceOf, sourceOf } from
 
 const TYPES = ['Reklama', 'Biznes / do\'kon', 'Blog', 'Tushuntiruvchi', 'Hikoya / multfilm', 'Boshqa'];
 const PLATFORMS = ['Instagram Reels', 'TikTok', 'YouTube Shorts', 'Telegram'];
-const DURATIONS = ['15 s', '30 s', '60 s', '60 s+'];
+// duration tier -> price (so'm)
+const PRICES = { '30 s gacha': 50000, '45 s gacha': 70000, '60 s gacha': 100000, '60 s dan uzun': 150000 };
 
 const clean = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, max);
 
@@ -13,7 +14,8 @@ async function notifyTelegram(o) {
   const text = [
     '🎬 Новая заявка на видео',
     `Имя: ${o.name}`, `Контакт: ${o.contact}`,
-    `Тип: ${o.type || '—'} · ${o.duration || '—'}`,
+    `Длина: ${o.duration || '—'}${o.price ? ` · ${o.price.toLocaleString('ru-RU')} сум` : ''}`,
+    o.type ? `Тип: ${o.type}` : '',
     o.platforms.length ? `Платформы: ${o.platforms.join(', ')}` : '',
     o.budget ? `Бюджет: ${o.budget}` : '', o.deadline ? `Срок: ${o.deadline}` : '',
     '', o.details,
@@ -40,7 +42,8 @@ export default async function handler(req, res) {
     contact: clean(b.contact, 120),
     type: TYPES.includes(b.type) ? b.type : '',
     platforms: Array.isArray(b.platforms) ? b.platforms.filter((p) => PLATFORMS.includes(p)) : [],
-    duration: DURATIONS.includes(b.duration) ? b.duration : '',
+    duration: PRICES[b.duration] ? b.duration : '',
+    price: PRICES[b.duration] || 0,
     budget: clean(b.budget, 60),
     deadline: clean(b.deadline, 60),
     reference: clean(b.reference, 300),
@@ -49,6 +52,7 @@ export default async function handler(req, res) {
   const errors = {};
   if (o.name.length < 2) errors.name = 1;
   if (o.contact.replace(/\D/g, '').length < 7 && !/@\w{3,}/.test(o.contact)) errors.contact = 1;
+  if (!o.duration) errors.duration = 1;
   if (o.details.length < 10) errors.details = 1;
   if (Object.keys(errors).length) return send(res, 422, { ok: false, errors });
 
