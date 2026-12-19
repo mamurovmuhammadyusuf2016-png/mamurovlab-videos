@@ -1,6 +1,7 @@
 # Cut narration into phrases (by pauses), speed up, re-space -> voice/vo.wav + build/cues.json (phrase times) + build/subs.json
 import subprocess, json, re, numpy as np
-SR = 48000; TEMPO = 1.2; START = 0.12
+import os
+SR = 48000; TEMPO = float(os.environ.get("TEMPO", "1.0")); START = 0.12; GS = float(os.environ.get("GS", "1.2"))
 def load(p): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32)
 raw = load('voice/raw.wav')
 r = subprocess.run(['ffmpeg','-nostdin','-i','voice/raw.wav','-af','silencedetect=n=-40dB:d=0.25','-f','null','-'],capture_output=True,text=True).stderr
@@ -32,12 +33,12 @@ SUB = [(0,None,"Telefoningizni <b>hidlab</b> ko'ring."),(1,None,"Baliq hidi kely
  (28,None,"Sizda qaysi: <b>Samsung</b> yoki <b>iPhone</b>?"),(30,None,"Izohda <b>bitta so'z</b> bilan yozing va do'stingizga yuboring."),
  (31,None,"Va telefoningizni yana bir <b>hidlab</b> ko'ring.")]
 GAP = {2:.4, 7:.35, 8:.4, 11:.4, 14:.55, 15:.3, 17:.55, 18:.3, 19:.45, 22:.3, 23:.45, 27:.4, 29:.25, 30:.3}
-out = np.zeros(int(100*SR), np.float32); t = START; cues = []
+out = np.zeros(int(160*SR), np.float32); t = START; cues = []
 for i,(a,b) in enumerate(ch):
     seg = raw[int(max(0,a-.03)*SR):int((b+.05)*SR)]
     seg = np.frombuffer(subprocess.run(['ffmpeg','-v','error','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af',f'atempo={TEMPO}','-f','f32le','-'],input=seg.tobytes(),capture_output=True).stdout,np.float32)
     s=int(t*SR); out[s:s+len(seg)] += seg
-    cues.append([round(t,3), round(t+len(seg)/SR,3), a, b]); t += len(seg)/SR + GAP.get(i,.2)
+    cues.append([round(t,3), round(t+len(seg)/SR,3), a, b]); t += len(seg)/SR + GAP.get(i,.2)*GS
 total = t + .5
 subs=[]
 for k,(c,rt,txt) in enumerate(SUB):
@@ -49,7 +50,7 @@ for k,(c,rt,txt) in enumerate(SUB):
     subs.append([round(st,3), round(min(en, nxt or 1e9),3), txt])
 o=np.clip(out[:int(total*SR)],-1,1)
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-af','highpass=f=70,acompressor=threshold=-18dB:ratio=3:attack=5:release=80','voice/vo.wav'],input=o.tobytes())
-json.dump({'cues':[c[:3] for c in cues],'total':round(total,3)},open('build/cues.json','w'))
+json.dump({'cues':[c[:3] for c in cues],'total':round(total,3),'tempo':TEMPO},open('build/cues.json','w'))
 json.dump(subs,open('build/subs.json','w'),ensure_ascii=False)
 for i,c in enumerate(cues): print(i, c[0], c[1])
 print('total', round(total,2))

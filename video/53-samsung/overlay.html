@@ -82,11 +82,11 @@ function homo(w, h, q) {
   const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, c = x0, d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3, f = y0;
   return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${hh / h},0,0,1,0,${c},${f},0,1)`;
 }
-let CU, CL, T, SUB = [], SH = [];
-const c = i => CU[i][0], ce = i => CU[i][1], sp = (i, raw) => CU[i][0] + (raw - CU[i][2]) / 1.2;
+let TEMPO, CU, CL, T, SUB = [], SH = [];
+const c = i => CU[i][0], ce = i => CU[i][1], sp = (i, raw) => CU[i][0] + (raw - CU[i][2]) / (TEMPO || 1.2);
 const P = (x, y) => [x * K, y * K];          // point from preview coords
 window.ready = Promise.all([fetch('build/cues.json').then(r => r.json()), fetch('build/clips.json').then(r => r.json()), fetch('build/subs.json').then(r => r.json())])
-  .then(([a, b, s]) => { CU = a.cues; T = a.total; CL = b; SUB = s; build(); return Promise.all([...document.images].map(i => i.decode().catch(() => 0))); });
+  .then(([a, b, s]) => { CU = a.cues; T = a.total; TEMPO = a.tempo; CL = b; SUB = s; build(); return Promise.all([...document.images].map(i => i.decode().catch(() => 0))); });
 let NM, UY, TS, SHK, HN, OQ, LK, Q;
 function build() {
   NM = sp(6, 15.25); UY = sp(6, 17.15); TS = sp(8, 24.05); SHK = sp(8, 25.35); HN = sp(8, 28.3); OQ = sp(9, 34.65); LK = sp(23, 71.6);

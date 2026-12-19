@@ -5,7 +5,7 @@ def load(p, ss=0, t=None, af=None):
     a = ['ffmpeg', '-nostdin', '-v', 'error', '-ss', str(ss)] + (['-t', str(t)] if t else []) + ['-i', p] + (['-af', af] if af else []) + ['-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']
     return np.frombuffer(subprocess.run(a, capture_output=True).stdout, np.float32).reshape(-1, 2).copy()
 C = json.load(open('build/cues.json')); CU = C['cues']; CL = json.load(open('build/clips.json')); TOT = C['total']
-c = lambda i: CU[i][0]; ce = lambda i: CU[i][1]; sp = lambda i, raw: CU[i][0] + (raw - CU[i][2]) / 1.2
+c = lambda i: CU[i][0]; ce = lambda i: CU[i][1]; sp = lambda i, raw: CU[i][0] + (raw - CU[i][2]) / C.get("tempo", 1.2)
 A1, B0, B1, PUFF = CL['A1'], CL['B0'], CL['B1'], CL['PUFF']
 NM, UY, TS, SHK, HN, LK = sp(6, 15.25), sp(6, 17.15), sp(8, 24.05), sp(8, 25.35), sp(8, 28.3), sp(23, 71.6)
 n = int(TOT * SR); mix = np.zeros((n, 2), np.float32)
