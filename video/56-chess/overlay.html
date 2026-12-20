@@ -1,0 +1,394 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#05060c}
+body{font-family:"Inter Display",Inter,sans-serif;color:#fff;position:relative}
+.L{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#bg{background:#05060c}
+#floorWrap{position:absolute;left:-660px;top:1000px;width:2400px;height:1400px;perspective:900px;perspective-origin:50% -20%}
+#floor{position:absolute;left:0;top:0;width:2400px;height:2400px;transform-origin:50% 0;transform:rotateX(68deg);
+  background:repeating-conic-gradient(var(--sqA) 0 25%,var(--sqB) 0 50%) 0 0/300px 300px}
+#fog{background:linear-gradient(#05060c 0,#05060c 50%,rgba(5,6,12,0) 66%,rgba(5,6,12,0) 85%,rgba(5,6,12,.7))}
+#glow{mix-blend-mode:screen}
+#world{transform-origin:540px 960px}
+.chainc{position:absolute;left:0;top:0}
+.n{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0}
+.med{position:absolute;left:290px;top:610px;width:500px;height:500px;border-radius:50%;padding:18px;box-sizing:border-box;background:var(--ring);box-shadow:0 0 90px var(--gl),0 30px 60px rgba(0,0,0,.6)}
+.med .in{width:100%;height:100%;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,var(--in1),var(--in2));position:relative;display:flex;align-items:center;justify-content:center}
+.med .in img{position:absolute}
+.gold{--ring:conic-gradient(from 200deg,#fff3c2,#e9b53a,#8a5a10,#ffd76a,#b77a18,#fff0b0);--gl:rgba(255,196,60,.55);--in1:#4a3410;--in2:#120c04;--c:#ffd23a}
+.blue{--ring:conic-gradient(from 200deg,#d9f1ff,#3aa0ff,#0b3b7a,#7cc8ff,#1659b8,#e0f4ff);--gl:rgba(60,150,255,.55);--in1:#0f2f57;--in2:#040a16;--c:#5cc2ff}
+.age{position:absolute;left:0;right:0;top:250px;text-align:center;font-weight:900;line-height:.85;letter-spacing:-8px}
+.age .v{font-size:270px;color:var(--c);text-shadow:0 0 60px var(--gl),0 10px 40px rgba(0,0,0,.6)}
+.age .u{display:block;font-size:64px;letter-spacing:10px;margin-top:6px;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.chip{position:absolute;left:50%;top:1170px;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:50px;letter-spacing:2px;padding:16px 34px;border-radius:22px;background:var(--c);color:#0a0a12;box-shadow:0 0 40px var(--gl),0 12px 30px rgba(0,0,0,.5);opacity:0}
+.chip.w{background:#fff}
+.chip.r{background:#ff2d3d;color:#fff;box-shadow:0 0 40px rgba(255,45,61,.6)}
+.name{position:absolute;left:0;right:0;top:300px;text-align:center;font-weight:900;font-size:150px;letter-spacing:-5px;line-height:.9;color:#fff;text-shadow:0 0 50px var(--gl),0 8px 30px rgba(0,0,0,.6)}
+.name small{display:block;font-size:56px;letter-spacing:12px;color:var(--c);margin-top:14px}
+.glyph{font-family:"DejaVu Sans";font-size:330px;line-height:1;color:var(--c);text-shadow:0 0 50px var(--gl);position:relative;top:-8px}
+.stamp{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.stamp span{display:inline-block;font-weight:900;font-size:116px;letter-spacing:4px;color:#ff2d3d;border:12px solid #ff2d3d;border-radius:26px;padding:4px 34px;background:rgba(10,10,20,.55);text-shadow:0 4px 20px rgba(0,0,0,.35)}
+.stamp.g span{color:#ffd23a;border-color:#ffd23a}
+.score{position:absolute;left:60px;right:60px;top:330px;display:flex;justify-content:center;align-items:center;gap:26px;font-weight:900}
+.score .s{font-size:190px;letter-spacing:-6px;color:#fff;text-shadow:0 0 50px var(--gl)}
+.score .s.c{color:var(--c)}
+.score .d{font-size:150px;color:rgba(255,255,255,.5)}
+.lbl{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:6px;font-size:46px;color:rgba(255,255,255,.85)}
+.row{position:absolute;left:110px;right:110px;height:150px;display:flex;align-items:center;gap:30px;font-weight:900;font-size:70px;letter-spacing:-1px;background:rgba(8,20,40,.72);border:3px solid rgba(92,194,255,.6);border-radius:34px;padding:0 34px;box-shadow:0 0 40px rgba(60,150,255,.35);opacity:0}
+.row .m{flex:none;width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c8,#f1c040 45%,#9a6a10);color:#3a2600;display:flex;align-items:center;justify-content:center;font-size:62px;box-shadow:0 0 24px rgba(255,200,60,.7)}
+.row .x{margin-left:auto;font-size:56px;color:#ffd23a}
+.cut{position:absolute;transform-origin:50% 100%}
+.split{position:absolute;top:0;height:1920px;width:1080px;overflow:hidden}
+#sub{position:absolute;left:50px;right:50px;top:1440px;text-align:center;font-weight:900;font-size:68px;line-height:1.1;letter-spacing:-.5px;
+  -webkit-text-stroke:10px rgba(0,0,0,.85);paint-order:stroke fill;text-shadow:0 8px 26px rgba(0,0,0,.8)}
+#sub b{color:var(--sc,#ffd23a)}
+#sub .w{display:inline-block;opacity:0}
+.h{position:absolute;left:0;right:0;text-align:center;font-weight:900;letter-spacing:-3px;line-height:.95;-webkit-text-stroke:8px rgba(0,0,0,.7);paint-order:stroke fill;text-shadow:0 8px 30px rgba(0,0,0,.6);opacity:0}
+.h b{color:#ffd23a}.h i{font-style:normal;color:#5cc2ff}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+#vig{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))}
+#cta{position:absolute;left:0;right:0;top:1490px;text-align:center;opacity:0}
+#cta span{display:inline-block;font-weight:900;font-size:50px;background:linear-gradient(90deg,#ffcf3a,#5cc2ff);color:#0a0a12;padding:20px 38px;border-radius:28px;box-shadow:0 10px 40px rgba(120,170,255,.5)}
+.rate{position:absolute;top:1230px;width:540px;text-align:center;font-weight:900}
+.rate .v{font-size:120px;letter-spacing:-4px;line-height:1}
+.rate .k{font-size:36px;letter-spacing:6px;opacity:.85}
+</style></head><body>
+<div id="bg" class="L"></div>
+<div id="floorWrap"><div id="floor"></div></div>
+<div id="fog" class="L"></div>
+<canvas id="glow" class="L" width="1080" height="1920"></canvas>
+<div id="world" class="L">
+  <canvas id="chain" class="L" width="1080" height="1920"></canvas>
+  <div id="nodes" class="L"></div>
+</div>
+<div id="top" class="L"></div>
+<canvas id="fx" class="L" width="1080" height="1920"></canvas>
+<div id="vig" class="L"></div>
+<div id="sub"></div>
+<div id="cta"><span>IZOHDA 1 SO'Z · DO'STINGGA YUBOR ➜</span></div>
+<div id="flash"></div>
+<script>
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const back = x => { x = cl(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, u) => a + (b - a) * u;
+function rnd(i) { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+let PH, T;
+const p = k => PH[k][0];
+window.ready = fetch('build/cues.json').then(r => r.json()).then(a => { PH = a.ph; T = a.total; build(); return Promise.all([...document.images].map(i => i.decode().catch(() => 0))); });
+
+// ---------- svg icons ----------
+const ICON = {
+  pawn: `<svg width="230" height="300" viewBox="0 0 60 80"><defs><linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a10"/><stop offset=".4" stop-color="#ffe08a"/><stop offset=".7" stop-color="#e9b53a"/><stop offset="1" stop-color="#6a4206"/></linearGradient></defs>
+    <circle cx="30" cy="14" r="11" fill="url(#pg)"/><path d="M21 26h18l-3 6c6 8 8 20 9 28H15c1-8 3-20 9-28z" fill="url(#pg)"/><rect x="8" y="60" width="44" height="10" rx="3" fill="url(#pg)"/><rect x="4" y="70" width="52" height="8" rx="3" fill="url(#pg)"/></svg>`,
+  pawnS: `<svg width="130" height="170" viewBox="0 0 60 80"><g fill="#9fdcff"><circle cx="30" cy="14" r="11"/><path d="M21 26h18l-3 6c6 8 8 20 9 28H15c1-8 3-20 9-28z"/><rect x="8" y="60" width="44" height="10" rx="3"/><rect x="4" y="70" width="52" height="8" rx="3"/></g></svg>`,
+  trophy: `<svg width="300" height="330" viewBox="0 0 100 110"><defs><linearGradient id="tg" x1="0" x2="1"><stop offset="0" stop-color="#8a5a10"/><stop offset=".35" stop-color="#ffe08a"/><stop offset=".6" stop-color="#e9b53a"/><stop offset="1" stop-color="#7a4c08"/></linearGradient></defs>
+    <path d="M22 8h56v18c0 20-12 34-28 34S22 46 22 26z" fill="url(#tg)"/><path d="M22 14H8c0 16 8 24 18 24M78 14h14c0 16-8 24-18 24" fill="none" stroke="url(#tg)" stroke-width="6"/>
+    <rect x="44" y="58" width="12" height="20" fill="url(#tg)"/><path d="M30 78h40l6 14H24z" fill="url(#tg)"/><rect x="20" y="92" width="60" height="12" rx="2" fill="url(#tg)"/>
+    <text x="50" y="40" text-anchor="middle" font-family="DejaVu Sans" font-size="26" fill="#6a4206">&#9812;</text></svg>`,
+  medal: `<svg width="300" height="360" viewBox="0 0 100 120"><path d="M30 0h16l10 40H40zM70 0H54L44 40h16z" fill="#2a7de1"/><path d="M38 0h8l10 40h-8zM62 0h-8L44 40h8z" fill="#fff" opacity=".8"/>
+    <circle cx="50" cy="78" r="34" fill="#f1c040" stroke="#9a6a10" stroke-width="5"/><circle cx="50" cy="78" r="24" fill="none" stroke="#fff3c2" stroke-width="2.5"/>
+    <text x="50" y="92" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="38" fill="#7a4c08">1</text></svg>`,
+  crown: `<svg width="420" height="300" viewBox="0 0 140 100"><defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff3c2"/><stop offset=".5" stop-color="#ffcf3a"/><stop offset="1" stop-color="#9a6a10"/></linearGradient></defs>
+    <path d="M10 85L4 25l34 28L70 8l32 45 34-28-6 60z" fill="url(#cg)" stroke="#7a4c08" stroke-width="3" stroke-linejoin="round"/><rect x="10" y="80" width="120" height="16" rx="4" fill="url(#cg)" stroke="#7a4c08" stroke-width="3"/>
+    <circle cx="70" cy="60" r="8" fill="#e0262f"/><circle cx="38" cy="66" r="6" fill="#2a7de1"/><circle cx="102" cy="66" r="6" fill="#2a7de1"/><circle cx="4" cy="25" r="5" fill="#fff3c2"/><circle cx="70" cy="8" r="6" fill="#fff3c2"/><circle cx="136" cy="25" r="5" fill="#fff3c2"/></svg>`,
+  bed: `<svg width="380" height="260" viewBox="0 0 130 90"><rect x="6" y="20" width="10" height="64" rx="3" fill="#8fd0ff"/><rect x="114" y="40" width="10" height="44" rx="3" fill="#8fd0ff"/>
+    <rect x="12" y="52" width="106" height="16" rx="4" fill="#3d7fd8"/><rect x="18" y="38" width="30" height="16" rx="8" fill="#fff"/><path d="M44 52c10-18 60-14 72 0z" fill="#ffd23a"/>
+    <circle cx="33" cy="34" r="9" fill="#f2c7a0"/><path d="M24 30c2-8 16-8 18 0" fill="#222"/></svg>`,
+  gm: `<svg width="330" height="330" viewBox="0 0 100 100"><g fill="#e9b53a">${[...Array(16)].map((_, i) => `<path transform="rotate(${i * 22.5} 50 50)" d="M50 2l6 14H44z"/>`).join('')}</g>
+    <circle cx="50" cy="50" r="38" fill="#ffd23a" stroke="#8a5a10" stroke-width="3"/><circle cx="50" cy="50" r="30" fill="none" stroke="#fff3c2" stroke-width="2"/>
+    <text x="50" y="62" text-anchor="middle" font-family="Inter Display" font-weight="900" font-size="34" fill="#5a3800">GM</text></svg>`,
+};
+
+// ---------- scene graph ----------
+const N = [];   // nodes: {el, chain, k, t0, t1, parts:[]}
+let SPLIT, MERGE, FINAL, HOOKEL = [];
+function node(cls, html, chain, k, t0, t1) {
+  const d = document.createElement('div'); d.className = 'n ' + cls; d.innerHTML = html; $('nodes').appendChild(d);
+  const o = { el: d, chain, k, t0, t1, parts: [] }; N.push(o); return o;
+}
+function part(o, sel, t, type = 'pop', extra = {}) { const e = o.el.querySelector(sel); o.parts.push({ e, t, type, ...extra }); return e; }
+const med = (inner, style = '') => `<div class="med" style="${style}"><div class="in">${inner}</div></div>`;
+const photo = (f, w, x, y) => `<img src="img/${f}.png" style="width:${w}px;left:${x}px;top:${y}px">`;
+const age = (v, u) => `<div class="age"><span class="v">${v}</span><span class="u">${u}</span></div>`;
+const chip = (s, cls = '', top) => `<div class="chip ${cls}" ${top ? `style="top:${top}px"` : ''}>${s}</div>`;
+let GOLD = [], BLUE = [];
+function build() {
+  // ---- gold chain: Javohir ----
+  GOLD = [p(7), p(8), p(10), p(11), p(13), p(14)];
+  let o;
+  o = node('gold', `<div class="name">JAVOHIR<small>SINDAROV</small></div>` + med(photo('cut_javo', 760, -144, 10)) + chip('1-ZANJIR'), 'g', 0, p(7), p(8));
+  part(o, '.chip', p(7) + .3);
+  o = node('gold', age('4,5', 'YOSH') + med(ICON.pawn) + chip('BOBOSI O\'RGATDI'), 'g', 1, p(8), p(10));
+  part(o, '.chip', p(9));
+  o = node('gold', age('12', 'YOSH') + med(ICON.gm) + chip('GROSSMEYSTER'), 'g', 2, p(10), p(11));
+  part(o, '.chip', p(10) + .5);
+  o = node('gold', age('19', 'YOSH') + med(ICON.trophy) + chip('JAHON KUBOGI · 2025') + chip('ENG YOSH G\'OLIB', 'w', 1280), 'g', 3, p(11), p(13));
+  part(o, '.chip', p(11) + .45); part(o, '.chip.w', p(12));
+  o = node('gold', age('<span id="c1014">10</span>/14', 'KANDIDATLAR 2026') + med(`<span class="glyph">&#9818;</span>`) + `<div class="stamp g" style="top:1150px"><span>REKORD</span></div>`, 'g', 4, p(13), p(14));
+  part(o, '.stamp', p(13) + 1.0, 'stamp', { rot: -6 });
+  o = node('gold', `<div class="lbl" style="top:250px">JAVOHIR · GUKESH</div><div class="score"><span class="s c">7½</span><span class="d">:</span><span class="s">5½</span></div>` +
+    med(photo('cut_javo', 760, -144, 10)) + `<div class="crownD" style="position:absolute;left:330px;top:430px;opacity:0">${ICON.crown}</div>` + chip('19-JAHON CHEMPIONI', '', 1170), 'g', 5, p(14), p(16));
+  part(o, '.crownD', p(15) - .15, 'drop'); part(o, '.chip', p(15) + .1);
+  // ---- blue chain: Nodirbek ----
+  BLUE = [p(17), p(18), p(21), p(22), p(25), p(27)];
+  o = node('blue', `<div class="name">NODIRBEK<small>ABDUSATTOROV</small></div>` + med(photo('cut_nodir_board', 1180, -500, -20)) + chip('2-ZANJIR'), 'b', 0, p(17), p(18));
+  part(o, '.chip', p(17) + .3);
+  o = node('blue', `<div class="name" style="top:270px;font-size:132px">BOG'CHA<small>TUSHLIK UYQUSI</small></div>` + med(`<div style="position:relative;top:40px">${ICON.bed}</div><div class="zz" style="position:absolute;left:300px;top:60px;transform-origin:50% 100%;opacity:0">${ICON.pawnS}</div>`) +
+    chip('UXLAMASLIK UCHUN · SHAXMAT') + chip('INTERVYUDAN', 'w', 1290), 'b', 1, p(18), p(21));
+  part(o, '.zz', p(20), 'pop'); part(o, '.chip', p(19)); part(o, '.chip.w', p(18) + .2);
+  o = node('blue', age('8', 'YOSH') + med(ICON.medal) + chip('JAHON CHEMPIONI · 8 YOSHGACHA'), 'b', 2, p(21), p(22));
+  part(o, '.chip', p(21) + .4);
+  o = node('blue', age('17', 'YOSH') + med(photo('cut_nodir_young', 560, -48, 30)) + chip('TEZKOR SHAXMAT · 2021') +
+    `<div class="karl" style="position:absolute;left:130px;top:1270px;width:820px;opacity:0;display:flex;align-items:center;justify-content:center;gap:24px;font-weight:900;font-size:64px">
+      <span class="glyph kg" style="font-size:120px;display:inline-block;transform-origin:50% 90%;color:#fff">&#9818;</span>KARLSEN · <span style="color:#5cc2ff">YENGILDI</span></div>`, 'b', 3, p(22), p(25));
+  part(o, '.chip', p(23)); part(o, '.karl', p(24), 'pop');
+  o = node('blue', `<div class="name" style="top:300px;font-size:120px">KANDIDATLAR<small>TURNIRI · 2026</small></div>` + med(`<span class="glyph" style="color:#7d8fa8">&#9818;</span>`) + `<div class="stamp" style="top:1150px"><span>KIRA OLMADI</span></div>`, 'b', 4, p(25), p(27));
+  part(o, '.stamp', p(26), 'stamp', { rot: -7 });
+  o = node('blue', `<div class="lbl" style="top:250px;color:#5cc2ff">SHUNDAN KEYIN</div>` +
+    `<div class="row r1" style="top:360px"><span class="m">1</span>TATA STEEL<span class="x">2026</span></div>` +
+    `<div class="row r2" style="top:540px"><span class="m">1</span>PRAGA<span class="x">2026</span></div>` +
+    `<div class="row r3" style="top:720px"><span class="m">&#9733;</span>SAMARQAND<span class="x">OLTIN</span></div>` +
+    `<div class="stamp g r4" style="top:930px"><span>0 MAG'LUBIYAT</span></div>` +
+    `<img class="cut nb" src="img/cut_nodir_board.png" style="width:1040px;left:20px;top:1160px">`, 'b', 5, p(27), p(31));
+  part(o, '.r1', p(27) + .5, 'row'); part(o, '.r2', p(28), 'row'); part(o, '.r3', p(29), 'row'); part(o, '.r4', p(30), 'stamp', { rot: -4 }); part(o, '.nb', p(27) + .2, 'rise');
+  // ---- top layer scenes (screen space) ----
+  const top = $('top');
+  const T0 = (html) => { top.insertAdjacentHTML('beforeend', html); return top.lastElementChild; };
+  SPLIT = T0(`<div class="L" id="split">
+     <div class="split" style="left:0;clip-path:polygon(0 0,575px 0,505px 1920px,0 1920px)"><div class="L" style="background:radial-gradient(circle at 30% 38%,#6b4a10,#1a1205 60%,#07050a)"></div>
+       <img class="cut sj" src="img/cut_javo.png" style="width:720px;left:-100px;top:640px"></div>
+     <div class="split" style="left:0;clip-path:polygon(575px 0,1080px 0,1080px 1920px,505px 1920px)"><div class="L" style="background:radial-gradient(circle at 72% 38%,#123a6e,#06132a 60%,#04060c)"></div>
+       <img class="cut sn" src="img/cut_nodir_black.png" style="width:660px;left:480px;top:690px"></div>
+     <svg class="L crack" viewBox="0 0 1080 1920"><line x1="575" y1="0" x2="505" y2="1920" stroke="#fff" stroke-width="6" style="filter:drop-shadow(0 0 14px #fff)"/></svg>
+     <div class="rate" style="left:0;color:#ffd23a"><div class="v">2782</div><div class="k">REYTING · #4</div></div>
+     <div class="rate rn" style="left:540px;color:#5cc2ff"><div class="v">2751</div><div class="k">REYTING · #9</div></div>
+     <div style="position:absolute;left:330px;top:40px;transform:scale(.55);transform-origin:50% 0" class="hcrown">${ICON.crown}</div>
+     <div class="h h0" style="top:230px;font-size:104px">JAVOHIRNING<br><b>ENG XAVFLI</b> RAQIBI</div>
+     <div class="h h1" style="top:230px;font-size:118px">HINDISTON<br><span style="color:#ff2d3d">EMAS</span></div>
+     <div class="h h2" style="top:230px;font-size:124px">U HAM<br><i>O'ZBEK</i></div>
+     <div class="h h3" style="top:200px;font-size:112px"><b>JAVOHIR</b><br><span style="font-size:70px;color:#fff">yoki</span><br><i>NODIRBEK</i>?</div>
+  </div>`);
+  MERGE = T0(`<div class="L" id="merge" style="opacity:0">
+     <img class="cut mj" src="img/cut_javo.png" style="width:600px;left:-40px;top:760px">
+     <img class="cut mn" src="img/cut_nodir_black.png" style="width:560px;left:520px;top:800px">
+     <div class="h m0" style="top:260px;font-size:110px">BIR JAMOADA<br><b>2 × OLTIN</b></div>
+     <div class="chip m1" style="top:560px;left:330px;background:#ffd23a">2022</div><div class="chip m2" style="top:560px;left:750px;background:#5cc2ff">2026</div>
+     <div class="h m3" style="top:250px;font-size:84px;letter-spacing:2px">O'ZARO O'YIN · 2024</div>
+     <div class="h m4" style="top:360px;font-size:180px"><b>1</b> <span style="color:#fff">—</span> <i>0</i></div>
+     <div class="chip m5" style="top:600px;background:#ffd23a">JAVOHIR YUTGAN</div>
+  </div>`);
+  FINAL = T0(`<div class="L" id="final" style="opacity:0">
+     <div style="position:absolute;left:330px;top:560px" class="fcrown">${ICON.crown}</div>
+     <div class="h f0" style="top:240px;font-size:300px;letter-spacing:-12px"><b id="yr">2026</b></div>
+     <div class="lbl f1" style="top:200px;opacity:0">KEYINGI TOJ O'YINI</div>
+     <img class="cut fj" src="img/cut_javo.png" style="width:470px;left:-20px;top:960px">
+     <img class="cut fn" src="img/cut_nodir_black.png" style="width:440px;left:640px;top:990px">
+     <div class="h f2" style="top:880px;font-size:84px">FINAL:<br><b>TOSHKENT</b> vs <i>TOSHKENT</i></div>
+  </div>`);
+  // intro chains text
+  T0(`<div class="h i0" style="top:300px;font-size:150px">IKKI <b>ZANJIR</b></div>`);
+  T0(`<div class="h i1" style="top:300px;font-size:150px">IKKI <i>HAYOT</i></div>`);
+  T0(`<div class="h i2" style="top:300px;font-size:120px">BITTA SHAHAR<br><b>TOSHKENT</b></div>`);
+  T0(`<div class="h i3" style="top:860px;font-size:120px">IKKINCHI<br><i>ZANJIR</i></div>`);
+}
+// ---------- timing helpers ----------
+function scrollY(times, t, d = .5) { let y = -1; for (const a of times) y += eio((t - a + .06) / d); return y; }
+function vis(e, t, a, b, fi = .2, fo = .2) { return t < a || t > b + fo ? 0 : Math.min(cl((t - a) / fi), cl((b + fo - t) / fo)); }
+function slam(e, t, a, b, o = {}) {
+  const op = vis(e, t, a, b, .12, o.out ?? .15); e.style.opacity = op; if (!op) return 0;
+  const q = (t - a) / .24, s = o.soft ? 1 + .08 * (1 - eo(q)) : 1.7 - .7 * back(q), bl = o.soft ? 0 : 16 * (1 - eo(q));
+  e.style.transform = `scale(${s + .01 * Math.sin(t * 2.4)})`; e.style.filter = bl > .3 ? `blur(${bl}px)` : 'none'; return op;
+}
+function animPart(pp, t, nodeOp) {
+  const { e, type } = pp, q = (t - pp.t) / (type === 'row' ? .28 : .22);
+  if (t < pp.t) { e.style.opacity = 0; return; }
+  if (type === 'pop') { e.style.opacity = cl(q * 2); e.style.transform = (e.classList.contains('chip') ? 'translateX(-50%) ' : '') + `scale(${.5 + .5 * back(q)})`; }
+  else if (type === 'stamp') { e.style.opacity = cl(q * 3); e.style.transform = `rotate(${pp.rot}deg) scale(${2.3 - 1.3 * eo(q / .8)})`; }
+  else if (type === 'row') { e.style.opacity = cl(q * 2); e.style.transform = `translateX(${-260 * (1 - eo(q))}px) scale(${.85 + .15 * eo(q)})`; }
+  else if (type === 'rise') { e.style.opacity = cl(q); e.style.transform = `translateY(${500 * (1 - eo(q / 2.2))}px)`; }
+  else if (type === 'drop') { const u = cl(q / 1.6); e.style.opacity = cl(q * 3); e.style.transform = `translateY(${-700 * (1 - back(u))}px) rotate(${-14 * (1 - eo(u))}deg) scale(${.62 + .06 * Math.sin(t * 3)})`; }
+}
+// ---------- chain drawing ----------
+function drawChain(ctx, x, off, th, a, blur, kink = 0) {
+  if (a <= 0) return;
+  const Lk = 150, steps = blur > 2 ? 5 : 1;
+  for (let s = 0; s < steps; s++) {
+    ctx.save(); ctx.globalAlpha = a / steps * (steps > 1 ? 1.6 : 1);
+    const o = off + (s - (steps - 1) / 2) * blur * 2.4;
+    const i0 = Math.floor((-o - 300) / Lk), i1 = Math.ceil((1920 - o + 300) / Lk);
+    for (let i = i0; i <= i1; i++) {
+      const y = o + i * Lk, xx = x + kink * Math.sin(y * .006);
+      const g = ctx.createLinearGradient(xx - 50, 0, xx + 50, 0);
+      if (th === 'g') { g.addColorStop(0, '#5a3a08'); g.addColorStop(.35, '#ffe9a0'); g.addColorStop(.6, '#d9a02c'); g.addColorStop(1, '#4a2e05'); }
+      else { g.addColorStop(0, '#062048'); g.addColorStop(.35, '#cfeeff'); g.addColorStop(.6, '#3a8de6'); g.addColorStop(1, '#041a3c'); }
+      ctx.strokeStyle = g; ctx.shadowColor = th === 'g' ? 'rgba(255,190,60,.55)' : 'rgba(60,150,255,.55)'; ctx.shadowBlur = 22;
+      if (i % 2 === 0) { ctx.lineWidth = 22; ctx.beginPath(); ctx.ellipse(xx, y, 46, 92, 0, 0, 7); ctx.stroke(); }
+      else { ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(xx - 11, y - 96, 22, 192, 11); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+}
+// ---------- fx ----------
+function dust(ctx, t, col, a) {
+  if (a <= 0) return;
+  for (let i = 0; i < 60; i++) {
+    const r1 = rnd(i), r2 = rnd(i + 99), r3 = rnd(i + 199), z = .4 + r3 * 1.6;
+    const y = ((r2 * 2100 - t * 40 * z) % 2100 + 2100) % 2100 - 90, x = r1 * 1080 + 25 * Math.sin(t * .6 + i);
+    const R = 2 + z * 3; ctx.globalAlpha = a * (.25 + .5 * rnd(i + 7)) * (.6 + .4 * Math.sin(t * 2 + i));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, R * 4); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * 4, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function confetti(ctx, t, t0, cols, oy = 900) {
+  const d = t - t0; if (d < 0 || d > 3.2) return;
+  for (let i = 0; i < 130; i++) {
+    const r1 = rnd(i + 5), r2 = rnd(i + 55), r3 = rnd(i + 155), r4 = rnd(i + 255);
+    const vx = (r1 - .5) * 1300, vy = -900 - r2 * 900, x = 540 + vx * d * .7, y = oy + vy * d + 1100 * d * d;
+    ctx.save(); ctx.globalAlpha = cl((3.2 - d) / .8); ctx.translate(x, y); ctx.rotate(d * (4 + r3 * 8) + i);
+    ctx.fillStyle = cols[i % cols.length]; ctx.fillRect(-9, -5, 18 + r4 * 10, 10); ctx.restore();
+  }
+}
+function zzz(ctx, t, t0, t1) {
+  if (t < t0 || t > t1 + .3) return;
+  ctx.save(); ctx.font = '900 90px "Inter Display"'; ctx.textAlign = 'center';
+  for (let i = 0; i < 6; i++) {
+    const ph = ((t - t0) * .45 + i / 6) % 1, x = 800 + 60 * Math.sin(ph * 6 + i), y = 900 - ph * 340;
+    ctx.globalAlpha = Math.sin(ph * Math.PI) * cl((t1 + .3 - t) / .3); ctx.fillStyle = '#cfeeff'; ctx.font = `900 ${60 + 50 * ph}px "Inter Display"`; ctx.fillText('Z', x, y);
+  }
+  ctx.restore();
+}
+// ---------- render ----------
+let lastSub = -1;
+const prevS = { g: -1, b: -1 };
+window.render = function (t) {
+  // theme: 0 gold, 1 blue
+  const th = t < p(4) ? .5 : t < p(7) ? .5 : t < p(16) ? 0 : t < p(31) ? lerp(0, 1, eio((t - p(16)) / .5)) : .5;
+  const A = [255, 196, 60], B = [60, 150, 255], C = A.map((v, i) => Math.round(lerp(v, B[i], th)));
+  const col = `rgb(${C})`;
+  document.body.style.setProperty('--sqA', `rgba(${C},.16)`); document.body.style.setProperty('--sqB', 'rgba(8,9,16,1)');
+  $('bg').style.background = `radial-gradient(circle at 50% 42%,rgba(${C},.28),rgba(${C},.06) 45%,#05060c 75%)`;
+  // floor travel
+  const gS = scrollY(GOLD, t), bS = scrollY(BLUE, t);
+  const travel = (t < p(16) ? gS : 6 + bS) * 600 + t * 40;
+  $('floor').style.backgroundPosition = `0 ${travel}px`;
+  // glow canvas
+  const gl = $('glow').getContext('2d'); gl.clearRect(0, 0, 1080, 1920); dust(gl, t, `rgba(${C},1)`, .9);
+  // whip-pan between chains
+  const wp = eio((t - p(16) + .05) / .45), wv = Math.sin(Math.PI * cl((t - p(16) + .05) / .45));
+  const camZ = 1 + .03 * Math.sin(t * .35), camR = .25 * Math.sin(t * .27);
+  $('world').style.transform = `scale(${camZ}) rotate(${camR}deg)`;
+  $('world').style.filter = wv > .05 ? `blur(${wv * 14}px)` : 'none';
+  // chains
+  const ch = $('chain').getContext('2d'); ch.clearRect(0, 0, 1080, 1920);
+  const vg = (gS - prevS.g), vb = (bS - prevS.b); prevS.g = gS; prevS.b = bS;
+  const velG = Math.abs(scrollY(GOLD, t + .016) - gS) * 60, velB = Math.abs(scrollY(BLUE, t + .016) - bS) * 60;
+  const introA = vis(null, t, p(4) - .1, p(7) - .05, .25, .2);
+  if (introA > 0) {  // two chains drop in side by side, converge on Toshkent
+    const u = eio((t - p(4)) / .5), m = eio((t - p(6)) / .7);
+    const off = -1920 * (1 - u) + (t - p(4)) * 260;
+    drawChain(ch, lerp(300, 470, m), off, 'g', introA, 0, 0); drawChain(ch, lerp(780, 610, m), off + 75, 'b', introA, 0, 0);
+  }
+  const gA = vis(null, t, p(7) - .25, p(16) + .1, .25, .3), bA = vis(null, t, p(16) - .05, p(31) - .05, .3, .3);
+  const gx = 540 - 1180 * wp, bx = 540 + 1180 * (1 - wp);
+  drawChain(ch, gx, -gS * 1400 + 300 + t * 30, 'g', gA * (t > p(16) + .5 ? 0 : 1), velG * 9);
+  drawChain(ch, bx, -bS * 1400 + 300 + t * 30, 'b', bA, velB * 9, t > p(26) && t < p(27) ? 6 * Math.sin(t * 40) : 0);
+  // nodes ride the chain
+  for (const o of N) {
+    const S = o.chain === 'g' ? gS : bS, vel = o.chain === 'g' ? velG : velB;
+    const live = o.chain === 'g' ? gA * (t > p(16) + .5 ? 0 : 1) : bA;
+    const dy = (o.k - S) * 1400, op = live * cl(1 - Math.abs(o.k - S) * 1.1);
+    if (op <= .001 || t < o.t0 - .6) { o.el.style.opacity = 0; continue; }
+    const xo = o.chain === 'g' ? gx - 540 : bx - 540;
+    const arr = (t - o.t0) / .35, punch = 1 + .05 * (1 - eo(arr)) * (arr > 0 ? 1 : 0);
+    o.el.style.opacity = op;
+    o.el.style.transform = `translate(${xo}px,${dy}px) scale(${punch})`;
+    o.el.style.filter = vel > .3 ? `blur(${Math.min(18, vel * 6)}px)` : 'none';
+    for (const pp of o.parts) animPart(pp, t, op);
+  }
+  // counters inside nodes
+  const c1 = $('c1014'); if (c1) c1.textContent = Math.round(eo((t - p(13) - .2) / .8) * 10);
+  const kg = document.querySelector('.kg'); if (kg) kg.style.transform = `rotate(${78 * eo((t - p(24) - .35) / .4)}deg)`;
+  // ---- hook split (start) + loop end ----
+  const hA = t < p(4) ? 1 - cl((t - (p(4) - .25)) / .3) : cl((t - (p(39) - .1)) / .35);
+  SPLIT.style.opacity = hA;
+  if (hA > 0) {
+    const endP = t > p(30);
+    const dark = endP ? 1 : (t < p(3) ? .18 + .1 * Math.sin(t * 3) : 1);
+    const sn = SPLIT.querySelector('.sn'), sj = SPLIT.querySelector('.sj');
+    sn.style.filter = `brightness(${dark}) drop-shadow(0 0 ${dark > .5 ? 40 : 0}px rgba(60,150,255,.7))`;
+    sj.style.filter = 'drop-shadow(0 0 40px rgba(255,190,60,.6))';
+    const lt = endP ? t - p(39) : t, zo = endP ? 1.05 - .05 * eo(lt / 1.5) : 1 + .05 * t / p(4);
+    sj.style.transform = `scale(${zo}) translateX(${-5 * lt}px)`; sn.style.transform = `scale(${zo}) translateX(${5 * lt}px)`;
+    SPLIT.querySelector('.rn').style.opacity = endP ? 1 : cl((t - p(3)) / .25);
+    const cr = SPLIT.querySelector('.hcrown'); cr.style.transform = `scale(.55) translateY(${10 * Math.sin(t * 2)}px)`;
+    const hs = ['.h0', '.h1', '.h2', '.h3'].map(s => SPLIT.querySelector(s));
+    slam(hs[0], t, 0, p(2) - .08, { soft: 1 }); hs[0].style.opacity = t < .02 ? 1 : hs[0].style.opacity;
+    slam(hs[1], t, p(2), p(3) - .06); slam(hs[2], t, p(3), p(4) + .2);
+    slam(hs[3], t, p(40), T, { soft: 1 });
+    SPLIT.querySelector('.crack').style.opacity = t < p(4) ? .5 + .5 * Math.sin(t * 9) ** 2 : .8;
+  }
+  // intro words
+  slam(document.querySelector('.i0'), t, p(4), p(5) - .06); slam(document.querySelector('.i1'), t, p(5), p(6) - .06); slam(document.querySelector('.i2'), t, p(6), p(7) - .1, { soft: 1 });
+  slam(document.querySelector('.i3'), t, p(16) + .1, p(17) - .1);
+  // ---- merge ----
+  const mA = vis(null, t, p(31) - .1, p(35) - .05, .3, .25); MERGE.style.opacity = mA;
+  if (mA > 0) {
+    const u = eo((t - p(31)) / .8), q = (t - p(31)) * 8;
+    MERGE.querySelector('.mj').style.transform = `translateX(${-400 * (1 - u)}px) scale(${1 + .01 * (t - p(31))})`;
+    MERGE.querySelector('.mn').style.transform = `translateX(${400 * (1 - u)}px) scale(${1 + .01 * (t - p(31))})`;
+    slam(MERGE.querySelector('.m0'), t, p(31), p(33) - .08, { soft: 1 });
+    for (const [s, a, b] of [['.m1', p(32), p(33) - .08], ['.m2', p(32) + .35, p(33) - .08], ['.m5', p(34) + .1, p(35)]]) {
+      const e = MERGE.querySelector(s), op = vis(e, t, a, b, .1, .15), qq = (t - a) / .22; e.style.opacity = op; e.style.transform = `translateX(-50%) scale(${.5 + .5 * back(qq)})`;
+    }
+    slam(MERGE.querySelector('.m3'), t, p(33), p(35), { soft: 1 }); slam(MERGE.querySelector('.m4'), t, p(34) - .2, p(35));
+  }
+  // ---- final ----
+  const fA = vis(null, t, p(35) - .1, p(39) + .2, .3, .35); FINAL.style.opacity = fA;
+  if (fA > 0) {
+    const y = Math.round(lerp(2026, 2028, eo((t - p(36)) / .7))); $('yr').textContent = y;
+    slam(FINAL.querySelector('.f0'), t, p(35), p(37) - .05, { soft: 1 });
+    const f1 = FINAL.querySelector('.f1'); f1.style.opacity = vis(f1, t, p(35) + .1, p(37) - .1);
+    const cr = FINAL.querySelector('.fcrown'); cr.style.transform = `translateY(${-30 + 14 * Math.sin(t * 2.2)}px) rotate(${3 * Math.sin(t * 1.3)}deg) scale(${1 + .2 * eo((t - p(35)) / 1.2)})`;
+    const fj = FINAL.querySelector('.fj'), fn = FINAL.querySelector('.fn'), u = eo((t - p(37)) / .5);
+    fj.style.opacity = fn.style.opacity = u; fj.style.transform = `translateX(${-300 * (1 - u)}px)`; fn.style.transform = `translateX(${300 * (1 - u)}px)`;
+    slam(FINAL.querySelector('.f2'), t, p(37) + .2, p(39) + .2, { soft: 1 });
+  }
+  // ---- fx ----
+  const fx = $('fx').getContext('2d'); fx.clearRect(0, 0, 1080, 1920);
+  confetti(fx, t, p(15), ['#ffd23a', '#fff3c2', '#ff9d2e', '#ffffff']);
+  confetti(fx, t, p(29) + .2, ['#5cc2ff', '#ffd23a', '#ffffff', '#1e7cff']);
+  confetti(fx, t, p(32), ['#ffd23a', '#5cc2ff', '#ffffff'], 1250);
+  zzz(fx, t, p(18) + .3, p(21) - .1);
+  // CTA
+  const cq = (t - p(41)) / .25, cta = $('cta'); cta.style.opacity = t > p(41) ? cl(cq) : 0; cta.style.transform = `scale(${(.7 + .3 * back(cq)) * (1 + .03 * Math.sin(t * 8))})`;
+  // ---- subtitles: word-by-word pop, keyword colour follows the chain ----
+  const si = PH.findIndex(s => t >= s[0] && t < s[1]), sub = $('sub');
+  sub.style.setProperty('--sc', th > .6 ? '#5cc2ff' : '#ffd23a');
+  const hideSub = t < p(4) - .05 || t > p(41) - .05 ? 1 : 0;  // hook text carries the start
+  if (si !== lastSub) {
+    if (si >= 0) {
+      const html = PH[si][2]; let out = '', bold = false;
+      for (const tok of html.split(/(<b>|<\/b>|\s+)/).filter(x => x !== undefined && x !== '')) {
+        if (tok === '<b>') { bold = true; continue; } if (tok === '</b>') { bold = false; continue; }
+        if (/^\s+$/.test(tok)) { out += ' '; continue; }
+        out += bold ? `<b class="w">${tok}</b>` : `<span class="w">${tok}</span>`;
+      }
+      sub.innerHTML = out;
+    } else sub.innerHTML = '';
+    lastSub = si;
+  }
+  if (si >= 0) {
+    const [a, b] = PH[si], ws = [...sub.querySelectorAll('.w')], span = Math.max(.3, (b - a) * .75);
+    ws.forEach((w, i) => { const q = (t - (a + span * i / ws.length)) / .14; w.style.opacity = cl(q * 2); w.style.transform = `translateY(${18 * (1 - eo(q))}px) scale(${.8 + .2 * back(q)})`; });
+    sub.style.opacity = cl((b - t) / .08) * (1 - hideSub) * (t > p(39) - .1 && t < p(41) ? 1 : 1);
+  } else sub.style.opacity = 0;
+  // flashes on big moments
+  let f = 0; for (const [a, k] of [[p(3), .5], [p(15), .6], [p(16) + .1, .25], [p(26), .35], [p(31), .3], [p(39) - .1, .3]]) if (t > a && t < a + .35) f = Math.max(f, k * (1 - eo((t - a) / .35)));
+  $('flash').style.opacity = f;
+};
+</script></body></html>
