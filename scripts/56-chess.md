@@ -18,7 +18,8 @@
 | 5 | 13–17 | Звено 2025: кубок. | «O'n to'qqiz yoshida Jahon kubogi — tarixdagi eng yosh g'olib.» |
 | 6 | 17–21 | Звено 2026: «10/14 REKORD», потом «7,5 : 5,5», корона. | «Kandidatlar turnirida rekord. Keyin Gukeshni yengib — o'n to'qqizinchi jahon chempioni.» |
 | 7 | 21–23 | Whip-pan с motion blur на синюю цепь. | «Endi ikkinchi zanjir.» |
-| 8 | 23–26 | **Синяя цепь, звено 2012.** Маленький мальчик с медалью. | «Nodirbek. Sakkiz yoshida — jahon chempioni.» |
+| 8a | 23–27 | **Синяя цепь, звено «bog'cha».** Детсад, тихий час: все спят, один малыш сидит над доской. | «Nodirbek. Intervyuda aytishicha, bog'chada uxlagisi kelmagani uchun shaxmat o'ynay boshlagan.» (со слов пользователя) |
+| 8b | 27–29 | Звено 2012: малыш с медалью. | «Sakkiz yoshida — jahon chempioni.» |
 | 9 | 26–30 | Звено 2021: «17 yosh», фигура Карлсена падает. | «O'n yetti yoshida tezkor shaxmat bo'yicha jahon chempioni. Yo'lda Karlsenni yengdi.» |
 | 10 | 30–34 | Звено 2026: «ПРЕТЕНДЕНТЫ» с красным крестом. | «Lekin kandidatlar turniriga kira olmadi.» |
 | 11 | 34–39 | Звено поднимается: Tata Steel 1-е, Prague 1-е, Samarqand — золото. | «Shundan keyin — Tata Steel, birinchi o'rin. Praga, birinchi o'rin. Samarqand olimpiadasi — oltin, bitta ham mag'lubiyatsiz.» |
@@ -37,5 +38,6 @@ Do'stingizga yuboring — u kimni tanlaydi?
 Текст: «KIM KUCHLI?», ниже «JAVOHIR vs NODIRBEK».
 
 ## Картинки
+- Фото от пользователя (20.12): Javohir — бирюзовый пиджак сборной (= Commons); Nodirbek — чёрный фон AloqaBank, молодой с платком, за доской. Вырезки: img/cut_*.png (rembg isnet).
 - Фото обоих взрослыми. Есть: Commons `Javokhir_Sindarov_(cropped).jpg`. Нодирбека Commons не отдал (лимит). Лучше получить от пользователя 2–3 фото каждого, включая детские.
 - Flow (без реальных лиц): 3D-доска с двумя цепями (золотая/синяя); мальчик с дедушкой со спины; кубок Кубка мира; маленький мальчик с медалью со спины; корона; Samarqand + медаль.
